@@ -80,19 +80,21 @@ class MathProblemGeneratorTest {
         val cap = CapitalProblemGenerator(Random(5))
 
         for (grade in 1..6) {
-            listOf(
-                sci.generate(grade),
-                eng.generate(grade),
-                hanja.generate(grade),
-                ani.generate(grade),
-                cap.generate(grade)
-            ).forEach { p ->
-                assertEquals(grade, p.grade)
-                assertEquals(4, p.choices.size)
-                assertEquals(4, p.choices.toSet().size)
-                assertTrue(p.correctAnswer in p.choices)
-                assertTrue(p.question.isNotBlank())
-                assertTrue(p.hint.isNotBlank())
+            repeat(30) {
+                listOf(
+                    sci.generate(grade),
+                    eng.generate(grade),
+                    hanja.generate(grade),
+                    ani.generate(grade),
+                    cap.generate(grade)
+                ).forEach { p ->
+                    assertEquals(grade, p.grade)
+                    assertEquals(4, p.choices.size)
+                    assertEquals("Duplicate choice in: ${p.question} -> ${p.choices}", 4, p.choices.toSet().size)
+                    assertTrue(p.correctAnswer in p.choices)
+                    assertTrue(p.question.isNotBlank())
+                    assertTrue(p.hint.isNotBlank())
+                }
             }
         }
         assertEquals(50, GameData.allMonsters.size)

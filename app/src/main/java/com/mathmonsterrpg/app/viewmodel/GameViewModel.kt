@@ -164,7 +164,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             tries++
         }
         recentQuestions.addLast(picked.question)
-        if (recentQuestions.size > 6) {
+        if (recentQuestions.size > 12) {
             recentQuestions.removeFirst()
         }
         return picked
