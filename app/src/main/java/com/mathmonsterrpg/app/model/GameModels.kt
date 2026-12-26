@@ -1,30 +1,122 @@
 package com.mathmonsterrpg.app.model
 
+enum class HeroSpecies(val displayName: String, val emoji: String) {
+    CAT("고양이", "🐱"),
+    DOG("강아지", "🐶"),
+    RABBIT("토끼", "🐰")
+}
+
 enum class HeroCharacter(
     val id: String,
+    val species: HeroSpecies,
     val displayName: String,
     val subtitle: String,
     val primaryColorHex: Long,
-    val accentColorHex: Long
+    val accentColorHex: Long,
+    val secondaryColorHex: Long = 0xFFFFFFFF
 ) {
-    CAT(
+    // 고양이 4종
+    CAT_CHEESE(
         id = "cat",
-        displayName = "고양이 용사",
-        subtitle = "날렵하고 똑똑한 고양이",
+        species = HeroSpecies.CAT,
+        displayName = "치즈 고양이",
+        subtitle = "줄무늬가 귀여운 치즈 태비",
         primaryColorHex = 0xFFFFB74D,
-        accentColorHex = 0xFFF48FB1
+        accentColorHex = 0xFFF48FB1,
+        secondaryColorHex = 0xFFE65100
     ),
-    RABBIT(
-        id = "rabbit",
-        displayName = "토끼 용사",
-        subtitle = "깡총깡총 용감한 토끼",
+    CAT_CALICO(
+        id = "cat_calico",
+        species = HeroSpecies.CAT,
+        displayName = "삼색 고양이",
+        subtitle = "하양·주황·검정 알록달록 삼색이",
+        primaryColorHex = 0xFFFFFBF5,
+        accentColorHex = 0xFFF48FB1,
+        secondaryColorHex = 0xFFFB923C
+    ),
+    CAT_RUSSIAN(
+        id = "cat_russian",
+        species = HeroSpecies.CAT,
+        displayName = "러시안 블루",
+        subtitle = "은빛 털이 멋진 똑똑한 고양이",
+        primaryColorHex = 0xFF94A3B8,
+        accentColorHex = 0xFFCBD5E1,
+        secondaryColorHex = 0xFF475569
+    ),
+    CAT_TUXEDO(
+        id = "cat_tuxedo",
+        species = HeroSpecies.CAT,
+        displayName = "턱시도 고양이",
+        subtitle = "멋진 까만 정장을 입은 고양이",
+        primaryColorHex = 0xFF334155,
+        accentColorHex = 0xFFF48FB1,
+        secondaryColorHex = 0xFFFFFFFF
+    ),
+
+    // 강아지 4종
+    DOG_SHIBA(
+        id = "dog_shiba",
+        species = HeroSpecies.DOG,
+        displayName = "시바견",
+        subtitle = "통통한 볼이 매력적인 용감한 시바",
+        primaryColorHex = 0xFFE69F52,
+        accentColorHex = 0xFFFFF3E0,
+        secondaryColorHex = 0xFF8D5524
+    ),
+    DOG_POODLE(
+        id = "dog_poodle",
+        species = HeroSpecies.DOG,
+        displayName = "갈색 푸들",
+        subtitle = "복슬복슬 곱슬 귀가 귀여운 푸들",
+        primaryColorHex = 0xFFC68642,
+        accentColorHex = 0xFF8D5524,
+        secondaryColorHex = 0xFFFDE68A
+    ),
+    DOG_CORGI(
+        id = "dog_corgi",
+        species = HeroSpecies.DOG,
+        displayName = "웰시코기",
+        subtitle = "커다란 귀로 쫑긋! 활발한 코기",
+        primaryColorHex = 0xFFF59E0B,
+        accentColorHex = 0xFFFFFBEB,
+        secondaryColorHex = 0xFFD97706
+    ),
+    DOG_MALTESE(
+        id = "dog_maltese",
+        species = HeroSpecies.DOG,
+        displayName = "말티즈",
+        subtitle = "하얗고 뽀송뽀송한 천사 강아지",
         primaryColorHex = 0xFFFFFFFF,
-        accentColorHex = 0xFFF8BBD0
+        accentColorHex = 0xFFF8BBD0,
+        secondaryColorHex = 0xFFE2E8F0
+    ),
+
+    // 토끼 2종
+    RABBIT_WHITE(
+        id = "rabbit",
+        species = HeroSpecies.RABBIT,
+        displayName = "하얀 토끼",
+        subtitle = "깡총깡총 용감한 하얀 토끼",
+        primaryColorHex = 0xFFFFFFFF,
+        accentColorHex = 0xFFF8BBD0,
+        secondaryColorHex = 0xFFCBD5E1
+    ),
+    RABBIT_BROWN(
+        id = "rabbit_brown",
+        species = HeroSpecies.RABBIT,
+        displayName = "초코 토끼",
+        subtitle = "달콤한 코코아 색 귀여운 토끼",
+        primaryColorHex = 0xFFD7A882,
+        accentColorHex = 0xFFFDE8D7,
+        secondaryColorHex = 0xFF8D6E63
     );
 
     companion object {
         fun fromId(id: String): HeroCharacter =
-            entries.find { it.id == id } ?: CAT
+            entries.find { it.id == id } ?: CAT_CHEESE
+
+        fun bySpecies(species: HeroSpecies): List<HeroCharacter> =
+            entries.filter { it.species == species }
     }
 }
 
@@ -88,12 +180,32 @@ enum class HeroHat(
     NONE("none", "기본(없음)", "🐾", 0),
     RIBBON("ribbon", "핑크 리본", "🎀", 30),
     FLOWER("flower", "봄꽃 핀", "🌸", 45),
+    BASEBALL_CAP("baseball_cap", "빨간 야구모자", "🧢", 60),
     STAR_BAND("star_band", "별빛 머리띠", "⭐", 70),
+    EXPLORER_HELMET("explorer_helmet", "탐험가 헬멧", "⛑️", 90),
     WIZARD_HAT("wizard_hat", "마법사 모자", "🎩", 110),
+    ANGEL_HALO("angel_halo", "천사 링", "😇", 140),
     CROWN("crown", "황금 왕관", "👑", 160);
 
     companion object {
         fun fromId(id: String): HeroHat = entries.find { it.id == id } ?: NONE
+    }
+}
+
+enum class HeroFaceAccessory(
+    val id: String,
+    val displayName: String,
+    val emoji: String,
+    val cost: Int
+) {
+    NONE("none", "기본(없음)", "😊", 0),
+    ROUND_GLASSES("round_glasses", "동그리 안경", "👓", 35),
+    SUNGLASSES("sunglasses", "멋쟁이 선글라스", "🕶️", 55),
+    HEART_CHEEK("heart_cheek", "하트 볼터치", "💖", 50),
+    STAR_STICKER("star_sticker", "반짝 별 스티커", "✨", 65);
+
+    companion object {
+        fun fromId(id: String): HeroFaceAccessory = entries.find { it.id == id } ?: NONE
     }
 }
 
@@ -106,12 +218,28 @@ enum class HeroCapeColor(
     PINK("pink", "딸기 핑크", 0xFFEC4899),
     EMERALD("emerald", "숲속 초록", 0xFF10B981),
     AMBER("amber", "햇살 골드", 0xFFF59E0B),
-    SKY("sky", "하늘 블루", 0xFF0EA5E9);
+    SKY("sky", "하늘 블루", 0xFF0EA5E9),
+    PURPLE("purple", "보라 매직", 0xFF8B5CF6),
+    RED("red", "히어로 레드", 0xFFEF4444);
 
     companion object {
         fun fromId(id: String): HeroCapeColor = entries.find { it.id == id } ?: INDIGO
     }
 }
+
+data class RankingEntry(
+    val name: String,
+    val hero: HeroCharacter,
+    val hat: HeroHat = HeroHat.NONE,
+    val faceAccessory: HeroFaceAccessory = HeroFaceAccessory.NONE,
+    val capeColor: HeroCapeColor = HeroCapeColor.INDIGO,
+    val grade: Int,
+    val level: Int,
+    val score: Int,
+    val accuracyPercent: Int,
+    val isCurrentPlayer: Boolean = false,
+    val isNpc: Boolean = false
+)
 
 data class MemoryCard(
     val id: Int,
@@ -136,9 +264,12 @@ data class MemoryGameState(
 )
 
 data class PlayerProgress(
-    val selectedHero: HeroCharacter = HeroCharacter.CAT,
+    val heroName: String = "",
+    val selectedHero: HeroCharacter = HeroCharacter.CAT_CHEESE,
     val equippedHat: HeroHat = HeroHat.NONE,
     val ownedHatIds: Set<String> = setOf(HeroHat.NONE.id),
+    val equippedFaceAccessory: HeroFaceAccessory = HeroFaceAccessory.NONE,
+    val ownedFaceAccessoryIds: Set<String> = setOf(HeroFaceAccessory.NONE.id),
     val equippedCapeColor: HeroCapeColor = HeroCapeColor.INDIGO,
     val soundEnabled: Boolean = true,
     val selectedGrade: Int = 1,
@@ -160,8 +291,12 @@ data class PlayerProgress(
     val dailyStreak: Int = 0,
     val dailyTimeLimitMinutes: Int = 30, // 0 = 무제한
     val todayPlaySeconds: Int = 0,
-    val lastPlayDate: String = ""
+    val lastPlayDate: String = "",
+    val savedRankings: List<RankingEntry> = emptyList()
 ) {
+    val displayHeroName: String
+        get() = heroName.trim().ifEmpty { selectedHero.displayName }
+
     val expToNextLevel: Int
         get() = level * 50
 
@@ -176,6 +311,9 @@ data class PlayerProgress(
 
     val overallAccuracyPercent: Int
         get() = if (totalSolved == 0) 0 else (totalCorrect * 100) / totalSolved
+
+    val rankingScore: Int
+        get() = level * 100 + totalCorrect * 15 + bestCombo * 25 + defeatedMonsterCounts.size * 30
 
     val isTimeLimitReached: Boolean
         get() = dailyTimeLimitMinutes > 0 && todayPlaySeconds >= dailyTimeLimitMinutes * 60
@@ -198,6 +336,9 @@ data class BattleState(
     val playerCurrentHearts: Int = 3,
     val combo: Int = 0,
     val currentProblem: MathProblem? = null,
+    val selectedChoice: String? = null,
+    val isAwaitingNextConfirm: Boolean = false,
+    val wrongShakeTrigger: Int = 0,
     val showHint: Boolean = false,
     val lastFeedback: String = "",
     val lastDamageDealt: Int = 0,

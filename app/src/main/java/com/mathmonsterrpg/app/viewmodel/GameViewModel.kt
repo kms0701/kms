@@ -12,10 +12,12 @@ import com.mathmonsterrpg.app.model.GameData
 import com.mathmonsterrpg.app.model.GameMode
 import com.mathmonsterrpg.app.model.HeroCapeColor
 import com.mathmonsterrpg.app.model.HeroCharacter
+import com.mathmonsterrpg.app.model.HeroFaceAccessory
 import com.mathmonsterrpg.app.model.HeroHat
 import com.mathmonsterrpg.app.model.MemoryCard
 import com.mathmonsterrpg.app.model.MemoryGameState
 import com.mathmonsterrpg.app.model.PlayerProgress
+import com.mathmonsterrpg.app.model.RankingEntry
 import com.mathmonsterrpg.app.model.TopicStats
 import com.mathmonsterrpg.app.model.Weapon
 import kotlinx.coroutines.delay
@@ -32,6 +34,7 @@ enum class AppScreen {
     MEMORY_GAME,
     SHOP,
     DEX,
+    RANKING,
     PARENT
 }
 
@@ -116,6 +119,15 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateHeroName(name: String) {
+        val trimmed = name.trim().take(10)
+        _progress.update {
+            val updated = it.copy(heroName = trimmed)
+            repository.saveProgress(updated)
+            updated
+        }
+    }
+
     fun selectGrade(grade: Int) {
         val clamped = grade.coerceIn(1, 6)
         _progress.update {
@@ -165,6 +177,53 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         _progress.value = updated
         repository.saveProgress(updated)
         return "${hat.displayName}을(를) 구매하고 착용했어요!"
+    }
+
+    fun buyOrEquipFaceAccessory(accessory: HeroFaceAccessory): String {
+        val p = _progress.value
+        if (accessory.id in p.ownedFaceAccessoryIds) {
+            soundManager.playCardFlip()
+            val updated = p.copy(equippedFaceAccessory = accessory)
+            _progress.value = updated
+            repository.saveProgress(updated)
+            return "${accessory.displayName}을(를) 착용했어요!"
+        }
+        if (p.gold < accessory.cost) {
+            soundManager.playWrong()
+            return "골드가 ${accessory.cost - p.gold}G 부족해요!"
+        }
+        soundManager.playPurchase()
+        val updated = p.copy(
+            gold = p.gold - accessory.cost,
+            ownedFaceAccessoryIds = p.ownedFaceAccessoryIds + accessory.id,
+            equippedFaceAccessory = accessory
+        )
+        _progress.value = updated
+        repository.saveProgress(updated)
+        return "${accessory.displayName}을(를) 구매하고 착용했어요!"
+    }
+
+    fun saveCurrentRanking(): String {
+        val p = _progress.value
+        val snapshot = RankingEntry(
+            name = "${p.displayHeroName} (기록)",
+            hero = p.selectedHero,
+            hat = p.equippedHat,
+            faceAccessory = p.equippedFaceAccessory,
+            capeColor = p.equippedCapeColor,
+            grade = p.selectedGrade,
+            level = p.level,
+            score = p.rankingScore,
+            accuracyPercent = p.overallAccuracyPercent
+        )
+        soundManager.playPurchase()
+        val updatedList = (p.savedRankings + snapshot)
+            .sortedByDescending { it.score }
+            .take(10)
+        val updated = p.copy(savedRankings = updatedList)
+        _progress.value = updated
+        repository.saveProgress(updated)
+        return "🏆 ${p.displayHeroName}의 점수(${p.rankingScore}점)를 명예의 전당에 저장했어요!"
     }
 
     fun startMemoryGame() {
@@ -349,7 +408,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun submitAnswer(selectedChoice: String) {
         val b = _battle.value
         val problem = b.currentProblem ?: return
-        if (b.battleResult != BattleResult.ONGOING) return
+        if (b.battleResult != BattleResult.ONGOING || b.isAwaitingNextConfirm) return
 
         val isCorrect = selectedChoice == problem.correctAnswer
         val p = _progress.value
@@ -434,20 +493,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             repository.saveProgress(updatedProgress)
 
             val feedbackText = when {
-                dailyJustCompleted -> "🎉 오늘의 일일 도전 10문제 완료! (+$earnedGold 골드)"
-                monsterDefeated -> "🏆 ${b.monster.name}을(를) 물리쳤어요! (+$earnedExp EXP, +$earnedGold 골드)"
-                newCombo >= 5 -> "⚡ 슈퍼 크리티컬! $damage 데미지! (${newCombo}콤보)"
-                isCrit -> "🔥 크리티컬! $damage 데미지! (${newCombo}콤보)"
-                else -> "✨ 정답이에요! $damage 데미지!"
-            }
-
-            val nextProblem = if (!monsterDefeated && !dailyJustCompleted) {
-                problemGenerator.generate(
-                    grade = updatedProgress.selectedGrade,
-                    isBoss = b.monster.isBoss || b.mode == GameMode.BOSS_RUSH
-                )
-            } else {
-                problem
+                dailyJustCompleted -> "🎉 정답 (${problem.correctAnswer})! 오늘의 10문제 완료! (+$earnedGold G)"
+                monsterDefeated -> "🏆 정답 (${problem.correctAnswer})! ${b.monster.name} 처치! (+$earnedExp EXP, +$earnedGold G)"
+                newCombo >= 5 -> "⚡ 정답 (${problem.correctAnswer})! 슈퍼 크리티컬 $damage 데미지! (${newCombo}콤보)"
+                isCrit -> "🔥 정답 (${problem.correctAnswer})! 크리티컬 $damage 데미지! (${newCombo}콤보)"
+                else -> "✨ 정답 (${problem.correctAnswer})! $damage 데미지! 확인 후 다음으로 넘어가세요."
             }
 
             val result = when {
@@ -456,10 +506,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 else -> BattleResult.ONGOING
             }
 
+            // Keep currentProblem visible so the student can verify the correct answer before advancing
             _battle.value = b.copy(
                 monsterCurrentHp = newMonsterHp,
                 combo = newCombo,
-                currentProblem = nextProblem,
+                selectedChoice = selectedChoice,
+                isAwaitingNextConfirm = result == BattleResult.ONGOING,
                 showHint = false,
                 lastFeedback = feedbackText,
                 lastDamageDealt = damage,
@@ -492,8 +544,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             _battle.value = b.copy(
                 playerCurrentHearts = newHearts,
                 combo = 0,
+                selectedChoice = selectedChoice,
+                isAwaitingNextConfirm = false,
+                wrongShakeTrigger = b.wrongShakeTrigger + 1,
                 showHint = true,
-                lastFeedback = if (defeated) "아쉬워요! 힌트를 보고 다시 도전해 볼까요?" else "아깝다! 아래 힌트를 보고 다시 풀어보세요!",
+                lastFeedback = if (defeated) "아쉬워요! 힌트를 보고 다시 도전해 볼까요?" else "틀렸어요! 흔들흔들~ 아래 힌트를 보고 다시 풀어보세요!",
                 lastDamageDealt = 0,
                 isCriticalHit = false,
                 isMonsterHitAnim = false,
@@ -502,10 +557,27 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             )
 
             viewModelScope.launch {
-                delay(320L)
+                delay(380L)
                 _battle.update { it.copy(isPlayerHitAnim = false) }
             }
         }
+    }
+
+    fun proceedToNextProblem() {
+        val b = _battle.value
+        if (!b.isAwaitingNextConfirm || b.battleResult != BattleResult.ONGOING) return
+        soundManager.playCardFlip()
+        val nextProblem = problemGenerator.generate(
+            grade = _progress.value.selectedGrade,
+            isBoss = b.monster.isBoss || b.mode == GameMode.BOSS_RUSH
+        )
+        _battle.value = b.copy(
+            currentProblem = nextProblem,
+            selectedChoice = null,
+            isAwaitingNextConfirm = false,
+            showHint = false,
+            lastFeedback = "다음 문제에 도전하세요!"
+        )
     }
 
     private fun applyRewards(progress: PlayerProgress, addExp: Int, addGold: Int): Pair<PlayerProgress, Boolean> {

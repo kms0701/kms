@@ -22,7 +22,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mathmonsterrpg.app.model.HeroCapeColor
 import com.mathmonsterrpg.app.model.HeroCharacter
+import com.mathmonsterrpg.app.model.HeroFaceAccessory
 import com.mathmonsterrpg.app.model.HeroHat
+import com.mathmonsterrpg.app.model.HeroSpecies
 
 @Composable
 fun HeroAvatar(
@@ -30,6 +32,7 @@ fun HeroAvatar(
     modifier: Modifier = Modifier,
     size: Dp = 84.dp,
     hat: HeroHat = HeroHat.NONE,
+    faceAccessory: HeroFaceAccessory = HeroFaceAccessory.NONE,
     capeColor: HeroCapeColor = HeroCapeColor.INDIGO,
     isAttacking: Boolean = false,
     isHit: Boolean = false
@@ -46,7 +49,8 @@ fun HeroAvatar(
     )
 
     val furColor = if (isHit) Color(0xFFFFCDD2) else Color(hero.primaryColorHex)
-    val innerEarColor = Color(hero.accentColorHex)
+    val accentColor = Color(hero.accentColorHex)
+    val secondaryColor = Color(hero.secondaryColorHex)
     val cape = Color(capeColor.colorHex)
     val attackOffsetX = if (isAttacking) 18f else 0f
     val hitOffsetX = if (isHit) -10f else 0f
@@ -72,8 +76,8 @@ fun HeroAvatar(
             cornerRadius = CornerRadius(w * 0.12f)
         )
 
-        when (hero) {
-            HeroCharacter.CAT -> {
+        when (hero.species) {
+            HeroSpecies.CAT -> {
                 // Pointed cat ears
                 val leftEar = Path().apply {
                     moveTo(cx - w * 0.26f, cy - h * 0.08f)
@@ -87,10 +91,10 @@ fun HeroAvatar(
                     lineTo(cx + w * 0.06f, cy - h * 0.22f)
                     close()
                 }
-                drawPath(leftEar, furColor)
-                drawPath(rightEar, furColor)
+                drawPath(leftEar, if (hero == HeroCharacter.CAT_CALICO) secondaryColor else furColor)
+                drawPath(rightEar, if (hero == HeroCharacter.CAT_CALICO) Color(0xFF334155) else furColor)
 
-                // Pink inner ears
+                // Inner ears
                 val leftInner = Path().apply {
                     moveTo(cx - w * 0.23f, cy - h * 0.12f)
                     lineTo(cx - w * 0.26f, cy - h * 0.30f)
@@ -103,27 +107,142 @@ fun HeroAvatar(
                     lineTo(cx + w * 0.11f, cy - h * 0.21f)
                     close()
                 }
-                drawPath(leftInner, innerEarColor)
-                drawPath(rightInner, innerEarColor)
+                drawPath(leftInner, accentColor)
+                drawPath(rightInner, accentColor)
 
                 // Round cat head
                 drawCircle(furColor, radius = w * 0.28f, center = Offset(cx, cy))
-
-                // Forehead stripes
-                val stripeColor = Color(0xFFE65100).copy(alpha = 0.55f)
-                drawLine(stripeColor, Offset(cx, cy - h * 0.26f), Offset(cx, cy - h * 0.16f), strokeWidth = w * 0.03f, cap = StrokeCap.Round)
-                drawLine(stripeColor, Offset(cx - w * 0.08f, cy - h * 0.24f), Offset(cx - w * 0.06f, cy - h * 0.16f), strokeWidth = w * 0.025f, cap = StrokeCap.Round)
-                drawLine(stripeColor, Offset(cx + w * 0.08f, cy - h * 0.24f), Offset(cx + w * 0.06f, cy - h * 0.16f), strokeWidth = w * 0.025f, cap = StrokeCap.Round)
+                if (hero == HeroCharacter.CAT_CALICO) {
+                    drawCircle(
+                        color = Color(0xFFCBD5E1),
+                        radius = w * 0.28f,
+                        center = Offset(cx, cy),
+                        style = Stroke(width = w * 0.018f)
+                    )
+                    // Calico patches
+                    drawCircle(secondaryColor, w * 0.09f, Offset(cx - w * 0.15f, cy - h * 0.14f))
+                    drawCircle(Color(0xFF334155), w * 0.08f, Offset(cx + w * 0.16f, cy - h * 0.12f))
+                } else if (hero == HeroCharacter.CAT_TUXEDO) {
+                    // White muzzle/chin patch
+                    drawOval(
+                        color = Color.White,
+                        topLeft = Offset(cx - w * 0.16f, cy + h * 0.01f),
+                        size = Size(w * 0.32f, h * 0.22f)
+                    )
+                } else {
+                    // Forehead stripes (Cheese Tabby & Russian Blue)
+                    val stripeColor = secondaryColor.copy(alpha = 0.55f)
+                    drawLine(stripeColor, Offset(cx, cy - h * 0.26f), Offset(cx, cy - h * 0.16f), strokeWidth = w * 0.03f, cap = StrokeCap.Round)
+                    drawLine(stripeColor, Offset(cx - w * 0.08f, cy - h * 0.24f), Offset(cx - w * 0.06f, cy - h * 0.16f), strokeWidth = w * 0.025f, cap = StrokeCap.Round)
+                    drawLine(stripeColor, Offset(cx + w * 0.08f, cy - h * 0.24f), Offset(cx + w * 0.06f, cy - h * 0.16f), strokeWidth = w * 0.025f, cap = StrokeCap.Round)
+                }
 
                 // Whiskers
-                val whiskerColor = Color(0xFF475569)
+                val whiskerColor = if (hero == HeroCharacter.CAT_TUXEDO) Color(0xFFCBD5E1) else Color(0xFF475569)
                 drawLine(whiskerColor, Offset(cx - w * 0.20f, cy + h * 0.03f), Offset(cx - w * 0.36f, cy), strokeWidth = w * 0.02f, cap = StrokeCap.Round)
                 drawLine(whiskerColor, Offset(cx - w * 0.20f, cy + h * 0.07f), Offset(cx - w * 0.36f, cy + h * 0.09f), strokeWidth = w * 0.02f, cap = StrokeCap.Round)
                 drawLine(whiskerColor, Offset(cx + w * 0.20f, cy + h * 0.03f), Offset(cx + w * 0.36f, cy), strokeWidth = w * 0.02f, cap = StrokeCap.Round)
                 drawLine(whiskerColor, Offset(cx + w * 0.20f, cy + h * 0.07f), Offset(cx + w * 0.36f, cy + h * 0.09f), strokeWidth = w * 0.02f, cap = StrokeCap.Round)
             }
 
-            HeroCharacter.RABBIT -> {
+            HeroSpecies.DOG -> {
+                when (hero) {
+                    HeroCharacter.DOG_POODLE -> {
+                        // Fluffy curly poodle ears
+                        drawCircle(accentColor, w * 0.12f, Offset(cx - w * 0.28f, cy - h * 0.04f))
+                        drawCircle(accentColor, w * 0.11f, Offset(cx - w * 0.30f, cy + h * 0.08f))
+                        drawCircle(accentColor, w * 0.12f, Offset(cx + w * 0.28f, cy - h * 0.04f))
+                        drawCircle(accentColor, w * 0.11f, Offset(cx + w * 0.30f, cy + h * 0.08f))
+                        // Fluffy top hair puffs
+                        drawCircle(furColor, w * 0.11f, Offset(cx - w * 0.11f, cy - h * 0.22f))
+                        drawCircle(furColor, w * 0.12f, Offset(cx, cy - h * 0.25f))
+                        drawCircle(furColor, w * 0.11f, Offset(cx + w * 0.11f, cy - h * 0.22f))
+                        drawCircle(furColor, w * 0.27f, Offset(cx, cy))
+                    }
+
+                    HeroCharacter.DOG_MALTESE -> {
+                        // Cute floppy white ears
+                        drawOval(
+                            color = Color(0xFFF1F5F9),
+                            topLeft = Offset(cx - w * 0.36f, cy - h * 0.12f),
+                            size = Size(w * 0.16f, h * 0.30f)
+                        )
+                        drawOval(
+                            color = Color(0xFFF1F5F9),
+                            topLeft = Offset(cx + w * 0.20f, cy - h * 0.12f),
+                            size = Size(w * 0.16f, h * 0.30f)
+                        )
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        drawCircle(
+                            color = Color(0xFFCBD5E1),
+                            radius = w * 0.28f,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = w * 0.02f)
+                        )
+                    }
+
+                    HeroCharacter.DOG_CORGI -> {
+                        // Big perky corgi ears
+                        val earL = Path().apply {
+                            moveTo(cx - w * 0.25f, cy - h * 0.08f)
+                            lineTo(cx - w * 0.36f, cy - h * 0.40f)
+                            lineTo(cx - w * 0.06f, cy - h * 0.22f)
+                            close()
+                        }
+                        val earR = Path().apply {
+                            moveTo(cx + w * 0.25f, cy - h * 0.08f)
+                            lineTo(cx + w * 0.36f, cy - h * 0.40f)
+                            lineTo(cx + w * 0.06f, cy - h * 0.22f)
+                            close()
+                        }
+                        drawPath(earL, furColor)
+                        drawPath(earR, furColor)
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        // White corgi snout + forehead blaze
+                        drawOval(
+                            color = Color.White,
+                            topLeft = Offset(cx - w * 0.18f, cy + h * 0.01f),
+                            size = Size(w * 0.36f, h * 0.23f)
+                        )
+                        drawRoundRect(
+                            color = Color.White,
+                            topLeft = Offset(cx - w * 0.04f, cy - h * 0.26f),
+                            size = Size(w * 0.08f, h * 0.24f),
+                            cornerRadius = CornerRadius(w * 0.04f)
+                        )
+                    }
+
+                    else -> {
+                        // DOG_SHIBA: triangular ears + cream cheeks + cute dot eyebrows
+                        val earL = Path().apply {
+                            moveTo(cx - w * 0.25f, cy - h * 0.10f)
+                            lineTo(cx - w * 0.28f, cy - h * 0.35f)
+                            lineTo(cx - w * 0.07f, cy - h * 0.22f)
+                            close()
+                        }
+                        val earR = Path().apply {
+                            moveTo(cx + w * 0.25f, cy - h * 0.10f)
+                            lineTo(cx + w * 0.28f, cy - h * 0.35f)
+                            lineTo(cx + w * 0.07f, cy - h * 0.22f)
+                            close()
+                        }
+                        drawPath(earL, furColor)
+                        drawPath(earR, furColor)
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        // Cream lower face / cheeks
+                        drawOval(
+                            color = accentColor,
+                            topLeft = Offset(cx - w * 0.22f, cy + h * 0.01f),
+                            size = Size(w * 0.44f, h * 0.24f)
+                        )
+                        // Shiba cute cream dot eyebrows
+                        drawCircle(accentColor, w * 0.032f, Offset(cx - w * 0.10f, cy - h * 0.11f))
+                        drawCircle(accentColor, w * 0.032f, Offset(cx + w * 0.10f, cy - h * 0.11f))
+                    }
+                }
+            }
+
+            HeroSpecies.RABBIT -> {
                 // Tall bunny ears
                 drawOval(
                     color = furColor,
@@ -135,26 +254,28 @@ fun HeroAvatar(
                     topLeft = Offset(cx + w * 0.06f, cy - h * 0.50f),
                     size = Size(w * 0.18f, h * 0.40f)
                 )
-                // Pink inner ears
+                // Inner ears
                 drawOval(
-                    color = innerEarColor,
+                    color = accentColor,
                     topLeft = Offset(cx - w * 0.20f, cy - h * 0.44f),
                     size = Size(w * 0.10f, h * 0.28f)
                 )
                 drawOval(
-                    color = innerEarColor,
+                    color = accentColor,
                     topLeft = Offset(cx + w * 0.10f, cy - h * 0.44f),
                     size = Size(w * 0.10f, h * 0.28f)
                 )
 
                 // Soft bunny head
                 drawCircle(furColor, radius = w * 0.28f, center = Offset(cx, cy))
-                drawCircle(
-                    color = Color(0xFFCBD5E1),
-                    radius = w * 0.28f,
-                    center = Offset(cx, cy),
-                    style = Stroke(width = w * 0.02f)
-                )
+                if (hero == HeroCharacter.RABBIT_WHITE) {
+                    drawCircle(
+                        color = Color(0xFFCBD5E1),
+                        radius = w * 0.28f,
+                        center = Offset(cx, cy),
+                        style = Stroke(width = w * 0.02f)
+                    )
+                }
             }
         }
 
@@ -178,8 +299,9 @@ fun HeroAvatar(
         drawCircle(Color.White, w * 0.016f, Offset(cx - eyeSpread - w * 0.014f, eyeY - h * 0.015f))
         drawCircle(Color.White, w * 0.016f, Offset(cx + eyeSpread - w * 0.014f, eyeY - h * 0.015f))
 
-        // Cute pink nose & "ω" mouth
-        drawCircle(Color(0xFFEC4899), w * 0.024f, Offset(cx, cy + h * 0.04f))
+        // Nose & mouth (black nose for dogs, pink nose for cats & rabbits)
+        val noseColor = if (hero.species == HeroSpecies.DOG) Color(0xFF1E293B) else Color(0xFFEC4899)
+        drawCircle(noseColor, w * 0.028f, Offset(cx, cy + h * 0.04f))
         val mouth = Path().apply {
             val my = cy + h * 0.07f
             moveTo(cx - w * 0.06f, my)
@@ -192,7 +314,60 @@ fun HeroAvatar(
             style = Stroke(width = w * 0.022f, cap = StrokeCap.Round)
         )
 
-        // Hat / Accessory overlay!
+        // Face Accessory overlay (glasses / sunglasses / heart cheek / star sticker)
+        when (faceAccessory) {
+            HeroFaceAccessory.NONE -> Unit
+
+            HeroFaceAccessory.ROUND_GLASSES -> {
+                val frameColor = Color(0xFF334155)
+                drawCircle(frameColor, w * 0.085f, Offset(cx - eyeSpread, eyeY), style = Stroke(width = w * 0.022f))
+                drawCircle(frameColor, w * 0.085f, Offset(cx + eyeSpread, eyeY), style = Stroke(width = w * 0.022f))
+                drawLine(frameColor, Offset(cx - eyeSpread + w * 0.085f, eyeY), Offset(cx + eyeSpread - w * 0.085f, eyeY), strokeWidth = w * 0.022f)
+            }
+
+            HeroFaceAccessory.SUNGLASSES -> {
+                val lensColor = Color(0xFF0F172A)
+                drawRoundRect(
+                    color = lensColor,
+                    topLeft = Offset(cx - eyeSpread - w * 0.085f, eyeY - h * 0.055f),
+                    size = Size(w * 0.17f, h * 0.11f),
+                    cornerRadius = CornerRadius(w * 0.04f)
+                )
+                drawRoundRect(
+                    color = lensColor,
+                    topLeft = Offset(cx + eyeSpread - w * 0.085f, eyeY - h * 0.055f),
+                    size = Size(w * 0.17f, h * 0.11f),
+                    cornerRadius = CornerRadius(w * 0.04f)
+                )
+                drawLine(lensColor, Offset(cx - w * 0.03f, eyeY - h * 0.01f), Offset(cx + w * 0.03f, eyeY - h * 0.01f), strokeWidth = w * 0.025f)
+                // Lens shine
+                drawLine(Color.White.copy(alpha = 0.5f), Offset(cx - eyeSpread - w * 0.04f, eyeY - h * 0.03f), Offset(cx - eyeSpread, eyeY + h * 0.02f), strokeWidth = w * 0.018f, cap = StrokeCap.Round)
+                drawLine(Color.White.copy(alpha = 0.5f), Offset(cx + eyeSpread - w * 0.04f, eyeY - h * 0.03f), Offset(cx + eyeSpread, eyeY + h * 0.02f), strokeWidth = w * 0.018f, cap = StrokeCap.Round)
+            }
+
+            HeroFaceAccessory.HEART_CHEEK -> {
+                val hx = cx + w * 0.17f
+                val hy = cy + h * 0.05f
+                drawCircle(Color(0xFFEC4899), w * 0.026f, Offset(hx - w * 0.02f, hy))
+                drawCircle(Color(0xFFEC4899), w * 0.026f, Offset(hx + w * 0.02f, hy))
+                val tip = Path().apply {
+                    moveTo(hx - w * 0.044f, hy + h * 0.01f)
+                    lineTo(hx, hy + h * 0.065f)
+                    lineTo(hx + w * 0.044f, hy + h * 0.01f)
+                    close()
+                }
+                drawPath(tip, Color(0xFFEC4899))
+            }
+
+            HeroFaceAccessory.STAR_STICKER -> {
+                val sx = cx - w * 0.17f
+                val sy = cy + h * 0.05f
+                drawCircle(Color(0xFFFACC15), w * 0.042f, Offset(sx, sy))
+                drawCircle(Color.White, w * 0.018f, Offset(sx, sy))
+            }
+        }
+
+        // Hat / Head Accessory overlay!
         val topY = cy - h * 0.26f
         when (hat) {
             HeroHat.NONE -> Unit
@@ -233,6 +408,26 @@ fun HeroAvatar(
                 drawCircle(Color(0xFFFACC15), w * 0.035f, Offset(fx, fy))
             }
 
+            HeroHat.BASEBALL_CAP -> {
+                // Red cap dome
+                drawArc(
+                    color = Color(0xFFEF4444),
+                    startAngle = 180f,
+                    sweepAngle = 180f,
+                    useCenter = true,
+                    topLeft = Offset(cx - w * 0.22f, topY - h * 0.14f),
+                    size = Size(w * 0.44f, h * 0.28f)
+                )
+                // Visor brim
+                drawRoundRect(
+                    color = Color(0xFFB91C1C),
+                    topLeft = Offset(cx - w * 0.16f, topY - h * 0.02f),
+                    size = Size(w * 0.42f, h * 0.07f),
+                    cornerRadius = CornerRadius(w * 0.04f)
+                )
+                drawCircle(Color.White, w * 0.03f, Offset(cx, topY - h * 0.07f))
+            }
+
             HeroHat.STAR_BAND -> {
                 drawArc(
                     color = Color(0xFF6366F1),
@@ -243,19 +438,34 @@ fun HeroAvatar(
                     size = Size(w * 0.52f, h * 0.24f),
                     style = Stroke(width = w * 0.035f, cap = StrokeCap.Round)
                 )
-                // Star jewel in center
                 drawCircle(Color(0xFFFACC15), w * 0.07f, Offset(cx, topY - h * 0.03f))
                 drawCircle(Color.White.copy(alpha = 0.7f), w * 0.025f, Offset(cx - w * 0.02f, topY - h * 0.05f))
             }
 
+            HeroHat.EXPLORER_HELMET -> {
+                drawArc(
+                    color = Color(0xFF10B981),
+                    startAngle = 180f,
+                    sweepAngle = 180f,
+                    useCenter = true,
+                    topLeft = Offset(cx - w * 0.24f, topY - h * 0.16f),
+                    size = Size(w * 0.48f, h * 0.30f)
+                )
+                drawRoundRect(
+                    color = Color(0xFF059669),
+                    topLeft = Offset(cx - w * 0.28f, topY - h * 0.02f),
+                    size = Size(w * 0.56f, h * 0.06f),
+                    cornerRadius = CornerRadius(w * 0.03f)
+                )
+                drawCircle(Color(0xFFFDE047), w * 0.045f, Offset(cx, topY - h * 0.07f))
+            }
+
             HeroHat.WIZARD_HAT -> {
-                // Brim
                 drawOval(
                     color = Color(0xFF4338CA),
                     topLeft = Offset(cx - w * 0.24f, topY - h * 0.05f),
                     size = Size(w * 0.48f, h * 0.10f)
                 )
-                // Pointed cone
                 val cone = Path().apply {
                     moveTo(cx - w * 0.16f, topY)
                     lineTo(cx + w * 0.04f, topY - h * 0.28f)
@@ -264,6 +474,15 @@ fun HeroAvatar(
                 }
                 drawPath(cone, Color(0xFF4F46E5))
                 drawCircle(Color(0xFFFACC15), w * 0.035f, Offset(cx, topY - h * 0.10f))
+            }
+
+            HeroHat.ANGEL_HALO -> {
+                drawOval(
+                    color = Color(0xFFFACC15),
+                    topLeft = Offset(cx - w * 0.18f, topY - h * 0.16f),
+                    size = Size(w * 0.36f, h * 0.09f),
+                    style = Stroke(width = w * 0.032f)
+                )
             }
 
             HeroHat.CROWN -> {

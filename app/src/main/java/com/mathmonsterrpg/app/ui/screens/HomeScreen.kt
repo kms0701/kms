@@ -1,6 +1,7 @@
 package com.mathmonsterrpg.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,20 +13,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import com.mathmonsterrpg.app.model.GameData
 import com.mathmonsterrpg.app.model.GameMode
 import com.mathmonsterrpg.app.model.HeroCharacter
+import com.mathmonsterrpg.app.model.HeroSpecies
 import com.mathmonsterrpg.app.model.PlayerProgress
 import com.mathmonsterrpg.app.ui.components.HeroAvatar
 import com.mathmonsterrpg.app.ui.theme.AccentEmerald
@@ -52,15 +61,26 @@ import com.mathmonsterrpg.app.ui.theme.TextMuted
 @Composable
 fun HomeScreen(
     progress: PlayerProgress,
+    onUpdateHeroName: (String) -> Unit,
     onSelectHero: (HeroCharacter) -> Unit,
     onSelectGrade: (Int) -> Unit,
     onStartMode: (GameMode) -> Unit,
     onStartMemoryGame: () -> Unit,
+    onOpenRanking: () -> Unit,
     onToggleSound: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
     val nextMonster = GameData.monsterForStage(progress.currentStage)
+    var selectedSpecies by remember(progress.selectedHero) { mutableStateOf(progress.selectedHero.species) }
+    var showNameDialog by remember { mutableStateOf(false) }
+    var nameInput by remember { mutableStateOf(progress.heroName) }
+
+    val myRank = remember(progress) {
+        val scores = (GameData.npcRankings.map { it.score } + progress.savedRankings.map { it.score } + progress.rankingScore)
+            .sortedDescending()
+        scores.indexOf(progress.rankingScore) + 1
+    }
 
     Column(
         modifier = modifier
@@ -92,7 +112,7 @@ fun HomeScreen(
                         Text(
                             text = "수학 몬스터 RPG",
                             color = Color.White,
-                            fontSize = 21.sp,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                         Box(
@@ -109,12 +129,24 @@ fun HomeScreen(
                         }
                     }
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Lv.${progress.level} ${progress.selectedHero.displayName}  |  공격력 ${progress.totalAttack}",
-                        color = Color(0xFFE0E7FF),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color.White.copy(alpha = 0.14f))
+                            .clickable {
+                                nameInput = progress.heroName
+                                showNameDialog = true
+                            }
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "Lv.${progress.level} ${progress.displayHeroName} ✏️",
+                            color = Color.White,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     val expFraction = (progress.exp.toFloat() / progress.expToNextLevel.toFloat()).coerceIn(0f, 1f)
                     LinearProgressIndicator(
@@ -128,7 +160,7 @@ fun HomeScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "EXP ${progress.exp} / ${progress.expToNextLevel}   •   💰 ${progress.gold}G",
+                        text = "공격력 ${progress.totalAttack}  •  EXP ${progress.exp}/${progress.expToNextLevel}  •  💰 ${progress.gold}G",
                         color = Color(0xFFFDE68A),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
@@ -138,13 +170,14 @@ fun HomeScreen(
                 HeroAvatar(
                     hero = progress.selectedHero,
                     hat = progress.equippedHat,
+                    faceAccessory = progress.equippedFaceAccessory,
                     capeColor = progress.equippedCapeColor,
                     size = 86.dp
                 )
             }
         }
 
-        // Character Selector (고양이 / 토끼)
+        // Character Selector: Species (고양이 / 강아지 / 토끼) + Breeds
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -152,44 +185,91 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
-                Text(
-                    text = "🐾 나의 캐릭터 선택",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    color = TextDark
-                )
-                Spacer(modifier = Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    HeroCharacter.entries.forEach { hero ->
-                        val selected = progress.selectedHero == hero
-                        Row(
+                    Text(
+                        text = "🐾 동물 친구 & 품종 선택",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        color = TextDark
+                    )
+                    Text(
+                        text = "이름 바꾸기 ✏️",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = PrimaryIndigo,
+                        modifier = Modifier.clickable {
+                            nameInput = progress.heroName
+                            showNameDialog = true
+                        }
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                // Species Tabs
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HeroSpecies.entries.forEach { species ->
+                        val active = selectedSpecies == species
+                        Box(
                             modifier = Modifier
                                 .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (active) PrimaryIndigo else Color(0xFFEEF2FF))
+                                .clickable { selectedSpecies = species }
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "${species.emoji} ${species.displayName}",
+                                color = if (active) Color.White else PrimaryIndigo,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                // Breed list for selected species
+                val breeds = HeroCharacter.bySpecies(selectedSpecies)
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(breeds, key = { it.id }) { breed ->
+                        val selected = progress.selectedHero == breed
+                        Column(
+                            modifier = Modifier
+                                .width(104.dp)
                                 .clip(RoundedCornerShape(16.dp))
                                 .background(if (selected) Color(0xFFEEF2FF) else Color(0xFFF8FAFC))
-                                .clickable { onSelectHero(hero) }
-                                .padding(horizontal = 10.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                                .border(
+                                    width = if (selected) 2.dp else 1.dp,
+                                    color = if (selected) PrimaryIndigo else Color(0xFFE2E8F0),
+                                    shape = RoundedCornerShape(16.dp)
+                                )
+                                .clickable { onSelectHero(breed) }
+                                .padding(vertical = 8.dp, horizontal = 6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            HeroAvatar(hero = hero, size = 48.dp)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Column {
-                                Text(
-                                    text = hero.displayName,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 13.sp,
-                                    color = if (selected) PrimaryIndigo else TextDark
-                                )
-                                Text(
-                                    text = if (selected) "선택됨 ✓" else "선택하기",
-                                    fontSize = 11.sp,
-                                    color = if (selected) PrimaryIndigo else TextMuted
-                                )
-                            }
+                            HeroAvatar(
+                                hero = breed,
+                                hat = progress.equippedHat,
+                                faceAccessory = progress.equippedFaceAccessory,
+                                capeColor = progress.equippedCapeColor,
+                                size = 56.dp
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = breed.displayName,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = if (selected) PrimaryIndigo else TextDark,
+                                textAlign = TextAlign.Center
+                            )
                         }
                     }
                 }
@@ -401,11 +481,13 @@ fun HomeScreen(
             }
         }
 
-        // Quick summary badges
+        // Quick summary badges + Ranking shortcut
         Card(
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onOpenRanking() }
         ) {
             Row(
                 modifier = Modifier
@@ -413,19 +495,58 @@ fun HomeScreen(
                     .padding(14.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
+                StatChip("🏆 내 순위", "${myRank}위")
                 StatChip("최고 콤보", "${progress.bestCombo}회")
-                StatChip("도감 수집", "${progress.defeatedMonsterCounts.size}/${GameData.allMonsters.size}")
+                StatChip("도감", "${progress.defeatedMonsterCounts.size}/${GameData.allMonsters.size}")
                 StatChip("정답률", "${progress.overallAccuracyPercent}%")
             }
         }
+
+        // Extra bottom breathing room
+        Spacer(modifier = Modifier.height(24.dp))
+    }
+
+    if (showNameDialog) {
+        AlertDialog(
+            onDismissRequest = { showNameDialog = false },
+            title = { Text("✏️ 캐릭터 이름 정하기", fontWeight = FontWeight.ExtraBold) },
+            text = {
+                Column {
+                    Text("나만의 멋진 용사 이름을 지어주세요! (최대 10글자)", fontSize = 13.sp, color = TextMuted)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = nameInput,
+                        onValueChange = { if (it.length <= 10) nameInput = it },
+                        placeholder = { Text(progress.selectedHero.displayName) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onUpdateHeroName(nameInput.trim())
+                        showNameDialog = false
+                    }
+                ) {
+                    Text("저장")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showNameDialog = false }) {
+                    Text("취소")
+                }
+            }
+        )
     }
 }
 
 @Composable
 private fun StatChip(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = PrimaryIndigo)
-        Text(label, fontSize = 12.sp, color = TextMuted)
+        Text(value, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = PrimaryIndigo)
+        Text(label, fontSize = 11.sp, color = TextMuted)
     }
 }
 

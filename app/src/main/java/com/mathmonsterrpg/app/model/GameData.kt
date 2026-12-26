@@ -208,4 +208,67 @@ object GameData {
         val scale = 1.0 + (stage - 1) * 0.12 + (playerLevel - 1) * 0.08
         return (monster.baseHp * scale).toInt().coerceAtLeast(monster.baseHp)
     }
+
+    val npcRankings: List<RankingEntry> = listOf(
+        RankingEntry(
+            name = "수학왕 아리",
+            hero = HeroCharacter.CAT_RUSSIAN,
+            hat = HeroHat.CROWN,
+            faceAccessory = HeroFaceAccessory.ROUND_GLASSES,
+            capeColor = HeroCapeColor.PURPLE,
+            grade = 6,
+            level = 9,
+            score = 2650,
+            accuracyPercent = 96,
+            isNpc = true
+        ),
+        RankingEntry(
+            name = "번개 시바 레오",
+            hero = HeroCharacter.DOG_SHIBA,
+            hat = HeroHat.BASEBALL_CAP,
+            faceAccessory = HeroFaceAccessory.SUNGLASSES,
+            capeColor = HeroCapeColor.RED,
+            grade = 4,
+            level = 7,
+            score = 1850,
+            accuracyPercent = 92,
+            isNpc = true
+        ),
+        RankingEntry(
+            name = "별빛 토끼 루나",
+            hero = HeroCharacter.RABBIT_WHITE,
+            hat = HeroHat.STAR_BAND,
+            faceAccessory = HeroFaceAccessory.HEART_CHEEK,
+            capeColor = HeroCapeColor.PINK,
+            grade = 3,
+            level = 5,
+            score = 1220,
+            accuracyPercent = 89,
+            isNpc = true
+        ),
+        RankingEntry(
+            name = "구구단 코기 보리",
+            hero = HeroCharacter.DOG_CORGI,
+            hat = HeroHat.EXPLORER_HELMET,
+            faceAccessory = HeroFaceAccessory.STAR_STICKER,
+            capeColor = HeroCapeColor.EMERALD,
+            grade = 2,
+            level = 3,
+            score = 680,
+            accuracyPercent = 85,
+            isNpc = true
+        ),
+        RankingEntry(
+            name = "새싹 치즈 몽이",
+            hero = HeroCharacter.CAT_CHEESE,
+            hat = HeroHat.FLOWER,
+            faceAccessory = HeroFaceAccessory.NONE,
+            capeColor = HeroCapeColor.AMBER,
+            grade = 1,
+            level = 2,
+            score = 320,
+            accuracyPercent = 82,
+            isNpc = true
+        )
+    )
 }

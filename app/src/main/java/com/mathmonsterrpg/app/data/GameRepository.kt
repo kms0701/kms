@@ -1,8 +1,13 @@
 package com.mathmonsterrpg.app.data
 
 import android.content.Context
+import com.mathmonsterrpg.app.model.HeroCapeColor
+import com.mathmonsterrpg.app.model.HeroCharacter
+import com.mathmonsterrpg.app.model.HeroFaceAccessory
+import com.mathmonsterrpg.app.model.HeroHat
 import com.mathmonsterrpg.app.model.MathTopic
 import com.mathmonsterrpg.app.model.PlayerProgress
+import com.mathmonsterrpg.app.model.RankingEntry
 import com.mathmonsterrpg.app.model.TopicStats
 import org.json.JSONArray
 import org.json.JSONObject
@@ -55,13 +60,46 @@ class GameRepository(context: Context) {
                     ownedHats.add(hatsArr.getString(i))
                 }
             }
-            if (ownedHats.isEmpty()) ownedHats.add(com.mathmonsterrpg.app.model.HeroHat.NONE.id)
+            if (ownedHats.isEmpty()) ownedHats.add(HeroHat.NONE.id)
+
+            val ownedFaces = mutableSetOf<String>()
+            val facesArr = json.optJSONArray("ownedFaceAccessoryIds")
+            if (facesArr != null) {
+                for (i in 0 until facesArr.length()) {
+                    ownedFaces.add(facesArr.getString(i))
+                }
+            }
+            if (ownedFaces.isEmpty()) ownedFaces.add(HeroFaceAccessory.NONE.id)
+
+            val savedRankings = mutableListOf<RankingEntry>()
+            val rankArr = json.optJSONArray("savedRankings")
+            if (rankArr != null) {
+                for (i in 0 until rankArr.length()) {
+                    val r = rankArr.optJSONObject(i) ?: continue
+                    savedRankings.add(
+                        RankingEntry(
+                            name = r.optString("name", "용사"),
+                            hero = HeroCharacter.fromId(r.optString("hero", "cat")),
+                            hat = HeroHat.fromId(r.optString("hat", "none")),
+                            faceAccessory = HeroFaceAccessory.fromId(r.optString("faceAccessory", "none")),
+                            capeColor = HeroCapeColor.fromId(r.optString("capeColor", "indigo")),
+                            grade = r.optInt("grade", 1),
+                            level = r.optInt("level", 1),
+                            score = r.optInt("score", 0),
+                            accuracyPercent = r.optInt("accuracyPercent", 0)
+                        )
+                    )
+                }
+            }
 
             PlayerProgress(
-                selectedHero = com.mathmonsterrpg.app.model.HeroCharacter.fromId(json.optString("selectedHero", "cat")),
-                equippedHat = com.mathmonsterrpg.app.model.HeroHat.fromId(json.optString("equippedHat", "none")),
+                heroName = json.optString("heroName", ""),
+                selectedHero = HeroCharacter.fromId(json.optString("selectedHero", "cat")),
+                equippedHat = HeroHat.fromId(json.optString("equippedHat", "none")),
                 ownedHatIds = ownedHats,
-                equippedCapeColor = com.mathmonsterrpg.app.model.HeroCapeColor.fromId(json.optString("equippedCapeColor", "indigo")),
+                equippedFaceAccessory = HeroFaceAccessory.fromId(json.optString("equippedFaceAccessory", "none")),
+                ownedFaceAccessoryIds = ownedFaces,
+                equippedCapeColor = HeroCapeColor.fromId(json.optString("equippedCapeColor", "indigo")),
                 soundEnabled = json.optBoolean("soundEnabled", true),
                 selectedGrade = json.optInt("selectedGrade", 1).coerceIn(1, 6),
                 level = json.optInt("level", 1).coerceAtLeast(1),
@@ -82,7 +120,8 @@ class GameRepository(context: Context) {
                 dailyStreak = json.optInt("dailyStreak", 0),
                 dailyTimeLimitMinutes = json.optInt("dailyTimeLimitMinutes", 30),
                 todayPlaySeconds = json.optInt("todayPlaySeconds", 0),
-                lastPlayDate = json.optString("lastPlayDate", "")
+                lastPlayDate = json.optString("lastPlayDate", ""),
+                savedRankings = savedRankings
             )
         } catch (_: Exception) {
             PlayerProgress()
@@ -91,9 +130,12 @@ class GameRepository(context: Context) {
 
     fun saveProgress(progress: PlayerProgress) {
         val json = JSONObject().apply {
+            put("heroName", progress.heroName)
             put("selectedHero", progress.selectedHero.id)
             put("equippedHat", progress.equippedHat.id)
             put("ownedHatIds", JSONArray(progress.ownedHatIds.toList()))
+            put("equippedFaceAccessory", progress.equippedFaceAccessory.id)
+            put("ownedFaceAccessoryIds", JSONArray(progress.ownedFaceAccessoryIds.toList()))
             put("equippedCapeColor", progress.equippedCapeColor.id)
             put("soundEnabled", progress.soundEnabled)
             put("selectedGrade", progress.selectedGrade)
@@ -125,6 +167,21 @@ class GameRepository(context: Context) {
             put("dailyTimeLimitMinutes", progress.dailyTimeLimitMinutes)
             put("todayPlaySeconds", progress.todayPlaySeconds)
             put("lastPlayDate", progress.lastPlayDate)
+            put("savedRankings", JSONArray().apply {
+                progress.savedRankings.forEach { entry ->
+                    put(JSONObject().apply {
+                        put("name", entry.name)
+                        put("hero", entry.hero.id)
+                        put("hat", entry.hat.id)
+                        put("faceAccessory", entry.faceAccessory.id)
+                        put("capeColor", entry.capeColor.id)
+                        put("grade", entry.grade)
+                        put("level", entry.level)
+                        put("score", entry.score)
+                        put("accuracyPercent", entry.accuracyPercent)
+                    })
+                }
+            })
         }
         prefs.edit().putString(KEY_PROGRESS, json.toString()).apply()
     }

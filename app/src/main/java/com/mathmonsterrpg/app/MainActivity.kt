@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Icon
@@ -26,6 +27,7 @@ import com.mathmonsterrpg.app.ui.screens.DexScreen
 import com.mathmonsterrpg.app.ui.screens.HomeScreen
 import com.mathmonsterrpg.app.ui.screens.MemoryGameScreen
 import com.mathmonsterrpg.app.ui.screens.ParentScreen
+import com.mathmonsterrpg.app.ui.screens.RankingScreen
 import com.mathmonsterrpg.app.ui.screens.ShopScreen
 import com.mathmonsterrpg.app.ui.theme.MathMonsterTheme
 import com.mathmonsterrpg.app.ui.theme.SurfaceBg
@@ -57,11 +59,14 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
 
     if (currentScreen == AppScreen.BATTLE) {
         BattleScreen(
+            heroName = progress.displayHeroName,
             hero = progress.selectedHero,
             hat = progress.equippedHat,
+            faceAccessory = progress.equippedFaceAccessory,
             capeColor = progress.equippedCapeColor,
             battle = battle,
             onSubmitAnswer = { viewModel.submitAnswer(it) },
+            onConfirmNext = { viewModel.proceedToNextProblem() },
             onNextStage = { viewModel.startBattle(battle.mode) },
             onRetry = { viewModel.startBattle(battle.mode, customStage = battle.stageNumber) },
             onExitToHome = { viewModel.navigateTo(AppScreen.HOME) }
@@ -94,19 +99,25 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                     selected = currentScreen == AppScreen.SHOP,
                     onClick = { viewModel.navigateTo(AppScreen.SHOP) },
                     icon = { Icon(Icons.Default.Storefront, contentDescription = "상점") },
-                    label = { Text("상점/꾸미기") }
+                    label = { Text("꾸미기") }
+                )
+                NavigationBarItem(
+                    selected = currentScreen == AppScreen.RANKING,
+                    onClick = { viewModel.navigateTo(AppScreen.RANKING) },
+                    icon = { Icon(Icons.Default.EmojiEvents, contentDescription = "랭킹") },
+                    label = { Text("랭킹") }
                 )
                 NavigationBarItem(
                     selected = currentScreen == AppScreen.DEX,
                     onClick = { viewModel.navigateTo(AppScreen.DEX) },
                     icon = { Icon(Icons.Default.AutoStories, contentDescription = "도감") },
-                    label = { Text("몬스터 도감") }
+                    label = { Text("도감") }
                 )
                 NavigationBarItem(
                     selected = currentScreen == AppScreen.PARENT,
                     onClick = { viewModel.navigateTo(AppScreen.PARENT) },
                     icon = { Icon(Icons.Default.AdminPanelSettings, contentDescription = "부모") },
-                    label = { Text("부모 설정") }
+                    label = { Text("부모") }
                 )
             }
         }
@@ -114,10 +125,12 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
         when (currentScreen) {
             AppScreen.HOME -> HomeScreen(
                 progress = progress,
+                onUpdateHeroName = { viewModel.updateHeroName(it) },
                 onSelectHero = { viewModel.selectHero(it) },
                 onSelectGrade = { viewModel.selectGrade(it) },
                 onStartMode = { viewModel.startBattle(it) },
                 onStartMemoryGame = { viewModel.startMemoryGame() },
+                onOpenRanking = { viewModel.navigateTo(AppScreen.RANKING) },
                 onToggleSound = { viewModel.toggleSound() },
                 modifier = Modifier.padding(innerPadding)
             )
@@ -125,7 +138,13 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 progress = progress,
                 onBuyOrEquipWeapon = { viewModel.buyOrEquipWeapon(it) },
                 onBuyOrEquipHat = { viewModel.buyOrEquipHat(it) },
+                onBuyOrEquipFaceAccessory = { viewModel.buyOrEquipFaceAccessory(it) },
                 onSelectCapeColor = { viewModel.selectCapeColor(it) },
+                modifier = Modifier.padding(innerPadding)
+            )
+            AppScreen.RANKING -> RankingScreen(
+                progress = progress,
+                onSaveMyRanking = { viewModel.saveCurrentRanking() },
                 modifier = Modifier.padding(innerPadding)
             )
             AppScreen.DEX -> DexScreen(

@@ -1,7 +1,11 @@
 package com.mathmonsterrpg.app.engine
 
 import com.mathmonsterrpg.app.model.GameData
+import com.mathmonsterrpg.app.model.HeroCapeColor
 import com.mathmonsterrpg.app.model.HeroCharacter
+import com.mathmonsterrpg.app.model.HeroFaceAccessory
+import com.mathmonsterrpg.app.model.HeroHat
+import com.mathmonsterrpg.app.model.HeroSpecies
 import com.mathmonsterrpg.app.model.PlayerProgress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,14 +49,23 @@ class MathProblemGeneratorTest {
     }
 
     @Test
-    fun heroCharacterDefaultsToCatAndSupportsRabbit() {
+    fun heroBreedsNameAccessoriesAndRankingWork() {
         val defaultProgress = PlayerProgress()
-        assertEquals(HeroCharacter.CAT, defaultProgress.selectedHero)
-        assertEquals(HeroCharacter.RABBIT, HeroCharacter.fromId("rabbit"))
-        assertEquals(HeroCharacter.CAT, HeroCharacter.fromId("unknown"))
-        assertEquals(com.mathmonsterrpg.app.model.HeroHat.NONE, defaultProgress.equippedHat)
-        assertEquals(com.mathmonsterrpg.app.model.HeroHat.CROWN, com.mathmonsterrpg.app.model.HeroHat.fromId("crown"))
-        assertEquals(com.mathmonsterrpg.app.model.HeroCapeColor.INDIGO, defaultProgress.equippedCapeColor)
+        assertEquals(HeroCharacter.CAT_CHEESE, defaultProgress.selectedHero)
+        assertEquals("치즈 고양이", defaultProgress.displayHeroName)
+        assertEquals(4, HeroCharacter.bySpecies(HeroSpecies.CAT).size)
+        assertEquals(4, HeroCharacter.bySpecies(HeroSpecies.DOG).size)
+        assertEquals(2, HeroCharacter.bySpecies(HeroSpecies.RABBIT).size)
+        assertEquals(HeroCharacter.DOG_SHIBA, HeroCharacter.fromId("dog_shiba"))
+        assertEquals(HeroCharacter.RABBIT_WHITE, HeroCharacter.fromId("rabbit"))
+        assertEquals(HeroHat.NONE, defaultProgress.equippedHat)
+        assertEquals(HeroHat.ANGEL_HALO, HeroHat.fromId("angel_halo"))
+        assertEquals(HeroFaceAccessory.SUNGLASSES, HeroFaceAccessory.fromId("sunglasses"))
+        assertEquals(HeroCapeColor.INDIGO, defaultProgress.equippedCapeColor)
         assertTrue(defaultProgress.soundEnabled)
+
+        val named = defaultProgress.copy(heroName = "보리", level = 3, totalCorrect = 10, bestCombo = 4)
+        assertEquals("보리", named.displayHeroName)
+        assertEquals(3 * 100 + 10 * 15 + 4 * 25, named.rankingScore)
     }
 }
