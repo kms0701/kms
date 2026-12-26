@@ -651,13 +651,99 @@ object GameData {
         )
     )
 
+    val historyNormalMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "hist_turtle_ship",
+            name = "거북선 꼬마",
+            type = MonsterType.HIST_TURTLE_SHIP,
+            description = "이순신 장군의 거북선을 닮은 용감한 역사 몬스터!",
+            baseHp = 36,
+            expReward = 20,
+            goldReward = 15,
+            primaryColorHex = 0xFF92400E,
+            accentColorHex = 0xFF10B981
+        ),
+        MonsterTemplate(
+            id = "hist_crown_spirit",
+            name = "신라 금관 요정",
+            type = MonsterType.HIST_CROWN_SPIRIT,
+            description = "찬란한 황금빛 신라 금관을 쓴 천년 수호 요정!",
+            baseHp = 48,
+            expReward = 28,
+            goldReward = 22,
+            primaryColorHex = 0xFFF59E0B,
+            accentColorHex = 0xFF34D399
+        ),
+        MonsterTemplate(
+            id = "hist_bell_golem",
+            name = "에밀레 종 골렘",
+            type = MonsterType.HIST_BELL_GOLEM,
+            description = "깊고 웅장한 종소리로 옛 역사를 들려주는 청동 골렘!",
+            baseHp = 60,
+            expReward = 35,
+            goldReward = 28,
+            primaryColorHex = 0xFF64748B,
+            accentColorHex = 0xFFFBBF24
+        ),
+        MonsterTemplate(
+            id = "hist_celadon_cat",
+            name = "고려청자 냥이",
+            type = MonsterType.HIST_CELADON_CAT,
+            description = "비취색 상감 청자 속에서 깨어난 우아한 도자기 냥이!",
+            baseHp = 70,
+            expReward = 40,
+            goldReward = 32,
+            primaryColorHex = 0xFF14B8A6,
+            accentColorHex = 0xFFCCFBF1
+        ),
+        MonsterTemplate(
+            id = "hist_sundial_bot",
+            name = "앙부일구 봇",
+            type = MonsterType.HIST_SUNDIAL_BOT,
+            description = "장영실의 해시계처럼 해와 그림자로 시간을 읽는 로봇!",
+            baseHp = 82,
+            expReward = 48,
+            goldReward = 38,
+            primaryColorHex = 0xFF78350F,
+            accentColorHex = 0xFFFDE047
+        )
+    )
+
+    val historyBossMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "boss_king_sejong_guard",
+            name = "훈민정음 수호룡",
+            type = MonsterType.BOSS_KING_SEJONG_GUARD,
+            description = "한글과 우리 역사의 지혜를 지키는 전설의 수호룡 보스!",
+            baseHp = 155,
+            expReward = 125,
+            goldReward = 115,
+            isBoss = true,
+            primaryColorHex = 0xFFDC2626,
+            accentColorHex = 0xFFFACC15
+        ),
+        MonsterTemplate(
+            id = "boss_time_chronicle",
+            name = "역사 연대기 대왕",
+            type = MonsterType.BOSS_TIME_CHRONICLE,
+            description = "한국사와 세계사의 위대한 인물들을 시험하는 시간 대왕 보스!",
+            baseHp = 215,
+            expReward = 175,
+            goldReward = 165,
+            isBoss = true,
+            primaryColorHex = 0xFF4F46E5,
+            accentColorHex = 0xFFFDE047
+        )
+    )
+
     val allMonsters: List<MonsterTemplate> =
         normalMonsters + bossMonsters +
             scienceNormalMonsters + scienceBossMonsters +
             englishNormalMonsters + englishBossMonsters +
             hanjaNormalMonsters + hanjaBossMonsters +
             animalNormalMonsters + animalBossMonsters +
-            capitalNormalMonsters + capitalBossMonsters
+            capitalNormalMonsters + capitalBossMonsters +
+            historyNormalMonsters + historyBossMonsters
 
     fun normalMonstersFor(subject: LearningSubject): List<MonsterTemplate> = when (subject) {
         LearningSubject.MATH -> normalMonsters
@@ -666,6 +752,7 @@ object GameData {
         LearningSubject.HANJA -> hanjaNormalMonsters
         LearningSubject.ANIMAL -> animalNormalMonsters
         LearningSubject.CAPITAL -> capitalNormalMonsters
+        LearningSubject.HISTORY -> historyNormalMonsters
     }
 
     fun bossMonstersFor(subject: LearningSubject): List<MonsterTemplate> = when (subject) {
@@ -675,6 +762,7 @@ object GameData {
         LearningSubject.HANJA -> hanjaBossMonsters
         LearningSubject.ANIMAL -> animalBossMonsters
         LearningSubject.CAPITAL -> capitalBossMonsters
+        LearningSubject.HISTORY -> historyBossMonsters
     }
 
     fun monsterForStage(stage: Int, subject: LearningSubject = LearningSubject.MATH): MonsterTemplate {

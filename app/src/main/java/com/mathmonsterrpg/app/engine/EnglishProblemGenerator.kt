@@ -96,7 +96,48 @@ class EnglishProblemGenerator(
         EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Buy(사다)'의 과거형은?", "bought", listOf("buyed", "brought", "built"), "불규칙 변화 동사로, b-o-u-g-h-t로 써요!"),
         EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Experience'의 뜻은?", "경험", listOf("실험", "설명", "표현"), "여행이나 활동을 통해 직접 겪어 보는 '경험'이에요!"),
         EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_EXPR, "'Why are you late?'에 알맞은 대답 시작 말은?", "Because...", listOf("Where...", "When...", "Who..."), "Why(왜)로 물으면 Because(왜냐하면)로 대답해요!"),
-        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Ancient'의 뜻은?", "고대의(아주 옛날의)", listOf("현대의", "미래의", "평범한"), "Ancient Egypt(고대 이집트)처럼 아주 오래된 시대를 뜻해요!")
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Ancient'의 뜻은?", "고대의(아주 옛날의)", listOf("현대의", "미래의", "평범한"), "Ancient Egypt(고대 이집트)처럼 아주 오래된 시대를 뜻해요!"),
+
+        // ===== 추가 확충 문제 (1~6학년 +34문제 → 총 102문제) =====
+        EnglishQuestionTemplate(1, 1, MathTopic.ENGLISH_VOCAB, "'Red'는 무슨 색일까요?", "빨간색", listOf("파란색", "초록색", "노란색"), "딸기와 소방차의 색깔이에요!"),
+        EnglishQuestionTemplate(1, 1, MathTopic.ENGLISH_VOCAB, "'Bird'는 어떤 동물일까요?", "새", listOf("개구리", "토끼", "사자"), "날개로 하늘을 훨훨 날아다녀요!"),
+        EnglishQuestionTemplate(1, 1, MathTopic.ENGLISH_VOCAB, "숫자 'Ten'은 몇일까요?", "10", listOf("8", "9", "12"), "양손 손가락을 모두 합친 수예요!"),
+        EnglishQuestionTemplate(1, 1, MathTopic.ENGLISH_VOCAB, "'Water'는 무엇일까요?", "물", listOf("불", "바람", "돌"), "목이 마를 때 시원하게 마셔요!"),
+
+        EnglishQuestionTemplate(2, 2, MathTopic.ENGLISH_VOCAB, "'Banana'는 어떤 과일일까요?", "바나나", listOf("사과", "배", "수박"), "노랗고 길쭉하며 원숭이가 좋아해요!"),
+        EnglishQuestionTemplate(2, 2, MathTopic.ENGLISH_VOCAB, "'Star'는 밤하늘의 무엇일까요?", "별", listOf("구름", "비", "바람"), "밤하늘에서 반짝반짝 빛나요!"),
+        EnglishQuestionTemplate(2, 2, MathTopic.ENGLISH_VOCAB, "'Friend'의 뜻은?", "친구", listOf("선생님", "부모님", "이웃"), "학교에서 함께 놀고 공부하는 소중한 친구예요!"),
+        EnglishQuestionTemplate(2, 2, MathTopic.ENGLISH_EXPR, "'Good night'은 언제 하는 인사일까요?", "잘 자요(밤 인사)", listOf("아침 인사", "점심 인사", "생일 축하"), "잠자리에 들기 전에 하는 인사예요!"),
+
+        EnglishQuestionTemplate(3, 3, MathTopic.ENGLISH_VOCAB, "'Desk'는 교실의 무엇일까요?", "책상", listOf("칠판", "창문", "시계"), "책을 펴고 공부하는 책상이에요!"),
+        EnglishQuestionTemplate(3, 3, MathTopic.ENGLISH_VOCAB, "'Chair'는 무엇일까요?", "의자", listOf("책상", "문", "지우개"), "앉아서 공부할 때 사용하는 의자예요!"),
+        EnglishQuestionTemplate(3, 3, MathTopic.ENGLISH_EXPR, "'Sit down, please.'의 뜻은?", "앉아 주세요.", listOf("일어나 주세요.", "나가 주세요.", "조용히 해 주세요."), "Sit(앉다) + down(아래로)을 생각해 보세요!"),
+        EnglishQuestionTemplate(3, 3, MathTopic.ENGLISH_EXPR, "'I can ride a bike.'의 뜻은?", "나는 자전거를 탈 수 있어요.", listOf("나는 버스를 타요.", "나는 자전거를 샀어요.", "나는 수영을 잘해요."), "ride a bike는 '자전거를 타다'예요!"),
+        EnglishQuestionTemplate(3, 3, MathTopic.ENGLISH_VOCAB, "'Snowy'는 어떤 날씨일까요?", "눈이 오는", listOf("비가 오는", "맑은", "더운"), "Snow(눈)가 펑펑 내리는 겨울 날씨예요!"),
+        EnglishQuestionTemplate(3, 3, MathTopic.ENGLISH_VOCAB, "'Brother'는 가족 중 누구일까요?", "형·오빠·남동생", listOf("언니·누나", "엄마", "이모"), "남자 형제를 부르는 영어 단어예요!"),
+
+        EnglishQuestionTemplate(4, 4, MathTopic.ENGLISH_VOCAB, "'화요일'을 영어로 하면?", "Tuesday", listOf("Thursday", "Monday", "Saturday"), "월요일(Monday) 바로 다음 날이에요!"),
+        EnglishQuestionTemplate(4, 4, MathTopic.ENGLISH_VOCAB, "'토요일'을 영어로 하면?", "Saturday", listOf("Sunday", "Friday", "Wednesday"), "주말의 첫 번째 날이에요!"),
+        EnglishQuestionTemplate(4, 4, MathTopic.ENGLISH_EXPR, "빈칸에 알맞은 말: 'They ___ playing soccer.'", "are", listOf("is", "am", "does"), "주어가 They(그들, 복수)일 때 쓰는 be동사예요!"),
+        EnglishQuestionTemplate(4, 4, MathTopic.ENGLISH_VOCAB, "'Post office'는 어떤 장소일까요?", "우체국", listOf("소방서", "은행", "도서관"), "편지나 택배를 보내는 곳이에요!"),
+        EnglishQuestionTemplate(4, 4, MathTopic.ENGLISH_EXPR, "'What day is it today?'는 무엇을 묻는 말일까요?", "오늘 무슨 요일인가요?", listOf("오늘 날씨가 어때요?", "지금 몇 시인가요?", "오늘 몇 월인가요?"), "day는 요일을 물어볼 때 써요!"),
+        EnglishQuestionTemplate(4, 4, MathTopic.ENGLISH_VOCAB, "'Expensive'의 반대말은?", "Cheap", listOf("Big", "Fast", "New"), "Expensive(비싼)의 반대말은 '값싼(Cheap)'이에요!"),
+
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_EXPR, "빈칸에 알맞은 말: 'He ___ not like carrots.'", "does", listOf("do", "is", "are"), "3인칭 단수 He의 일반동사 부정문에는 does not(doesn't)을 써요!"),
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_VOCAB, "'Behind'의 뜻은?", "~ 뒤에", listOf("~ 앞에", "~ 옆에", "~ 안에"), "in front of(~앞에)의 반대 전치사예요!"),
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_VOCAB, "'Usually'는 어느 정도의 빈도를 뜻할까요?", "보통(대개)", listOf("결코 ~않다", "가끔", "항상 100%"), "Always(항상) 바로 아래 빈도부사로 '보통, 대개'를 뜻해요!"),
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_VOCAB, "'Hobby'의 뜻은?", "취미", listOf("숙제", "직업", "약속"), "여가 시간에 즐겨 하는 활동(독서·그림 등)을 말해요!"),
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_EXPR, "'How often do you exercise?'는 무엇을 묻는 말일까요?", "얼마나 자주 운동하나요?", listOf("어디서 운동하나요?", "누구와 운동하나요?", "무슨 운동을 좋아하나요?"), "How often은 횟수·빈도(얼마나 자주)를 물어요!"),
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_VOCAB, "'Science'는 어느 과목일까요?", "과학", listOf("사회", "미술", "체육"), "실험과 자연을 배우는 과목이에요!"),
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_VOCAB, "'Heavy'의 반대말은?", "Light", listOf("Strong", "Tall", "Long"), "Heavy(무거운)의 반대말은 '가벼운(Light)'이에요!"),
+
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Write(쓰다)'의 불규칙 과거형은?", "wrote", listOf("writed", "written", "writing"), "I wrote a letter yesterday(어제 편지를 썼다)처럼 써요!"),
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'See(보다)'의 불규칙 과거형은?", "saw", listOf("seed", "seen", "seeing"), "I saw a rainbow(무지개를 보았다)처럼 써요!"),
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_EXPR, "빈칸에 알맞은 말: 'This book is ___ interesting than that one.'", "more", listOf("most", "much", "many"), "긴 형용사(interesting)의 비교급은 앞에 more를 붙여요!"),
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Recycle'의 뜻은?", "재활용하다", listOf("버리다", "오염시키다", "만들다"), "플라스틱과 종이를 분리배출해 다시 쓰는 것을 말해요!"),
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Culture'의 뜻은?", "문화", listOf("역사", "기후", "경제"), "Korean culture(한국 문화)처럼 한 나라의 생활 양식을 뜻해요!"),
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_EXPR, "'You must wear a seatbelt.'에서 'must'의 뜻은?", "반드시 ~해야 한다", listOf("~할지도 모른다", "~할 수 없다", "~하지 마라"), "강한 의무나 규칙을 나타낼 때 쓰는 조동사예요!"),
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Success'의 뜻은?", "성공", listOf("실패", "도전", "비밀"), "열심히 노력해 목표를 이룬 '성공'을 뜻해요!")
     )
 
     fun generate(grade: Int): MathProblem {

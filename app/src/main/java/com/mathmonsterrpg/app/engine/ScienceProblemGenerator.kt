@@ -92,7 +92,46 @@ class ScienceProblemGenerator(
         ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_ENERGY, "전자석의 세기를 더 강하게 만드는 방법으로 알맞은 것은?", "코일을 더 많이 감는다", listOf("전지 개수를 줄인다", "철심을 뺀다", "전선을 끊는다"), "전지를 직렬로 더 연결하거나 에나멜선을 더 촘촘히 많이 감으면 세져요!"),
         ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_MATTER, "물질이 타기 위해(연소) 꼭 필요한 3가지 조건에 해당하지 않는 것은?", "이산화탄소", listOf("탈 물질", "산소", "발화점 이상의 온도"), "연소 조건 3가지는 '탈 물질, 산소, 발화점 이상의 온도'예요!"),
         ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_LIFE, "우리 몸에서 혈액 속 노폐물을 걸러 오줌을 만드는 배설 기관은?", "콩팥(신장)", listOf("심장", "폐", "작은창자"), "허리 뒤쪽 양옆에 강낭콩 모양으로 2개 있는 기관이에요!"),
-        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_LIFE, "숨을 들이마실 때 산소를 받아들이고 이산화탄소를 내보내는 호흡 기관은?", "폐(허파)", listOf("위", "간", "쓸개"), "갈비뼈 안쪽에 있으며 수많은 폐포로 이루어져 있어요!")
+        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_LIFE, "숨을 들이마실 때 산소를 받아들이고 이산화탄소를 내보내는 호흡 기관은?", "폐(허파)", listOf("위", "간", "쓸개"), "갈비뼈 안쪽에 있으며 수많은 폐포로 이루어져 있어요!"),
+
+        // ===== 추가 확충 문제 (1~6학년 +32문제 → 총 96문제) =====
+        ScienceQuestionTemplate(1, 1, MathTopic.SCIENCE_LIFE, "가을에 도토리가 열리는 나무는?", "참나무(상수리나무)", listOf("소나무", "은행나무", "버드나무"), "다람쥐가 좋아하는 도토리가 달리는 나무예요!"),
+        ScienceQuestionTemplate(1, 1, MathTopic.SCIENCE_EARTH, "겨울에 하늘에서 하얗게 내려 쌓이는 얼음 결정은?", "눈", listOf("이슬", "안개", "소나기"), "기온이 아주 낮을 때 구름에서 얼음 결정이 되어 내려와요!"),
+        ScienceQuestionTemplate(1, 1, MathTopic.SCIENCE_MATTER, "얼음을 따뜻한 곳에 두면 녹아서 무엇이 될까요?", "물", listOf("돌", "연기", "흙"), "딱딱한 얼음이 녹으면 흐르는 액체가 돼요!"),
+        ScienceQuestionTemplate(1, 1, MathTopic.SCIENCE_LIFE, "밤에 주로 활동하며 꽃의 꿀을 먹는 나비와 비슷한 곤충은?", "나방", listOf("잠자리", "메뚜기", "무당벌레"), "나비와 닮았지만 주로 밤에 불빛 주변을 날아다녀요!"),
+
+        ScienceQuestionTemplate(2, 2, MathTopic.SCIENCE_LIFE, "식물의 씨앗이 바람에 날아가기 쉽게 하얀 솜털이 달린 꽃은?", "민들레", listOf("해바라기", "장미", "튤립"), "후~ 불면 하얀 홀씨가 멀리 날아가요!"),
+        ScienceQuestionTemplate(2, 2, MathTopic.SCIENCE_ENERGY, "맑은 날 햇빛이 가장 강하고 그림자가 가장 짧아지는 시각은?", "낮 12시경(정오)", listOf("아침 7시", "오후 5시", "밤 9시"), "태양이 하늘 가장 높이 떠 있을 때 그림자가 제일 짧아요!"),
+        ScienceQuestionTemplate(2, 2, MathTopic.SCIENCE_MATTER, "설탕을 물에 넣고 저으면 어떻게 될까요?", "눈에 안 보이게 녹는다", listOf("물 위에 뜬다", "돌처럼 굳는다", "연기가 된다"), "설탕 알갱이가 아주 작게 나뉘어 물속에 골고루 퍼져요!"),
+        ScienceQuestionTemplate(2, 2, MathTopic.SCIENCE_EARTH, "동쪽에서 뜬 태양은 저녁이 되면 어느 쪽 하늘로 질까요?", "서쪽", listOf("동쪽", "남쪽", "북쪽"), "해는 동쪽에서 떠서 남쪽 하늘을 지나 서쪽으로 져요!"),
+
+        ScienceQuestionTemplate(3, 3, MathTopic.SCIENCE_MATTER, "주사기 끝을 막고 피스톤을 눌렀을 때 부피가 줄어드는 물질은?", "공기(기체)", listOf("물(액체)", "모래(고체)", "철구슬(고체)"), "기체는 입자 사이 거리가 멀어서 누르면 압축되어 부피가 줄어들어요!"),
+        ScienceQuestionTemplate(3, 3, MathTopic.SCIENCE_ENERGY, "자석과 철 클립 사이에 종이나 유리판을 끼워도 자석의 힘은?", "그대로 통과해 작용한다", listOf("완전히 사라진다", "반대로 밀어낸다", "유리가 녹는다"), "자기력은 얇은 종이·플라스틱·유리·물도 통과해 작용해요!"),
+        ScienceQuestionTemplate(3, 3, MathTopic.SCIENCE_LIFE, "배추흰나비 애벌레가 자라면서 껍질을 벗는 과정을 무엇이라고 할까요?", "허물벗기(탈피)", listOf("광합성", "겨울잠", "증발"), "몸이 커지면서 작아진 껍질을 여러 번 벗고 자라요!"),
+        ScienceQuestionTemplate(3, 3, MathTopic.SCIENCE_ENERGY, "큰북을 세게 칠 때와 약하게 칠 때 달라지는 소리의 성질은?", "소리의 세기(크기)", listOf("소리의 색깔", "소리의 냄새", "소리의 모양"), "세게 치면 떨림의 폭(진폭)이 커져 큰 소리가 나요!"),
+        ScienceQuestionTemplate(3, 3, MathTopic.SCIENCE_EARTH, "바닷가에서 파도가 바위를 깎아 만든 동굴이나 절벽은 어떤 작용일까요?", "침식 작용", listOf("퇴적 작용", "응결 작용", "발효 작용"), "파도의 힘이 바위를 깎아내는 작용이에요!"),
+        ScienceQuestionTemplate(3, 3, MathTopic.SCIENCE_EARTH, "강 하구와 바다가 만나는 곳에 모래와 진흙이 쌓여 생긴 넓은 땅은?", "삼각주(갯벌)", listOf("화구호", "협곡", "빙하"), "강물이 운반해 온 흙이 느려지면서 쌓이는 퇴적 지형이에요!"),
+
+        ScienceQuestionTemplate(4, 4, MathTopic.SCIENCE_MATTER, "물이 끓기 시작하는 온도(1기압 기준)는 몇 도일까요?", "100℃", listOf("0℃", "50℃", "200℃"), "물이 어는점은 0℃, 끓는점은 100℃예요!"),
+        ScienceQuestionTemplate(4, 4, MathTopic.SCIENCE_MATTER, "콩과 좁쌀이 섞여 있을 때 알갱이 크기 차이를 이용해 분리하는 도구는?", "체", listOf("자석", "거름종이", "증발접시"), "그물눈 크기를 이용해 작은 알갱이만 아래로 통과시켜요!"),
+        ScienceQuestionTemplate(4, 4, MathTopic.SCIENCE_EARTH, "모래가 쌓여 굳어진 퇴적암을 무엇이라고 할까요?", "사암", listOf("이암", "역암", "화강암"), "진흙은 이암, 모래는 사암, 자갈은 역암으로 굳어져요!"),
+        ScienceQuestionTemplate(4, 4, MathTopic.SCIENCE_EARTH, "화산이 분출할 때 나오는 물질 중 기체 상태인 것은?", "화산 가스", listOf("용암", "화산탄", "화산재"), "수증기와 이산화황 같은 기체가 함께 뿜어져 나와요!"),
+        ScienceQuestionTemplate(4, 4, MathTopic.SCIENCE_ENERGY, "거울에 비친 글자 '가'는 실제와 비교해 어떻게 보일까요?", "좌우가 바뀌어 보인다", listOf("상하가 뒤집혀 보인다", "크기가 10배 커진다", "색깔이 반전된다"), "평면거울은 물체의 왼쪽과 오른쪽이 반대로 보여요!"),
+        ScienceQuestionTemplate(4, 4, MathTopic.SCIENCE_ENERGY, "물체의 무게를 정확하게 재기 위해 용수철의 성질을 이용한 도구는?", "용수철저울", listOf("온도계", "나침반", "돋보기"), "무게가 무거울수록 용수철이 더 많이 늘어나는 성질을 이용해요!"),
+
+        ScienceQuestionTemplate(5, 5, MathTopic.SCIENCE_EARTH, "태양계 행성 중 아름다운 고리가 가장 뚜렷하게 보이는 행성은?", "토성", listOf("수성", "화성", "금성"), "얼음과 암석 조각으로 이루어진 거대한 고리를 두르고 있어요!"),
+        ScienceQuestionTemplate(5, 5, MathTopic.SCIENCE_EARTH, "태양계 행성 중 산화철 때문에 붉게 보여 '붉은 행성'이라 불리는 것은?", "화성", listOf("목성", "천왕성", "해왕성"), "지구 바로 바깥쪽 궤도를 도는 4번째 행성이에요!"),
+        ScienceQuestionTemplate(5, 5, MathTopic.SCIENCE_ENERGY, "보온병 내부를 진공으로 만들어 막으려는 열의 이동 방식은?", "전도와 대류", listOf("굴절과 반사", "증발과 응결", "용해와 침전"), "공기가 없으면 전도와 대류로 열이 빠져나가지 못해요!"),
+        ScienceQuestionTemplate(5, 5, MathTopic.SCIENCE_MATTER, "자주색 양배추 지시약을 산성 용액에 넣으면 어떤 색으로 변할까요?", "붉은색 계열", listOf("노란색 계열", "초록색 계열", "검은색"), "산성은 붉은색, 염기성은 푸른색·노란색 계열로 변해요!"),
+        ScienceQuestionTemplate(5, 5, MathTopic.SCIENCE_LIFE, "먹이 사슬이 여러 개 얽혀 그물처럼 복잡하게 연결된 것을 무엇이라 할까요?", "먹이 그물", listOf("먹이 피라미드", "광합성 지도", "생태 띠"), "먹이 그물이 복잡할수록 생태계 평형이 잘 유지돼요!"),
+        ScienceQuestionTemplate(5, 5, MathTopic.SCIENCE_EARTH, "공기 중 수증기가 지표면 근처의 풀잎 등에 물방울로 맺히는 현상은?", "이슬", listOf("서리", "우박", "태풍"), "밤에 기온이 내려가 수증기가 응결해 풀잎에 맺혀요!"),
+
+        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_EARTH, "달이 지구 주위를 공전하며 태양·지구·달이 일직선이 되어 달이 가려지는 현상은?", "월식", listOf("일식", "만조", "유성우"), "지구의 그림자 속에 달이 들어가 어두워지는 현상이에요!"),
+        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_EARTH, "지구의 자전축이 기울어진 채 태양 주위를 공전하기 때문에 생기는 현상은?", "계절의 변화", listOf("낮과 밤의 반복", "밀물과 썰물", "지진 발생"), "태양의 남중 고도와 낮의 길이가 달라져 사계절이 생겨요!"),
+        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_MATTER, "공기의 약 78%를 차지하며 과자 봉지 충전재로 쓰이는 기체는?", "질소", listOf("산소", "이산화탄소", "수소"), "다른 물질과 잘 반응하지 않아 음식의 부패를 막아줘요!"),
+        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_ENERGY, "햇빛이 프리즘을 통과할 때 여러 색깔로 나뉘는 현상은?", "빛의 분산", listOf("빛의 반사", "빛의 흡수", "자기 유도"), "색깔마다 굴절되는 정도가 달라 무지개색으로 펼쳐져요!"),
+        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_LIFE, "입에서 씹은 음식물이 위와 작은창자를 지나며 영양소로 분해되는 과정은?", "소화", listOf("호흡", "순환", "배설"), "침·위액·쓸개즙 등이 음식물을 몸이 흡수할 수 있게 잘게 쪼개요!"),
+        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_MATTER, "초가 탈 때 생기는 물질을 확인하기 위해 염화코발트 종이를 대면 푸른색이 어떻게 변할까요?", "붉은색(분홍색)", listOf("초록색", "검은색", "변하지 않는다"), "연소 시 물(수증기)이 생기기 때문에 염화코발트 종이가 붉게 변해요!")
     )
 
     fun generate(grade: Int): MathProblem {

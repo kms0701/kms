@@ -552,6 +552,136 @@ fun MonsterAvatar(
                 }
             }
 
+            MonsterType.HIST_TURTLE_SHIP -> {
+                // Wooden hull + spiked iron dome + dragon prow
+                drawArc(
+                    color = accentColor,
+                    startAngle = 180f,
+                    sweepAngle = 180f,
+                    useCenter = true,
+                    topLeft = Offset(cx - w * 0.30f, cy - h * 0.24f),
+                    size = Size(w * 0.60f, h * 0.42f)
+                )
+                drawRoundRect(
+                    color = mainColor,
+                    topLeft = Offset(cx - w * 0.36f, cy - h * 0.02f),
+                    size = Size(w * 0.72f, h * 0.28f),
+                    cornerRadius = CornerRadius(w * 0.12f)
+                )
+                if (!isSilhouette) {
+                    // Spikes on turtle shell
+                    for (dx in listOf(-0.18f, -0.06f, 0.06f, 0.18f)) {
+                        drawLine(
+                            color = Color(0xFFFDE047),
+                            start = Offset(cx + w * dx, cy - h * 0.14f),
+                            end = Offset(cx + w * dx, cy - h * 0.28f),
+                            strokeWidth = w * 0.028f,
+                            cap = StrokeCap.Round
+                        )
+                    }
+                }
+            }
+
+            MonsterType.HIST_CROWN_SPIRIT -> {
+                // Floating golden spirit body + Silla tree-shaped golden crown
+                drawCircle(mainColor, w * 0.26f, Offset(cx, cy + h * 0.04f))
+                val crown = Path().apply {
+                    moveTo(cx - w * 0.22f, cy - h * 0.16f)
+                    lineTo(cx - w * 0.26f, cy - h * 0.38f)
+                    lineTo(cx - w * 0.10f, cy - h * 0.24f)
+                    lineTo(cx, cy - h * 0.42f)
+                    lineTo(cx + w * 0.10f, cy - h * 0.24f)
+                    lineTo(cx + w * 0.26f, cy - h * 0.38f)
+                    lineTo(cx + w * 0.22f, cy - h * 0.16f)
+                    close()
+                }
+                drawPath(crown, Color(0xFFFACC15))
+                if (!isSilhouette) {
+                    // Jade ornaments (곡옥)
+                    drawCircle(accentColor, w * 0.045f, Offset(cx - w * 0.14f, cy - h * 0.25f))
+                    drawCircle(accentColor, w * 0.045f, Offset(cx + w * 0.14f, cy - h * 0.25f))
+                }
+            }
+
+            MonsterType.HIST_BELL_GOLEM -> {
+                // Traditional Korean bronze bell silhouette
+                val bell = Path().apply {
+                    moveTo(cx - w * 0.20f, cy - h * 0.26f)
+                    quadraticTo(cx, cy - h * 0.34f, cx + w * 0.20f, cy - h * 0.26f)
+                    lineTo(cx + w * 0.32f, cy + h * 0.26f)
+                    lineTo(cx - w * 0.32f, cy + h * 0.26f)
+                    close()
+                }
+                drawPath(bell, mainColor)
+                drawCircle(accentColor, w * 0.07f, Offset(cx, cy - h * 0.32f))
+                if (!isSilhouette) {
+                    drawLine(accentColor, Offset(cx - w * 0.28f, cy + h * 0.18f), Offset(cx + w * 0.28f, cy + h * 0.18f), strokeWidth = w * 0.03f)
+                }
+            }
+
+            MonsterType.HIST_CELADON_CAT -> {
+                // Jade celadon vase body + cute cat ears
+                val leftEar = Path().apply {
+                    moveTo(cx - w * 0.20f, cy - h * 0.16f)
+                    lineTo(cx - w * 0.26f, cy - h * 0.34f)
+                    lineTo(cx - w * 0.06f, cy - h * 0.22f)
+                    close()
+                }
+                val rightEar = Path().apply {
+                    moveTo(cx + w * 0.20f, cy - h * 0.16f)
+                    lineTo(cx + w * 0.26f, cy - h * 0.34f)
+                    lineTo(cx + w * 0.06f, cy - h * 0.22f)
+                    close()
+                }
+                drawPath(leftEar, mainColor)
+                drawPath(rightEar, mainColor)
+                drawOval(mainColor, Offset(cx - w * 0.26f, cy - h * 0.22f), Size(w * 0.52f, h * 0.50f))
+                if (!isSilhouette) {
+                    drawOval(accentColor.copy(alpha = 0.55f), Offset(cx - w * 0.18f, cy - h * 0.10f), Size(w * 0.12f, h * 0.18f))
+                }
+            }
+
+            MonsterType.HIST_SUNDIAL_BOT -> {
+                // Hemispherical sundial bowl + golden gnomon needle
+                drawArc(
+                    color = mainColor,
+                    startAngle = 0f,
+                    sweepAngle = 180f,
+                    useCenter = true,
+                    topLeft = Offset(cx - w * 0.34f, cy - h * 0.16f),
+                    size = Size(w * 0.68f, h * 0.46f)
+                )
+                drawOval(accentColor, Offset(cx - w * 0.34f, cy - h * 0.12f), Size(w * 0.68f, h * 0.14f))
+                if (!isSilhouette) {
+                    drawLine(
+                        color = Color(0xFFF59E0B),
+                        start = Offset(cx, cy - h * 0.05f),
+                        end = Offset(cx + w * 0.12f, cy - h * 0.34f),
+                        strokeWidth = w * 0.035f,
+                        cap = StrokeCap.Round
+                    )
+                }
+            }
+
+            MonsterType.BOSS_KING_SEJONG_GUARD, MonsterType.BOSS_TIME_CHRONICLE -> {
+                // Majestic royal dragon / chronicle king with radiant halo & crown
+                if (!isSilhouette) {
+                    drawCircle(accentColor.copy(alpha = 0.25f), w * 0.38f, Offset(cx, cy))
+                }
+                drawCircle(mainColor, w * 0.30f, Offset(cx, cy + h * 0.02f))
+                val royalCrown = Path().apply {
+                    moveTo(cx - w * 0.22f, cy - h * 0.20f)
+                    lineTo(cx - w * 0.28f, cy - h * 0.40f)
+                    lineTo(cx - w * 0.10f, cy - h * 0.28f)
+                    lineTo(cx, cy - h * 0.44f)
+                    lineTo(cx + w * 0.10f, cy - h * 0.28f)
+                    lineTo(cx + w * 0.28f, cy - h * 0.40f)
+                    lineTo(cx + w * 0.22f, cy - h * 0.20f)
+                    close()
+                }
+                drawPath(royalCrown, accentColor)
+            }
+
             else -> {
                 // Goblin, Star Owl, Lava Turtle, Boss Math Lord, Eng Word Owl
                 drawCircle(

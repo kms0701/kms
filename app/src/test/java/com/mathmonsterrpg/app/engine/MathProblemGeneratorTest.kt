@@ -72,21 +72,32 @@ class MathProblemGeneratorTest {
     }
 
     @Test
-    fun allSixSubjectGeneratorsProduceValidProblemsForAllGrades() {
+    fun allSevenSubjectGeneratorsProduceValidProblemsForAllGrades() {
         val sci = ScienceProblemGenerator(Random(1))
         val eng = EnglishProblemGenerator(Random(2))
         val hanja = HanjaProblemGenerator(Random(3))
         val ani = AnimalProblemGenerator(Random(4))
         val cap = CapitalProblemGenerator(Random(5))
+        val hist = HistoryProblemGenerator(Random(6))
 
         for (grade in 1..6) {
-            repeat(30) {
+            repeat(80) {
+                val capProblem = cap.generate(grade)
+                assertTrue(
+                    "Capital question must show flag on first line: ${capProblem.question}",
+                    capProblem.question.contains("\n")
+                )
+                assertTrue(
+                    "Capital hint must reveal country name: ${capProblem.hint}",
+                    capProblem.hint.startsWith("이 국기는 '")
+                )
                 listOf(
                     sci.generate(grade),
                     eng.generate(grade),
                     hanja.generate(grade),
                     ani.generate(grade),
-                    cap.generate(grade)
+                    capProblem,
+                    hist.generate(grade)
                 ).forEach { p ->
                     assertEquals(grade, p.grade)
                     assertEquals(4, p.choices.size)
@@ -97,6 +108,6 @@ class MathProblemGeneratorTest {
                 }
             }
         }
-        assertEquals(50, GameData.allMonsters.size)
+        assertEquals(57, GameData.allMonsters.size)
     }
 }

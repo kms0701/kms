@@ -19,7 +19,9 @@ enum class MathTopic(val displayName: String) {
     HANJA_READING("한자: 훈과 음"),
     HANJA_IDIOM("한자: 사자성어"),
     ANIMAL_QUIZ("동물 상식"),
-    CAPITAL_QUIZ("세계의 수도")
+    CAPITAL_QUIZ("세계의 수도"),
+    HISTORY_EVENT("역사: 사건·문화"),
+    HISTORY_FIGURE("역사: 위인·인물")
 }
 
 data class MathProblem(

@@ -9,6 +9,7 @@ import com.mathmonsterrpg.app.engine.AnimalProblemGenerator
 import com.mathmonsterrpg.app.engine.CapitalProblemGenerator
 import com.mathmonsterrpg.app.engine.EnglishProblemGenerator
 import com.mathmonsterrpg.app.engine.HanjaProblemGenerator
+import com.mathmonsterrpg.app.engine.HistoryProblemGenerator
 import com.mathmonsterrpg.app.engine.MathProblemGenerator
 import com.mathmonsterrpg.app.engine.ScienceProblemGenerator
 import com.mathmonsterrpg.app.model.BattleResult
@@ -53,6 +54,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val hanjaGenerator = HanjaProblemGenerator()
     private val animalGenerator = AnimalProblemGenerator()
     private val capitalGenerator = CapitalProblemGenerator()
+    private val historyGenerator = HistoryProblemGenerator()
     private val soundManager = SoundEffectManager()
 
     private val _currentScreen = MutableStateFlow(AppScreen.HOME)
@@ -164,7 +166,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             tries++
         }
         recentQuestions.addLast(picked.question)
-        if (recentQuestions.size > 12) {
+        if (recentQuestions.size > 20) {
             recentQuestions.removeFirst()
         }
         return picked
@@ -178,6 +180,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             LearningSubject.HANJA -> hanjaGenerator.generate(grade = grade)
             LearningSubject.ANIMAL -> animalGenerator.generate(grade = grade)
             LearningSubject.CAPITAL -> capitalGenerator.generate(grade = grade)
+            LearningSubject.HISTORY -> historyGenerator.generate(grade = grade)
         }
 
     fun selectGrade(grade: Int) {
@@ -453,6 +456,16 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     "🐼 판다" to "대나무", "🦒 기린" to "긴 목", "🦘 캥거루" to "아기 주머니",
                     "🐧 펭귄" to "남극 수영", "🐆 치타" to "가장 빠름", "🐨 코알라" to "유칼립투스",
                     "🐪 낙타" to "사막의 혹", "🐙 문어" to "심장 3개"
+                ).shuffled()
+                pairs.addAll(pool.take(6))
+            }
+
+            LearningSubject.HISTORY -> {
+                val pool = listOf(
+                    "세종대왕" to "훈민정음", "이순신" to "거북선", "장영실" to "앙부일구",
+                    "허준" to "동의보감", "김정호" to "대동여지도", "정약용" to "거중기",
+                    "강감찬" to "귀주 대첩", "을지문덕" to "살수 대첩", "유관순" to "3·1 운동",
+                    "에디슨" to "전구 발명", "뉴턴" to "만유인력", "다빈치" to "모나리자"
                 ).shuffled()
                 pairs.addAll(pool.take(6))
             }
