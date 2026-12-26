@@ -1,5 +1,6 @@
 package com.mathmonsterrpg.app.ui.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -9,7 +10,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -18,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mathmonsterrpg.app.model.HeroCapeColor
@@ -25,6 +29,8 @@ import com.mathmonsterrpg.app.model.HeroCharacter
 import com.mathmonsterrpg.app.model.HeroFaceAccessory
 import com.mathmonsterrpg.app.model.HeroHat
 import com.mathmonsterrpg.app.model.HeroSpecies
+import kotlin.math.cos
+import kotlin.math.sin
 
 @Composable
 fun HeroAvatar(
@@ -34,6 +40,8 @@ fun HeroAvatar(
     hat: HeroHat = HeroHat.NONE,
     faceAccessory: HeroFaceAccessory = HeroFaceAccessory.NONE,
     capeColor: HeroCapeColor = HeroCapeColor.INDIGO,
+    equippedWeaponId: String = "wood_sword",
+    equipEffectTrigger: Int = 0,
     isAttacking: Boolean = false,
     isHit: Boolean = false
 ) {
@@ -48,6 +56,30 @@ fun HeroAvatar(
         label = "hero_bounce"
     )
 
+    // Pop + happy jump + wiggle dance + sparkle burst whenever a new item is equipped
+    val equipScale = remember { Animatable(1f) }
+    val equipJumpY = remember { Animatable(0f) }
+    val equipRotation = remember { Animatable(0f) }
+    val sparkleProgress = remember { Animatable(0f) }
+    LaunchedEffect(equipEffectTrigger) {
+        if (equipEffectTrigger > 0) {
+            sparkleProgress.snapTo(0.01f)
+            equipScale.animateTo(1.18f, animationSpec = tween(110))
+            equipJumpY.animateTo(-22f, animationSpec = tween(120))
+            equipRotation.animateTo(-12f, animationSpec = tween(70))
+            equipRotation.animateTo(12f, animationSpec = tween(90))
+            equipJumpY.animateTo(4f, animationSpec = tween(100))
+            equipScale.animateTo(0.95f, animationSpec = tween(80))
+            equipRotation.animateTo(-6f, animationSpec = tween(65))
+            equipJumpY.animateTo(-8f, animationSpec = tween(80))
+            equipRotation.animateTo(0f, animationSpec = tween(70))
+            equipJumpY.animateTo(0f, animationSpec = tween(80))
+            equipScale.animateTo(1.0f, animationSpec = tween(80))
+            sparkleProgress.animateTo(1f, animationSpec = tween(260))
+            sparkleProgress.snapTo(0f)
+        }
+    }
+
     val furColor = if (isHit) Color(0xFFFFCDD2) else Color(hero.primaryColorHex)
     val accentColor = Color(hero.accentColorHex)
     val secondaryColor = Color(hero.secondaryColorHex)
@@ -59,7 +91,12 @@ fun HeroAvatar(
         val w = this.size.width
         val h = this.size.height
         val cx = w / 2f + attackOffsetX + hitOffsetX
-        val cy = h * 0.58f + bounce
+        val cy = h * 0.58f + bounce + equipJumpY.value
+
+        withTransform({
+            rotate(degrees = equipRotation.value, pivot = Offset(w / 2f, h / 2f))
+            scale(scaleX = equipScale.value, scaleY = equipScale.value, pivot = Offset(w / 2f, h / 2f))
+        }) {
 
         // Ground shadow
         drawOval(
@@ -682,6 +719,73 @@ fun HeroAvatar(
                 drawCircle(Color(0xFFEF4444), w * 0.026f, Offset(cx, topY - h * 0.05f))
                 drawCircle(Color(0xFF38BDF8), w * 0.022f, Offset(cx - w * 0.09f, topY - h * 0.04f))
                 drawCircle(Color(0xFF38BDF8), w * 0.022f, Offset(cx + w * 0.09f, topY - h * 0.04f))
+            }
+        }
+
+        // Equipped Weapon rendered on the right side (swings forward when attacking!)
+        val wx = cx + w * 0.30f + (if (isAttacking) w * 0.08f else 0f)
+        val wy = cy + h * 0.14f - (if (isAttacking) h * 0.06f else 0f)
+        when (equippedWeaponId) {
+            "wood_sword" -> {
+                drawLine(Color(0xFF8D6E63), Offset(wx, wy + h * 0.12f), Offset(wx + w * 0.06f, wy - h * 0.18f), strokeWidth = w * 0.055f, cap = StrokeCap.Round)
+                drawLine(Color(0xFF5D4037), Offset(wx - w * 0.05f, wy + h * 0.05f), Offset(wx + w * 0.07f, wy + h * 0.07f), strokeWidth = w * 0.035f, cap = StrokeCap.Round)
+            }
+            "copper_dagger" -> {
+                drawLine(Color(0xFFD97706), Offset(wx, wy + h * 0.10f), Offset(wx + w * 0.08f, wy - h * 0.14f), strokeWidth = w * 0.05f, cap = StrokeCap.Round)
+                drawLine(Color(0xFF92400E), Offset(wx - w * 0.04f, wy + h * 0.05f), Offset(wx + w * 0.06f, wy + h * 0.07f), strokeWidth = w * 0.035f, cap = StrokeCap.Round)
+            }
+            "iron_sword" -> {
+                drawLine(Color(0xFFE2E8F0), Offset(wx, wy + h * 0.12f), Offset(wx + w * 0.07f, wy - h * 0.24f), strokeWidth = w * 0.06f, cap = StrokeCap.Round)
+                drawLine(Color(0xFF3B82F6), Offset(wx - w * 0.06f, wy + h * 0.05f), Offset(wx + w * 0.08f, wy + h * 0.07f), strokeWidth = w * 0.04f, cap = StrokeCap.Round)
+            }
+            "star_wand" -> {
+                drawLine(Color(0xFF7C3AED), Offset(wx, wy + h * 0.14f), Offset(wx + w * 0.06f, wy - h * 0.18f), strokeWidth = w * 0.04f, cap = StrokeCap.Round)
+                drawCircle(Color(0xFFFACC15), w * 0.075f, Offset(wx + w * 0.07f, wy - h * 0.20f))
+                drawCircle(Color.White, w * 0.03f, Offset(wx + w * 0.06f, wy - h * 0.22f))
+            }
+            "golden_axe" -> {
+                drawLine(Color(0xFF78350F), Offset(wx, wy + h * 0.14f), Offset(wx + w * 0.05f, wy - h * 0.22f), strokeWidth = w * 0.042f, cap = StrokeCap.Round)
+                drawArc(
+                    color = Color(0xFFFACC15),
+                    startAngle = -60f,
+                    sweepAngle = 120f,
+                    useCenter = true,
+                    topLeft = Offset(wx - w * 0.02f, wy - h * 0.24f),
+                    size = Size(w * 0.18f, h * 0.18f)
+                )
+            }
+            "legend_math_blade" -> {
+                // Glowing legendary blade aura + cyan/gold blade
+                drawLine(Color(0xFF38BDF8).copy(alpha = 0.45f), Offset(wx, wy + h * 0.12f), Offset(wx + w * 0.08f, wy - h * 0.28f), strokeWidth = w * 0.11f, cap = StrokeCap.Round)
+                drawLine(Color(0xFF67E8F9), Offset(wx, wy + h * 0.12f), Offset(wx + w * 0.08f, wy - h * 0.28f), strokeWidth = w * 0.06f, cap = StrokeCap.Round)
+                drawLine(Color(0xFFFACC15), Offset(wx - w * 0.07f, wy + h * 0.05f), Offset(wx + w * 0.09f, wy + h * 0.07f), strokeWidth = w * 0.045f, cap = StrokeCap.Round)
+                drawCircle(Color(0xFFFDE047), w * 0.035f, Offset(wx + w * 0.08f, wy - h * 0.29f))
+            }
+        }
+
+        } // end withTransform
+
+        // Golden sparkle burst & aura ring when equipping a new item!
+        val sp = sparkleProgress.value
+        if (sp > 0f && sp < 1f) {
+            val alpha = (1f - sp).coerceIn(0f, 1f)
+            val ringRadius = w * (0.28f + sp * 0.22f)
+            drawCircle(
+                color = Color(0xFFFACC15).copy(alpha = alpha * 0.7f),
+                radius = ringRadius,
+                center = Offset(w / 2f, h * 0.52f),
+                style = Stroke(width = w * 0.035f)
+            )
+            for (i in 0 until 8) {
+                val angle = (i * 45.0) * Math.PI / 180.0
+                val dist = w * (0.22f + sp * 0.28f)
+                val sx = w / 2f + (cos(angle) * dist).toFloat()
+                val sy = h * 0.52f + (sin(angle) * dist).toFloat()
+                drawCircle(
+                    color = if (i % 2 == 0) Color(0xFFFDE047).copy(alpha = alpha) else Color.White.copy(alpha = alpha),
+                    radius = w * 0.038f * (1f - sp * 0.4f),
+                    center = Offset(sx, sy)
+                )
             }
         }
     }

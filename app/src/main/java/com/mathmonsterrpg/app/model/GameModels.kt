@@ -364,6 +364,7 @@ data class MemoryCard(
 )
 
 data class MemoryGameState(
+    val subject: LearningSubject = LearningSubject.MATH,
     val cards: List<MemoryCard> = emptyList(),
     val flippedCardIds: List<Int> = emptyList(),
     val moves: Int = 0,
@@ -373,7 +374,17 @@ data class MemoryGameState(
     val isCompleted: Boolean = false,
     val earnedGold: Int = 0,
     val earnedExp: Int = 0,
-    val feedback: String = "수식 카드와 정답 카드를 짝지어 보세요!"
+    val feedback: String = "짝이 맞는 두 카드를 찾아보세요!"
+)
+
+data class CharacterProfile(
+    val customName: String = "",
+    val level: Int = 1,
+    val exp: Int = 0,
+    val equippedWeaponId: String = "wood_sword",
+    val equippedHat: HeroHat = HeroHat.NONE,
+    val equippedFaceAccessory: HeroFaceAccessory = HeroFaceAccessory.NONE,
+    val equippedCapeColor: HeroCapeColor = HeroCapeColor.INDIGO
 )
 
 data class PlayerProgress(
@@ -390,6 +401,7 @@ data class PlayerProgress(
     val level: Int = 1,
     val exp: Int = 0,
     val gold: Int = 0,
+    val potionCount: Int = 2,
     val currentStage: Int = 1,
     val maxStageReached: Int = 1,
     val equippedWeaponId: String = "wood_sword",
@@ -406,7 +418,8 @@ data class PlayerProgress(
     val dailyTimeLimitMinutes: Int = 30, // 0 = 무제한
     val todayPlaySeconds: Int = 0,
     val lastPlayDate: String = "",
-    val savedRankings: List<RankingEntry> = emptyList()
+    val savedRankings: List<RankingEntry> = emptyList(),
+    val characterProfiles: Map<String, CharacterProfile> = emptyMap()
 ) {
     val displayHeroName: String
         get() = heroName.trim().ifEmpty { selectedHero.displayName }

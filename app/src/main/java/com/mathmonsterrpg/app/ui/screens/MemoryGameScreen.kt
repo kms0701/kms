@@ -78,8 +78,8 @@ fun MemoryGameScreen(
                 )
             }
             Text(
-                text = "🃏 수학 기억력 카드 (${grade}학년)",
-                fontSize = 18.sp,
+                text = "${state.subject.emoji} ${state.subject.displayName} 기억력 카드 (${grade}학년)",
+                fontSize = 16.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = TextDark
             )

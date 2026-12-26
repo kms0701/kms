@@ -92,6 +92,25 @@ class GameRepository(context: Context) {
                 }
             }
 
+            val profilesMap = mutableMapOf<String, com.mathmonsterrpg.app.model.CharacterProfile>()
+            val profilesObj = json.optJSONObject("characterProfiles")
+            if (profilesObj != null) {
+                val keys = profilesObj.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    val item = profilesObj.optJSONObject(key) ?: continue
+                    profilesMap[key] = com.mathmonsterrpg.app.model.CharacterProfile(
+                        customName = item.optString("customName", ""),
+                        level = item.optInt("level", 1).coerceAtLeast(1),
+                        exp = item.optInt("exp", 0).coerceAtLeast(0),
+                        equippedWeaponId = item.optString("equippedWeaponId", "wood_sword"),
+                        equippedHat = HeroHat.fromId(item.optString("equippedHat", "none")),
+                        equippedFaceAccessory = HeroFaceAccessory.fromId(item.optString("equippedFaceAccessory", "none")),
+                        equippedCapeColor = HeroCapeColor.fromId(item.optString("equippedCapeColor", "indigo"))
+                    )
+                }
+            }
+
             PlayerProgress(
                 heroName = json.optString("heroName", ""),
                 selectedHero = HeroCharacter.fromId(json.optString("selectedHero", "cat")),
@@ -106,6 +125,7 @@ class GameRepository(context: Context) {
                 level = json.optInt("level", 1).coerceAtLeast(1),
                 exp = json.optInt("exp", 0).coerceAtLeast(0),
                 gold = json.optInt("gold", 0).coerceAtLeast(0),
+                potionCount = json.optInt("potionCount", 2).coerceAtLeast(0),
                 currentStage = json.optInt("currentStage", 1).coerceAtLeast(1),
                 maxStageReached = json.optInt("maxStageReached", 1).coerceAtLeast(1),
                 equippedWeaponId = json.optString("equippedWeaponId", "wood_sword"),
@@ -122,7 +142,8 @@ class GameRepository(context: Context) {
                 dailyTimeLimitMinutes = json.optInt("dailyTimeLimitMinutes", 30),
                 todayPlaySeconds = json.optInt("todayPlaySeconds", 0),
                 lastPlayDate = json.optString("lastPlayDate", ""),
-                savedRankings = savedRankings
+                savedRankings = savedRankings,
+                characterProfiles = profilesMap
             )
         } catch (_: Exception) {
             PlayerProgress()
@@ -144,6 +165,7 @@ class GameRepository(context: Context) {
             put("level", progress.level)
             put("exp", progress.exp)
             put("gold", progress.gold)
+            put("potionCount", progress.potionCount)
             put("currentStage", progress.currentStage)
             put("maxStageReached", progress.maxStageReached)
             put("equippedWeaponId", progress.equippedWeaponId)
@@ -181,6 +203,19 @@ class GameRepository(context: Context) {
                         put("level", entry.level)
                         put("score", entry.score)
                         put("accuracyPercent", entry.accuracyPercent)
+                    })
+                }
+            })
+            put("characterProfiles", JSONObject().apply {
+                progress.characterProfiles.forEach { (heroId, profile) ->
+                    put(heroId, JSONObject().apply {
+                        put("customName", profile.customName)
+                        put("level", profile.level)
+                        put("exp", profile.exp)
+                        put("equippedWeaponId", profile.equippedWeaponId)
+                        put("equippedHat", profile.equippedHat.id)
+                        put("equippedFaceAccessory", profile.equippedFaceAccessory.id)
+                        put("equippedCapeColor", profile.equippedCapeColor.id)
                     })
                 }
             })

@@ -112,7 +112,7 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "수학 몬스터 RPG",
+                            text = "초등 몬스터 RPG",
                             color = Color.White,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold
@@ -174,6 +174,7 @@ fun HomeScreen(
                     hat = progress.equippedHat,
                     faceAccessory = progress.equippedFaceAccessory,
                     capeColor = progress.equippedCapeColor,
+                    equippedWeaponId = progress.equippedWeaponId,
                     size = 86.dp
                 )
             }
@@ -391,7 +392,7 @@ fun HomeScreen(
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = gradeCurriculumSummary(progress.selectedGrade),
+                    text = gradeCurriculumSummary(progress.selectedSubject, progress.selectedGrade),
                     color = TextMuted,
                     fontSize = 12.sp
                 )
@@ -511,13 +512,13 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = "미니게임: 수학 기억력 카드",
+                            text = "미니게임: ${progress.selectedSubject.displayName} 기억력 카드",
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 15.sp,
                             color = Color(0xFF4C1D95)
                         )
                         Text(
-                            text = "수식과 정답 카드를 짝지어 골드 & EXP 획득!",
+                            text = "선택한 과목 카드를 짝지어 골드 & EXP 획득!",
                             fontSize = 12.sp,
                             color = Color(0xFF6D28D9)
                         )
@@ -601,11 +602,38 @@ private fun StatChip(label: String, value: String) {
     }
 }
 
-private fun gradeCurriculumSummary(grade: Int): String = when (grade) {
-    1 -> "1학년: 한 자리 덧셈·뺄셈, 합이 20 이하인 연산"
-    2 -> "2학년: 받아올림·받아내림 두 자리 연산, 구구단(2~9단)"
-    3 -> "3학년: 세 자리 덧셈·뺄셈, 나눗셈 기초, 두 자리×한 자리"
-    4 -> "4학년: 두 자리×두 자리, 큰 수 나눗셈, 괄호 혼합 계산"
-    5 -> "5학년: 최대공약수·최소공배수, 혼합 계산, 소수 덧셈·뺄셈"
-    else -> "6학년: 백분율(%), 비례식, □ 구하기 기초 방정식"
+private fun gradeCurriculumSummary(subject: LearningSubject, grade: Int): String = when (subject) {
+    LearningSubject.MATH -> when (grade) {
+        1 -> "1학년 수학: 한 자리 덧셈·뺄셈, 합이 20 이하인 연산"
+        2 -> "2학년 수학: 받아올림·받아내림 두 자리 연산, 구구단(2~9단)"
+        3 -> "3학년 수학: 세 자리 덧셈·뺄셈, 나눗셈 기초, 두 자리×한 자리"
+        4 -> "4학년 수학: 두 자리×두 자리, 큰 수 나눗셈, 괄호 혼합 계산"
+        5 -> "5학년 수학: 최대공약수·최소공배수, 혼합 계산, 소수 덧셈·뺄셈"
+        else -> "6학년 수학: 백분율(%), 비례식, □ 구하기 기초 방정식"
+    }
+    LearningSubject.SCIENCE -> when (grade) {
+        1, 2 -> "${grade}학년 과학: 자연 관찰, 계절, 동물·식물, 자석 기초"
+        3, 4 -> "${grade}학년 과학: 물질의 상태, 자석, 물의 변화, 화석·화산·거울"
+        else -> "${grade}학년 과학: 태양계, 온도와 열, 기체, 광합성, 자전·공전"
+    }
+    LearningSubject.ENGLISH -> when (grade) {
+        1, 2 -> "${grade}학년 영어: 기초 영단어(과일·동물·색깔)와 인사말"
+        3, 4 -> "${grade}학년 영어: 학교·요일·장소 단어와 기본 생활 영어"
+        else -> "${grade}학년 영어: 고학년 필수 어휘, 시제·표현, 반대말"
+    }
+    LearningSubject.HANJA -> when (grade) {
+        1, 2 -> "${grade}학년 한자: 8급 기초 한자(자연·수·요일) 훈과 음"
+        3, 4 -> "${grade}학년 한자: 7~6급 한자 및 기초 사자성어(일석이조 등)"
+        else -> "${grade}학년 한자: 5~4급 한자 및 사자성어(유비무환·역지사지 등)"
+    }
+    LearningSubject.ANIMAL -> when (grade) {
+        1, 2 -> "${grade}학년 동물: 친숙한 동물의 생김새와 먹이 상식"
+        3, 4 -> "${grade}학년 동물: 동물의 생태, 서식지, 특별한 능력"
+        else -> "${grade}학년 동물: 신기한 해양·포유류·천연기념물 심화 상식"
+    }
+    LearningSubject.CAPITAL -> when (grade) {
+        1, 2 -> "${grade}학년 수도(중급 입문): 국기만 보고 헷갈리는 유명국 수도 맞히기!"
+        3, 4 -> "${grade}학년 수도(중급): 국기만 보고 유럽·오세아니아 핵심 수도 맞히기!"
+        else -> "${grade}학년 수도(고급): 아프리카·중남미·동남아시아 국기 보고 수도 맞히기!"
+    }
 }

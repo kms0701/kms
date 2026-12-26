@@ -64,9 +64,13 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
             hat = progress.equippedHat,
             faceAccessory = progress.equippedFaceAccessory,
             capeColor = progress.equippedCapeColor,
+            equippedWeaponId = progress.equippedWeaponId,
+            potionCount = progress.potionCount,
             battle = battle,
             onSubmitAnswer = { viewModel.submitAnswer(it) },
             onConfirmNext = { viewModel.proceedToNextProblem() },
+            onUsePotion = { viewModel.useHeartPotion() },
+            onRevealHint = { viewModel.revealHint() },
             onNextStage = { viewModel.startBattle(battle.mode) },
             onRetry = { viewModel.startBattle(battle.mode, customStage = battle.stageNumber) },
             onExitToHome = { viewModel.navigateTo(AppScreen.HOME) }
@@ -137,6 +141,8 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
             )
             AppScreen.SHOP -> ShopScreen(
                 progress = progress,
+                onSelectHero = { viewModel.selectHero(it) },
+                onBuyPotion = { viewModel.buyHeartPotion() },
                 onBuyOrEquipWeapon = { viewModel.buyOrEquipWeapon(it) },
                 onBuyOrEquipHat = { viewModel.buyOrEquipHat(it) },
                 onBuyOrEquipFaceAccessory = { viewModel.buyOrEquipFaceAccessory(it) },

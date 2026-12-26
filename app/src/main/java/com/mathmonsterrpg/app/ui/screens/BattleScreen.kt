@@ -68,9 +68,13 @@ fun BattleScreen(
     hat: HeroHat,
     faceAccessory: HeroFaceAccessory,
     capeColor: HeroCapeColor,
+    equippedWeaponId: String,
+    potionCount: Int,
     battle: BattleState,
     onSubmitAnswer: (String) -> Unit,
     onConfirmNext: () -> Unit,
+    onUsePotion: () -> Unit,
+    onRevealHint: () -> Unit,
     onNextStage: () -> Unit,
     onRetry: () -> Unit,
     onExitToHome: () -> Unit,
@@ -156,6 +160,7 @@ fun BattleScreen(
                             hat = hat,
                             faceAccessory = faceAccessory,
                             capeColor = capeColor,
+                            equippedWeaponId = equippedWeaponId,
                             size = 82.dp,
                             isAttacking = battle.isMonsterHitAnim,
                             isHit = battle.isPlayerHitAnim
@@ -179,7 +184,22 @@ fun BattleScreen(
                             size = 114.dp,
                             isHit = battle.isMonsterHitAnim
                         )
-                        if (battle.combo >= 2) {
+                        if (battle.isMonsterHitAnim && battle.lastDamageDealt > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopStart)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(if (battle.isCriticalHit) SecondaryAmber else DangerRose)
+                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                            ) {
+                                Text(
+                                    text = if (battle.isCriticalHit) "🔥 -${battle.lastDamageDealt}!" else "-${battle.lastDamageDealt}!",
+                                    color = Color.White,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 13.sp
+                                )
+                            }
+                        } else if (battle.combo >= 2) {
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(12.dp))
@@ -333,7 +353,45 @@ fun BattleScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Quick RPG Action Row: Free Hint & Heart Potion
+            if (battle.battleResult == BattleResult.ONGOING && !battle.isAwaitingNextConfirm) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (!battle.showHint) {
+                        Button(
+                            onClick = onRevealHint,
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFFEF3C7),
+                                contentColor = Color(0xFFB45309)
+                            ),
+                            contentPadding = PaddingValues(vertical = 8.dp, horizontal = 12.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("💡 힌트 보기", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    if (potionCount > 0 && battle.playerCurrentHearts < battle.playerMaxHearts) {
+                        Button(
+                            onClick = onUsePotion,
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFDCFCE7),
+                                contentColor = Color(0xFF15803D)
+                            ),
+                            contentPadding = PaddingValues(vertical = 8.dp, horizontal = 12.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("🧪 포션 회복 (x$potionCount)", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+            }
 
             // 2x2 Answer Buttons (fixed comfortable height so bottom of screen stays open)
             val choices = problem?.choices.orEmpty()

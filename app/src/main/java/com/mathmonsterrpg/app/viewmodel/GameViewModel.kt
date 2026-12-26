@@ -134,7 +134,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun updateHeroName(name: String) {
         val trimmed = name.trim().take(10)
         _progress.update {
-            val updated = it.copy(heroName = trimmed)
+            val updated = syncActiveProfile(it.copy(heroName = trimmed))
             repository.saveProgress(updated)
             updated
         }
@@ -149,7 +149,24 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun generateProblemFor(subject: LearningSubject, grade: Int, isBoss: Boolean): MathProblem =
+    private val recentQuestions = ArrayDeque<String>()
+
+    private fun generateProblemFor(subject: LearningSubject, grade: Int, isBoss: Boolean): MathProblem {
+        var picked = rawGenerate(subject, grade, isBoss)
+        // Avoid repeating recently asked questions
+        var tries = 0
+        while (picked.question in recentQuestions && tries < 15) {
+            picked = rawGenerate(subject, grade, isBoss)
+            tries++
+        }
+        recentQuestions.addLast(picked.question)
+        if (recentQuestions.size > 6) {
+            recentQuestions.removeFirst()
+        }
+        return picked
+    }
+
+    private fun rawGenerate(subject: LearningSubject, grade: Int, isBoss: Boolean): MathProblem =
         when (subject) {
             LearningSubject.MATH -> problemGenerator.generate(grade = grade, isBoss = isBoss)
             LearningSubject.SCIENCE -> scienceGenerator.generate(grade = grade)
@@ -168,29 +185,105 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun syncActiveProfile(p: PlayerProgress): PlayerProgress {
+        val currentProfile = com.mathmonsterrpg.app.model.CharacterProfile(
+            customName = p.heroName,
+            level = p.level,
+            exp = p.exp,
+            equippedWeaponId = p.equippedWeaponId,
+            equippedHat = p.equippedHat,
+            equippedFaceAccessory = p.equippedFaceAccessory,
+            equippedCapeColor = p.equippedCapeColor
+        )
+        return p.copy(characterProfiles = p.characterProfiles + (p.selectedHero.id to currentProfile))
+    }
+
     fun selectHero(hero: HeroCharacter) {
-        soundManager.playCardFlip()
+        soundManager.playEquip()
+        _progress.update { current ->
+            if (current.selectedHero == hero) return@update syncActiveProfile(current)
+            val savedCurrent = syncActiveProfile(current)
+            val targetProfile = savedCurrent.characterProfiles[hero.id]
+                ?: com.mathmonsterrpg.app.model.CharacterProfile()
+            val switched = savedCurrent.copy(
+                selectedHero = hero,
+                heroName = targetProfile.customName,
+                level = targetProfile.level,
+                exp = targetProfile.exp,
+                equippedWeaponId = if (targetProfile.equippedWeaponId in savedCurrent.ownedWeaponIds) targetProfile.equippedWeaponId else "wood_sword",
+                equippedHat = if (targetProfile.equippedHat.id in savedCurrent.ownedHatIds) targetProfile.equippedHat else HeroHat.NONE,
+                equippedFaceAccessory = if (targetProfile.equippedFaceAccessory.id in savedCurrent.ownedFaceAccessoryIds) targetProfile.equippedFaceAccessory else HeroFaceAccessory.NONE,
+                equippedCapeColor = targetProfile.equippedCapeColor
+            )
+            val synced = syncActiveProfile(switched)
+            repository.saveProgress(synced)
+            synced
+        }
+    }
+
+    fun selectCapeColor(capeColor: HeroCapeColor) {
+        soundManager.playEquip()
         _progress.update {
-            val updated = it.copy(selectedHero = hero)
+            val updated = syncActiveProfile(it.copy(equippedCapeColor = capeColor))
             repository.saveProgress(updated)
             updated
         }
     }
 
-    fun selectCapeColor(capeColor: HeroCapeColor) {
+    fun buyHeartPotion(): String {
+        val p = _progress.value
+        val cost = 20
+        if (p.gold < cost) {
+            soundManager.playWrong()
+            return "골드가 ${cost - p.gold}G 부족해요!"
+        }
+        soundManager.playPurchase()
+        val updated = p.copy(
+            gold = p.gold - cost,
+            potionCount = p.potionCount + 1
+        )
+        _progress.value = updated
+        repository.saveProgress(updated)
+        return "🧪 회복 포션을 구매했어요! (보유: ${updated.potionCount}개)"
+    }
+
+    fun useHeartPotion() {
+        val p = _progress.value
+        val b = _battle.value
+        if (b.battleResult != BattleResult.ONGOING || p.potionCount <= 0) return
+        if (b.playerCurrentHearts >= b.playerMaxHearts) {
+            _battle.update { it.copy(lastFeedback = "❤️ 하트가 이미 가득 차 있어요!") }
+            return
+        }
+        soundManager.playEquip()
+        val updatedProgress = p.copy(potionCount = p.potionCount - 1)
+        _progress.value = updatedProgress
+        repository.saveProgress(updatedProgress)
+        _battle.update {
+            it.copy(
+                playerCurrentHearts = (it.playerCurrentHearts + 1).coerceAtMost(it.playerMaxHearts),
+                lastFeedback = "🧪 회복 포션 사용! 하트 +1 회복했어요!"
+            )
+        }
+    }
+
+    fun revealHint() {
+        val b = _battle.value
+        if (b.battleResult != BattleResult.ONGOING || b.isAwaitingNextConfirm || b.showHint) return
         soundManager.playCardFlip()
-        _progress.update {
-            val updated = it.copy(equippedCapeColor = capeColor)
-            repository.saveProgress(updated)
-            updated
+        _battle.update {
+            it.copy(
+                showHint = true,
+                lastFeedback = "💡 힌트를 확인하고 천천히 풀어보세요!"
+            )
         }
     }
 
     fun buyOrEquipHat(hat: HeroHat): String {
         val p = _progress.value
         if (hat.id in p.ownedHatIds) {
-            soundManager.playCardFlip()
-            val updated = p.copy(equippedHat = hat)
+            soundManager.playEquip()
+            val updated = syncActiveProfile(p.copy(equippedHat = hat))
             _progress.value = updated
             repository.saveProgress(updated)
             return "${hat.displayName}을(를) 착용했어요!"
@@ -199,11 +292,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             soundManager.playWrong()
             return "골드가 ${hat.cost - p.gold}G 부족해요!"
         }
-        soundManager.playPurchase()
-        val updated = p.copy(
-            gold = p.gold - hat.cost,
-            ownedHatIds = p.ownedHatIds + hat.id,
-            equippedHat = hat
+        soundManager.playEquip()
+        val updated = syncActiveProfile(
+            p.copy(
+                gold = p.gold - hat.cost,
+                ownedHatIds = p.ownedHatIds + hat.id,
+                equippedHat = hat
+            )
         )
         _progress.value = updated
         repository.saveProgress(updated)
@@ -213,8 +308,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun buyOrEquipFaceAccessory(accessory: HeroFaceAccessory): String {
         val p = _progress.value
         if (accessory.id in p.ownedFaceAccessoryIds) {
-            soundManager.playCardFlip()
-            val updated = p.copy(equippedFaceAccessory = accessory)
+            soundManager.playEquip()
+            val updated = syncActiveProfile(p.copy(equippedFaceAccessory = accessory))
             _progress.value = updated
             repository.saveProgress(updated)
             return "${accessory.displayName}을(를) 착용했어요!"
@@ -223,11 +318,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             soundManager.playWrong()
             return "골드가 ${accessory.cost - p.gold}G 부족해요!"
         }
-        soundManager.playPurchase()
-        val updated = p.copy(
-            gold = p.gold - accessory.cost,
-            ownedFaceAccessoryIds = p.ownedFaceAccessoryIds + accessory.id,
-            equippedFaceAccessory = accessory
+        soundManager.playEquip()
+        val updated = syncActiveProfile(
+            p.copy(
+                gold = p.gold - accessory.cost,
+                ownedFaceAccessoryIds = p.ownedFaceAccessoryIds + accessory.id,
+                equippedFaceAccessory = accessory
+            )
         )
         _progress.value = updated
         repository.saveProgress(updated)
@@ -261,35 +358,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val currentProgress = _progress.value
         if (currentProgress.isTimeLimitReached) return
 
-        val pairs = mutableListOf<Pair<String, String>>()
-        val usedAnswers = mutableSetOf<String>()
-        var attempts = 0
-        while (pairs.size < 6 && attempts < 100) {
-            attempts++
-            val problem = problemGenerator.generate(grade = currentProgress.selectedGrade, isBoss = false)
-            val shortQuestion = problem.question
-                .replace(" = ?", "")
-                .replace(" 일 때, □는?", "")
-                .replace("는?", "")
-                .trim()
-            // Keep cards readable and answers unique so any matching pair is unambiguous
-            if (shortQuestion.length <= 13 && problem.correctAnswer !in usedAnswers) {
-                usedAnswers.add(problem.correctAnswer)
-                pairs.add(shortQuestion to problem.correctAnswer)
-            }
-        }
-        // Fallback simple pairs if needed
-        var fallbackIdx = 1
-        while (pairs.size < 6) {
-            val a = fallbackIdx + 2
-            val b = fallbackIdx + 3
-            val ans = (a + b).toString()
-            if (ans !in usedAnswers) {
-                usedAnswers.add(ans)
-                pairs.add("$a + $b" to ans)
-            }
-            fallbackIdx++
-        }
+        val subject = currentProgress.selectedSubject
+        val pairs = buildMemoryPairs(subject, currentProgress.selectedGrade)
 
         val rawCards = mutableListOf<MemoryCard>()
         pairs.forEachIndexed { pairIdx, (qText, aText) ->
@@ -299,10 +369,104 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val shuffled = rawCards.shuffled()
 
         _memoryGame.value = MemoryGameState(
+            subject = subject,
             cards = shuffled,
-            totalPairs = pairs.size
+            totalPairs = pairs.size,
+            feedback = "${subject.emoji} ${subject.displayName} 짝이 맞는 두 카드를 찾아보세요!"
         )
         _currentScreen.value = AppScreen.MEMORY_GAME
+    }
+
+    private fun buildMemoryPairs(subject: LearningSubject, grade: Int): List<Pair<String, String>> {
+        val pairs = mutableListOf<Pair<String, String>>()
+        val usedRight = mutableSetOf<String>()
+        val usedLeft = mutableSetOf<String>()
+
+        when (subject) {
+            LearningSubject.MATH -> {
+                var attempts = 0
+                while (pairs.size < 6 && attempts < 100) {
+                    attempts++
+                    val problem = problemGenerator.generate(grade = grade, isBoss = false)
+                    val shortQ = problem.question
+                        .replace(" = ?", "")
+                        .replace(" 일 때, □는?", "")
+                        .replace("는?", "")
+                        .trim()
+                    if (shortQ.length <= 13 && shortQ !in usedLeft && problem.correctAnswer !in usedRight) {
+                        usedLeft.add(shortQ)
+                        usedRight.add(problem.correctAnswer)
+                        pairs.add(shortQ to problem.correctAnswer)
+                    }
+                }
+            }
+
+            LearningSubject.CAPITAL -> {
+                var attempts = 0
+                while (pairs.size < 6 && attempts < 120) {
+                    attempts++
+                    val problem = capitalGenerator.generate(grade = grade)
+                    val flagOnly = problem.question.substringBefore("\n").trim()
+                    if (flagOnly.isNotEmpty() && flagOnly !in usedLeft && problem.correctAnswer !in usedRight) {
+                        usedLeft.add(flagOnly)
+                        usedRight.add(problem.correctAnswer)
+                        pairs.add(flagOnly to problem.correctAnswer)
+                    }
+                }
+            }
+
+            LearningSubject.ENGLISH -> {
+                val pool = listOf(
+                    "Apple" to "사과", "Cat" to "고양이", "Dog" to "강아지",
+                    "Rabbit" to "토끼", "Book" to "책", "School" to "학교",
+                    "Library" to "도서관", "Winter" to "겨울", "Future" to "미래",
+                    "Blue" to "파란색", "Hello" to "안녕", "Same" to "같은"
+                ).shuffled()
+                pairs.addAll(pool.take(6))
+            }
+
+            LearningSubject.HANJA -> {
+                val pool = listOf(
+                    "山" to "뫼 산", "水" to "물 수", "火" to "불 화",
+                    "木" to "나무 목", "日" to "날 일", "月" to "달 월",
+                    "大" to "큰 대", "人" to "사람 인", "學" to "배울 학",
+                    "春" to "봄 춘", "心" to "마음 심", "花" to "꽃 화"
+                ).shuffled()
+                pairs.addAll(pool.take(6))
+            }
+
+            LearningSubject.SCIENCE -> {
+                val pool = listOf(
+                    "고체" to "모양 일정", "기체" to "공기·수증기", "증발" to "물→수증기",
+                    "응결" to "수증기→물", "광합성" to "잎의 양분", "자전" to "낮과 밤",
+                    "공전" to "사계절 변화", "수성" to "태양 가장 가까움", "목성" to "가장 큰 행성"
+                ).shuffled()
+                pairs.addAll(pool.take(6))
+            }
+
+            LearningSubject.ANIMAL -> {
+                val pool = listOf(
+                    "🐼 판다" to "대나무", "🦒 기린" to "긴 목", "🦘 캥거루" to "아기 주머니",
+                    "🐧 펭귄" to "남극 수영", "🐆 치타" to "가장 빠름", "🐨 코알라" to "유칼립투스",
+                    "🐪 낙타" to "사막의 혹", "🐙 문어" to "심장 3개"
+                ).shuffled()
+                pairs.addAll(pool.take(6))
+            }
+        }
+
+        // Safe fallback if fewer than 6
+        var fallbackIdx = 1
+        while (pairs.size < 6) {
+            val a = fallbackIdx + 2
+            val b = fallbackIdx + 3
+            val ans = (a + b).toString()
+            if (ans !in usedRight) {
+                usedRight.add(ans)
+                pairs.add("$a + $b" to ans)
+            }
+            fallbackIdx++
+        }
+        return pairs
     }
 
     fun flipMemoryCard(cardId: Int) {
@@ -627,18 +791,21 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             level++
             leveledUp = true
         }
-        return progress.copy(
-            level = level,
-            exp = exp,
-            gold = progress.gold + addGold
-        ) to leveledUp
+        val updated = syncActiveProfile(
+            progress.copy(
+                level = level,
+                exp = exp,
+                gold = progress.gold + addGold
+            )
+        )
+        return updated to leveledUp
     }
 
     fun buyOrEquipWeapon(weapon: Weapon): String {
         val p = _progress.value
         if (weapon.id in p.ownedWeaponIds) {
-            soundManager.playCardFlip()
-            val updated = p.copy(equippedWeaponId = weapon.id)
+            soundManager.playEquip()
+            val updated = syncActiveProfile(p.copy(equippedWeaponId = weapon.id))
             _progress.value = updated
             repository.saveProgress(updated)
             return "${weapon.name}을(를) 장착했어요!"
@@ -647,11 +814,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             soundManager.playWrong()
             return "골드가 ${weapon.cost - p.gold}G 부족해요!"
         }
-        soundManager.playPurchase()
-        val updated = p.copy(
-            gold = p.gold - weapon.cost,
-            ownedWeaponIds = p.ownedWeaponIds + weapon.id,
-            equippedWeaponId = weapon.id
+        soundManager.playEquip()
+        val updated = syncActiveProfile(
+            p.copy(
+                gold = p.gold - weapon.cost,
+                ownedWeaponIds = p.ownedWeaponIds + weapon.id,
+                equippedWeaponId = weapon.id
+            )
         )
         _progress.value = updated
         repository.saveProgress(updated)

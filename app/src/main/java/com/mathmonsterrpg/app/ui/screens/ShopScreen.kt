@@ -24,6 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,8 +39,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mathmonsterrpg.app.model.CharacterProfile
 import com.mathmonsterrpg.app.model.GameData
 import com.mathmonsterrpg.app.model.HeroCapeColor
+import com.mathmonsterrpg.app.model.HeroCharacter
 import com.mathmonsterrpg.app.model.HeroFaceAccessory
 import com.mathmonsterrpg.app.model.HeroHat
 import com.mathmonsterrpg.app.model.PlayerProgress
@@ -54,21 +57,24 @@ import com.mathmonsterrpg.app.ui.theme.TextMuted
 @Composable
 fun ShopScreen(
     progress: PlayerProgress,
+    onSelectHero: (HeroCharacter) -> Unit,
+    onBuyPotion: () -> String,
     onBuyOrEquipWeapon: (Weapon) -> String,
     onBuyOrEquipHat: (HeroHat) -> String,
     onBuyOrEquipFaceAccessory: (HeroFaceAccessory) -> String,
     onSelectCapeColor: (HeroCapeColor) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) } // 0 = 무기 상점, 1 = 캐릭터 꾸미기
+    var selectedTab by remember { mutableIntStateOf(0) } // 0 = 무기&포션, 1 = 꾸미기, 2 = 개인 창고
     var message by remember { mutableStateOf("") }
+    var equipTrigger by remember { mutableIntStateOf(0) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        // Header summary card with live Hero preview
+        // Header summary card with live Hero preview + Equip Sparkle & Jump Effect
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = PrimaryIndigo),
@@ -86,19 +92,21 @@ fun ShopScreen(
                     hat = progress.equippedHat,
                     faceAccessory = progress.equippedFaceAccessory,
                     capeColor = progress.equippedCapeColor,
-                    size = 72.dp
+                    equippedWeaponId = progress.equippedWeaponId,
+                    equipEffectTrigger = equipTrigger,
+                    size = 76.dp
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "${progress.displayHeroName} 상점",
+                        text = "Lv.${progress.level} ${progress.displayHeroName}",
                         color = Color.White,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        "공격력 ${progress.totalAttack} • ${progress.equippedHat.displayName}",
+                        "공격력 ${progress.totalAttack} • 🧪 포션 ${progress.potionCount}개",
                         color = Color(0xFFE0E7FF),
                         fontSize = 12.sp
                     )
@@ -114,21 +122,27 @@ fun ShopScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Tab Switcher: 무기 상점 / 캐릭터 꾸미기
+        // 3 Tabs: 무기 & 포션 / 꾸미기 / 개인 창고
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             TabPill(
-                text = "⚔️ 무기 상점",
+                text = "⚔️ 상점",
                 selected = selectedTab == 0,
                 onClick = { selectedTab = 0 },
                 modifier = Modifier.weight(1f)
             )
             TabPill(
-                text = "🎀 캐릭터 꾸미기",
+                text = "🎀 꾸미기",
                 selected = selectedTab == 1,
                 onClick = { selectedTab = 1 },
+                modifier = Modifier.weight(1f)
+            )
+            TabPill(
+                text = "🎒 개인 창고",
+                selected = selectedTab == 2,
+                onClick = { selectedTab = 2 },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -145,189 +159,455 @@ fun ShopScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        if (selectedTab == 0) {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(bottom = 24.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(GameData.weapons, key = { it.id }) { weapon ->
-                    val isOwned = weapon.id in progress.ownedWeaponIds
-                    val isEquipped = weapon.id == progress.equippedWeaponId
-                    val canAfford = progress.gold >= weapon.cost
-
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isEquipped) Color(0xFFEEF2FF) else Color.White
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically
+        when (selectedTab) {
+            0 -> {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    // Heart Potion Consumable Card
+                    item {
+                        Card(
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFECFDF5)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(weapon.iconEmoji, fontSize = 30.sp)
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "${weapon.name} (공격력 +${weapon.bonusAttack})",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 15.sp,
-                                    color = TextDark
-                                )
-                                Text(
-                                    text = weapon.description,
-                                    fontSize = 12.sp,
-                                    color = TextMuted
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Button(
-                                onClick = { message = onBuyOrEquipWeapon(weapon) },
-                                enabled = !isEquipped && (isOwned || canAfford),
-                                shape = RoundedCornerShape(14.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = when {
-                                        isEquipped -> AccentEmerald
-                                        isOwned -> PrimaryIndigo
-                                        else -> SecondaryAmber
-                                    }
-                                )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = when {
-                                        isEquipped -> "장착중"
-                                        isOwned -> "장착"
-                                        else -> "${weapon.cost}G"
+                                Text("🧪", fontSize = 30.sp)
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "회복 포션 (보유 ${progress.potionCount}개)",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 15.sp,
+                                        color = TextDark
+                                    )
+                                    Text(
+                                        text = "전투 중 하트 ❤️ 1개를 바로 회복해요!",
+                                        fontSize = 12.sp,
+                                        color = TextMuted
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Button(
+                                    onClick = { message = onBuyPotion() },
+                                    enabled = progress.gold >= 20,
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = AccentEmerald)
+                                ) {
+                                    Text("20G", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+
+                    items(GameData.weapons, key = { it.id }) { weapon ->
+                        val isOwned = weapon.id in progress.ownedWeaponIds
+                        val isEquipped = weapon.id == progress.equippedWeaponId
+                        val canAfford = progress.gold >= weapon.cost
+
+                        Card(
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isEquipped) Color(0xFFEEF2FF) else Color.White
+                            ),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(weapon.iconEmoji, fontSize = 30.sp)
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "${weapon.name} (공격력 +${weapon.bonusAttack})",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 15.sp,
+                                        color = TextDark
+                                    )
+                                    Text(
+                                        text = weapon.description,
+                                        fontSize = 12.sp,
+                                        color = TextMuted
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Button(
+                                    onClick = {
+                                        message = onBuyOrEquipWeapon(weapon)
+                                        equipTrigger++
                                     },
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp
-                                )
+                                    enabled = !isEquipped && (isOwned || canAfford),
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = when {
+                                            isEquipped -> AccentEmerald
+                                            isOwned -> PrimaryIndigo
+                                            else -> SecondaryAmber
+                                        }
+                                    )
+                                ) {
+                                    Text(
+                                        text = when {
+                                            isEquipped -> "장착중"
+                                            isOwned -> "장착"
+                                            else -> "${weapon.cost}G"
+                                        },
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 13.sp
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-        } else {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(bottom = 24.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                // Cape Color Picker (7 colors)
-                item {
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp)) {
-                            Text(
-                                text = "🧣 망토 색상 (7종 무료 변경)",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp,
-                                color = TextDark
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
-                            LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                items(HeroCapeColor.entries, key = { it.id }) { cape ->
-                                    val selected = progress.equippedCapeColor == cape
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        modifier = Modifier.clickable {
-                                            onSelectCapeColor(cape)
-                                            message = "${cape.displayName} 망토로 갈아입었어요!"
+
+            1 -> {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    // Cape Color Picker (7 colors)
+                    item {
+                        Card(
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp)) {
+                                Text(
+                                    text = "🧣 망토 색상 (7종 무료 변경)",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    color = TextDark
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    items(HeroCapeColor.entries, key = { it.id }) { cape ->
+                                        val selected = progress.equippedCapeColor == cape
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            modifier = Modifier.clickable {
+                                                onSelectCapeColor(cape)
+                                                equipTrigger++
+                                                message = "${cape.displayName} 망토로 갈아입었어요!"
+                                            }
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(38.dp)
+                                                    .clip(CircleShape)
+                                                    .background(Color(cape.colorHex))
+                                                    .border(
+                                                        width = if (selected) 3.dp else 1.dp,
+                                                        color = if (selected) TextDark else Color.LightGray,
+                                                        shape = CircleShape
+                                                    )
+                                            )
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Text(
+                                                text = cape.displayName.substringAfter(" "),
+                                                fontSize = 11.sp,
+                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                                color = if (selected) PrimaryIndigo else TextMuted
+                                            )
                                         }
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(38.dp)
-                                                .clip(CircleShape)
-                                                .background(Color(cape.colorHex))
-                                                .border(
-                                                    width = if (selected) 3.dp else 1.dp,
-                                                    color = if (selected) TextDark else Color.LightGray,
-                                                    shape = CircleShape
-                                                )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Face Accessories Header
+                    item {
+                        Text(
+                            text = "👓 안경 & 얼굴 꾸미기",
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 15.sp,
+                            color = TextDark,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+
+                    items(HeroFaceAccessory.entries, key = { "face_${it.id}" }) { face ->
+                        val isOwned = face.id in progress.ownedFaceAccessoryIds
+                        val isEquipped = face == progress.equippedFaceAccessory
+                        val canAfford = progress.gold >= face.cost
+
+                        AccessoryRowCard(
+                            emoji = face.emoji,
+                            title = face.displayName,
+                            subtitle = if (face == HeroFaceAccessory.NONE) "얼굴 장식 없이 깔끔하게!" else "캐릭터 얼굴을 귀엽게 꾸며요!",
+                            cost = face.cost,
+                            isOwned = isOwned,
+                            isEquipped = isEquipped,
+                            canAfford = canAfford,
+                            onClick = {
+                                message = onBuyOrEquipFaceAccessory(face)
+                                equipTrigger++
+                            }
+                        )
+                    }
+
+                    // Hats Header
+                    item {
+                        Text(
+                            text = "👑 모자 & 머리 장신구",
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 15.sp,
+                            color = TextDark,
+                            modifier = Modifier.padding(top = 6.dp)
+                        )
+                    }
+
+                    items(HeroHat.entries, key = { "hat_${it.id}" }) { hat ->
+                        val isOwned = hat.id in progress.ownedHatIds
+                        val isEquipped = hat == progress.equippedHat
+                        val canAfford = progress.gold >= hat.cost
+
+                        AccessoryRowCard(
+                            emoji = hat.emoji,
+                            title = hat.displayName,
+                            subtitle = if (hat == HeroHat.NONE) "모자 없이 깔끔하게!" else "캐릭터 머리에 멋지게 착용해요!",
+                            cost = hat.cost,
+                            isOwned = isOwned,
+                            isEquipped = isEquipped,
+                            canAfford = canAfford,
+                            onClick = {
+                                message = onBuyOrEquipHat(hat)
+                                equipTrigger++
+                            }
+                        )
+                    }
+                }
+            }
+
+            else -> {
+                // TAB 2: 🎒 개인 창고 (캐릭터별 성장 현황 + 보유 아이템 빠른 장착 창고)
+                val ownedWeapons = GameData.weapons.filter { it.id in progress.ownedWeaponIds }
+                val ownedHats = HeroHat.entries.filter { it.id in progress.ownedHatIds }
+                val ownedFaces = HeroFaceAccessory.entries.filter { it.id in progress.ownedFaceAccessoryIds }
+
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    // Quick Owned Items Locker for Active Hero
+                    item {
+                        Card(
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(
+                                    text = "🎒 ${progress.displayHeroName}의 보유 아이템 창고",
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 15.sp,
+                                    color = TextDark
+                                )
+                                // Owned Weapons quick row
+                                Text("보유 무기 (${ownedWeapons.size}개)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextMuted)
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(ownedWeapons, key = { "inv_w_${it.id}" }) { weapon ->
+                                        val eq = weapon.id == progress.equippedWeaponId
+                                        LockerChip(
+                                            label = "${weapon.iconEmoji} ${weapon.name}",
+                                            selected = eq,
+                                            onClick = {
+                                                message = onBuyOrEquipWeapon(weapon)
+                                                equipTrigger++
+                                            }
                                         )
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Text(
-                                            text = cape.displayName.substringAfter(" "),
-                                            fontSize = 11.sp,
-                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (selected) PrimaryIndigo else TextMuted
+                                    }
+                                }
+                                // Owned Hats quick row
+                                Text("보유 모자 (${ownedHats.size}개)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextMuted)
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(ownedHats, key = { "inv_h_${it.id}" }) { hat ->
+                                        val eq = hat == progress.equippedHat
+                                        LockerChip(
+                                            label = "${hat.emoji} ${hat.displayName}",
+                                            selected = eq,
+                                            onClick = {
+                                                message = onBuyOrEquipHat(hat)
+                                                equipTrigger++
+                                            }
+                                        )
+                                    }
+                                }
+                                // Owned Face accessories quick row
+                                Text("보유 안경·얼굴 (${ownedFaces.size}개)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextMuted)
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(ownedFaces, key = { "inv_f_${it.id}" }) { face ->
+                                        val eq = face == progress.equippedFaceAccessory
+                                        LockerChip(
+                                            label = "${face.emoji} ${face.displayName}",
+                                            selected = eq,
+                                            onClick = {
+                                                message = onBuyOrEquipFaceAccessory(face)
+                                                equipTrigger++
+                                            }
                                         )
                                     }
                                 }
                             }
                         }
                     }
-                }
 
-                // Face Accessories Header
-                item {
-                    Text(
-                        text = "👓 안경 & 얼굴 꾸미기",
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 15.sp,
-                        color = TextDark,
-                        modifier = Modifier.padding(top = 4.dp)
+                    // Per-Character Growth Roster Header
+                    item {
+                        Text(
+                            text = "🐾 캐릭터별 독립 성장 & 장비 보관함",
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 15.sp,
+                            color = TextDark
+                        )
+                        Text(
+                            text = "각 동물 친구마다 따로 레벨업하고 아이템을 장착해 키울 수 있어요!",
+                            fontSize = 12.sp,
+                            color = TextMuted
+                        )
+                    }
+
+                    // Sort roster so currently selected and highest-level heroes appear first
+                    val roster = HeroCharacter.entries.sortedWith(
+                        compareByDescending<HeroCharacter> { it == progress.selectedHero }
+                            .thenByDescending { progress.characterProfiles[it.id]?.level ?: 1 }
+                            .thenByDescending { progress.characterProfiles[it.id]?.exp ?: 0 }
                     )
-                }
 
-                items(HeroFaceAccessory.entries, key = { "face_${it.id}" }) { face ->
-                    val isOwned = face.id in progress.ownedFaceAccessoryIds
-                    val isEquipped = face == progress.equippedFaceAccessory
-                    val canAfford = progress.gold >= face.cost
+                    items(roster, key = { "roster_${it.id}" }) { hero ->
+                        val isSelected = hero == progress.selectedHero
+                        val profile = if (isSelected) {
+                            CharacterProfile(
+                                customName = progress.heroName,
+                                level = progress.level,
+                                exp = progress.exp,
+                                equippedWeaponId = progress.equippedWeaponId,
+                                equippedHat = progress.equippedHat,
+                                equippedFaceAccessory = progress.equippedFaceAccessory,
+                                equippedCapeColor = progress.equippedCapeColor
+                            )
+                        } else {
+                            progress.characterProfiles[hero.id] ?: CharacterProfile()
+                        }
+                        val weaponObj = GameData.weapons.find { it.id == profile.equippedWeaponId } ?: GameData.weapons.first()
+                        val displayName = profile.customName.ifBlank { hero.displayName }
+                        val expTarget = profile.level * 50
 
-                    AccessoryRowCard(
-                        emoji = face.emoji,
-                        title = face.displayName,
-                        subtitle = if (face == HeroFaceAccessory.NONE) "얼굴 장식 없이 깔끔하게!" else "캐릭터 얼굴을 귀엽게 꾸며요!",
-                        cost = face.cost,
-                        isOwned = isOwned,
-                        isEquipped = isEquipped,
-                        canAfford = canAfford,
-                        onClick = { message = onBuyOrEquipFaceAccessory(face) }
-                    )
-                }
-
-                // Hats Header
-                item {
-                    Text(
-                        text = "👑 모자 & 머리 장신구",
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 15.sp,
-                        color = TextDark,
-                        modifier = Modifier.padding(top = 6.dp)
-                    )
-                }
-
-                items(HeroHat.entries, key = { "hat_${it.id}" }) { hat ->
-                    val isOwned = hat.id in progress.ownedHatIds
-                    val isEquipped = hat == progress.equippedHat
-                    val canAfford = progress.gold >= hat.cost
-
-                    AccessoryRowCard(
-                        emoji = hat.emoji,
-                        title = hat.displayName,
-                        subtitle = if (hat == HeroHat.NONE) "모자 없이 깔끔하게!" else "캐릭터 머리에 멋지게 착용해요!",
-                        cost = hat.cost,
-                        isOwned = isOwned,
-                        isEquipped = isEquipped,
-                        canAfford = canAfford,
-                        onClick = { message = onBuyOrEquipHat(hat) }
-                    )
+                        Card(
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isSelected) Color(0xFFEEF2FF) else Color.White
+                            ),
+                            elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 3.dp else 1.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                HeroAvatar(
+                                    hero = hero,
+                                    hat = profile.equippedHat,
+                                    faceAccessory = profile.equippedFaceAccessory,
+                                    capeColor = profile.equippedCapeColor,
+                                    equippedWeaponId = profile.equippedWeaponId,
+                                    size = 56.dp
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "Lv.${profile.level} $displayName",
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 14.sp,
+                                        color = if (isSelected) PrimaryIndigo else TextDark
+                                    )
+                                    Text(
+                                        text = "${weaponObj.iconEmoji} ${weaponObj.name} • ${profile.equippedHat.emoji} ${profile.equippedHat.displayName}",
+                                        fontSize = 11.sp,
+                                        color = TextMuted
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    LinearProgressIndicator(
+                                        progress = { (profile.exp.toFloat() / expTarget.toFloat()).coerceIn(0f, 1f) },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(6.dp)
+                                            .clip(RoundedCornerShape(3.dp)),
+                                        color = SecondaryAmber,
+                                        trackColor = Color(0xFFE2E8F0)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Button(
+                                    onClick = {
+                                        onSelectHero(hero)
+                                        equipTrigger++
+                                        message = "🐾 $displayName(으)로 교대했어요!"
+                                    },
+                                    enabled = !isSelected,
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (isSelected) AccentEmerald else PrimaryIndigo
+                                    ),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Text(
+                                        text = if (isSelected) "출전중" else "교대",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LockerChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (selected) AccentEmerald else Color(0xFFEEF2FF))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 7.dp)
+    ) {
+        Text(
+            text = if (selected) "✓ $label" else label,
+            color = if (selected) Color.White else PrimaryIndigo,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 
@@ -417,7 +697,7 @@ private fun TabPill(
             text = text,
             color = if (selected) Color.White else TextDark,
             fontWeight = FontWeight.Bold,
-            fontSize = 14.sp
+            fontSize = 13.sp
         )
     }
 }
