@@ -160,6 +160,191 @@ fun HeroAvatar(
                         drawCircle(furColor, w * 0.27f, Offset(cx, cy))
                     }
 
+                    HeroCharacter.DOG_BICHON -> {
+                        // Big fluffy cotton-candy cloud head
+                        val cloudOffsets = listOf(
+                            Offset(-w * 0.20f, -h * 0.12f),
+                            Offset(w * 0.20f, -h * 0.12f),
+                            Offset(-w * 0.24f, h * 0.04f),
+                            Offset(w * 0.24f, h * 0.04f),
+                            Offset(-w * 0.12f, -h * 0.22f),
+                            Offset(w * 0.12f, -h * 0.22f),
+                            Offset(0f, -h * 0.25f)
+                        )
+                        cloudOffsets.forEach { d ->
+                            drawCircle(secondaryColor, w * 0.135f, Offset(cx + d.x, cy + d.y))
+                        }
+                        cloudOffsets.forEach { d ->
+                            drawCircle(furColor, w * 0.125f, Offset(cx + d.x, cy + d.y))
+                        }
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                    }
+
+                    HeroCharacter.DOG_POMERANIAN -> {
+                        // Fluffy mane ruff + tiny perky ears
+                        drawCircle(accentColor, w * 0.33f, Offset(cx, cy + h * 0.03f))
+                        val earL = Path().apply {
+                            moveTo(cx - w * 0.20f, cy - h * 0.14f)
+                            lineTo(cx - w * 0.22f, cy - h * 0.34f)
+                            lineTo(cx - w * 0.07f, cy - h * 0.22f)
+                            close()
+                        }
+                        val earR = Path().apply {
+                            moveTo(cx + w * 0.20f, cy - h * 0.14f)
+                            lineTo(cx + w * 0.22f, cy - h * 0.34f)
+                            lineTo(cx + w * 0.07f, cy - h * 0.22f)
+                            close()
+                        }
+                        drawPath(earL, furColor)
+                        drawPath(earR, furColor)
+                        drawCircle(furColor, w * 0.27f, Offset(cx, cy))
+                        drawOval(
+                            color = accentColor,
+                            topLeft = Offset(cx - w * 0.14f, cy + h * 0.02f),
+                            size = Size(w * 0.28f, h * 0.18f)
+                        )
+                    }
+
+                    HeroCharacter.DOG_GOLDEN -> {
+                        // Soft drooping golden ears
+                        drawOval(
+                            color = accentColor,
+                            topLeft = Offset(cx - w * 0.36f, cy - h * 0.12f),
+                            size = Size(w * 0.16f, h * 0.32f)
+                        )
+                        drawOval(
+                            color = accentColor,
+                            topLeft = Offset(cx + w * 0.20f, cy - h * 0.12f),
+                            size = Size(w * 0.16f, h * 0.32f)
+                        )
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        drawOval(
+                            color = secondaryColor,
+                            topLeft = Offset(cx - w * 0.16f, cy + h * 0.02f),
+                            size = Size(w * 0.32f, h * 0.20f)
+                        )
+                    }
+
+                    HeroCharacter.DOG_HUSKY -> {
+                        // Pointed husky ears + white face mask
+                        val earL = Path().apply {
+                            moveTo(cx - w * 0.25f, cy - h * 0.10f)
+                            lineTo(cx - w * 0.29f, cy - h * 0.38f)
+                            lineTo(cx - w * 0.07f, cy - h * 0.22f)
+                            close()
+                        }
+                        val earR = Path().apply {
+                            moveTo(cx + w * 0.25f, cy - h * 0.10f)
+                            lineTo(cx + w * 0.29f, cy - h * 0.38f)
+                            lineTo(cx + w * 0.07f, cy - h * 0.22f)
+                            close()
+                        }
+                        drawPath(earL, furColor)
+                        drawPath(earR, furColor)
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        // Husky white mask around eyes & muzzle
+                        drawCircle(accentColor, w * 0.13f, Offset(cx - w * 0.10f, cy - h * 0.01f))
+                        drawCircle(accentColor, w * 0.13f, Offset(cx + w * 0.10f, cy - h * 0.01f))
+                        drawOval(
+                            color = accentColor,
+                            topLeft = Offset(cx - w * 0.21f, cy + h * 0.02f),
+                            size = Size(w * 0.42f, h * 0.23f)
+                        )
+                    }
+
+                    HeroCharacter.DOG_BEAGLE -> {
+                        // Long brown drooping beagle ears + tricolor patches
+                        drawOval(
+                            color = accentColor,
+                            topLeft = Offset(cx - w * 0.38f, cy - h * 0.10f),
+                            size = Size(w * 0.18f, h * 0.36f)
+                        )
+                        drawOval(
+                            color = accentColor,
+                            topLeft = Offset(cx + w * 0.20f, cy - h * 0.10f),
+                            size = Size(w * 0.18f, h * 0.36f)
+                        )
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        drawCircle(
+                            color = Color(0xFFCBD5E1),
+                            radius = w * 0.28f,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = w * 0.018f)
+                        )
+                        // Brown forehead patches
+                        drawCircle(accentColor, w * 0.10f, Offset(cx - w * 0.14f, cy - h * 0.13f))
+                        drawCircle(accentColor, w * 0.10f, Offset(cx + w * 0.14f, cy - h * 0.13f))
+                    }
+
+                    HeroCharacter.DOG_DALMATIAN -> {
+                        // Floppy spotted ears + black dalmatian spots
+                        drawOval(
+                            color = Color(0xFFF1F5F9),
+                            topLeft = Offset(cx - w * 0.36f, cy - h * 0.12f),
+                            size = Size(w * 0.16f, h * 0.30f)
+                        )
+                        drawOval(
+                            color = accentColor,
+                            topLeft = Offset(cx + w * 0.20f, cy - h * 0.12f),
+                            size = Size(w * 0.16f, h * 0.30f)
+                        )
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        drawCircle(
+                            color = secondaryColor,
+                            radius = w * 0.28f,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = w * 0.02f)
+                        )
+                        // Cute black spots
+                        drawCircle(accentColor, w * 0.055f, Offset(cx - w * 0.15f, cy - h * 0.15f))
+                        drawCircle(accentColor, w * 0.04f, Offset(cx + w * 0.16f, cy - h * 0.14f))
+                        drawCircle(accentColor, w * 0.035f, Offset(cx - w * 0.28f, cy + h * 0.04f))
+                        drawCircle(accentColor, w * 0.03f, Offset(cx + w * 0.18f, cy + h * 0.10f))
+                    }
+
+                    HeroCharacter.DOG_DACHSHUND -> {
+                        // Very long dark-brown ears + tan eyebrows & snout
+                        drawOval(
+                            color = accentColor,
+                            topLeft = Offset(cx - w * 0.38f, cy - h * 0.08f),
+                            size = Size(w * 0.17f, h * 0.38f)
+                        )
+                        drawOval(
+                            color = accentColor,
+                            topLeft = Offset(cx + w * 0.21f, cy - h * 0.08f),
+                            size = Size(w * 0.17f, h * 0.38f)
+                        )
+                        drawCircle(furColor, w * 0.27f, Offset(cx, cy))
+                        // Tan eyebrows & muzzle
+                        drawCircle(secondaryColor, w * 0.032f, Offset(cx - w * 0.10f, cy - h * 0.11f))
+                        drawCircle(secondaryColor, w * 0.032f, Offset(cx + w * 0.10f, cy - h * 0.11f))
+                        drawOval(
+                            color = secondaryColor,
+                            topLeft = Offset(cx - w * 0.15f, cy + h * 0.02f),
+                            size = Size(w * 0.30f, h * 0.19f)
+                        )
+                    }
+
+                    HeroCharacter.DOG_SAMOYED -> {
+                        // Fluffy white cloud fur + perky white ears
+                        drawCircle(accentColor, w * 0.32f, Offset(cx, cy + h * 0.01f))
+                        val earL = Path().apply {
+                            moveTo(cx - w * 0.24f, cy - h * 0.12f)
+                            lineTo(cx - w * 0.27f, cy - h * 0.35f)
+                            lineTo(cx - w * 0.07f, cy - h * 0.22f)
+                            close()
+                        }
+                        val earR = Path().apply {
+                            moveTo(cx + w * 0.24f, cy - h * 0.12f)
+                            lineTo(cx + w * 0.27f, cy - h * 0.35f)
+                            lineTo(cx + w * 0.07f, cy - h * 0.22f)
+                            close()
+                        }
+                        drawPath(earL, furColor)
+                        drawPath(earR, furColor)
+                        drawCircle(furColor, w * 0.29f, Offset(cx, cy))
+                    }
+
                     HeroCharacter.DOG_MALTESE -> {
                         // Cute floppy white ears
                         drawOval(
@@ -198,7 +383,6 @@ fun HeroAvatar(
                         drawPath(earL, furColor)
                         drawPath(earR, furColor)
                         drawCircle(furColor, w * 0.28f, Offset(cx, cy))
-                        // White corgi snout + forehead blaze
                         drawOval(
                             color = Color.White,
                             topLeft = Offset(cx - w * 0.18f, cy + h * 0.01f),
@@ -229,13 +413,11 @@ fun HeroAvatar(
                         drawPath(earL, furColor)
                         drawPath(earR, furColor)
                         drawCircle(furColor, w * 0.28f, Offset(cx, cy))
-                        // Cream lower face / cheeks
                         drawOval(
                             color = accentColor,
                             topLeft = Offset(cx - w * 0.22f, cy + h * 0.01f),
                             size = Size(w * 0.44f, h * 0.24f)
                         )
-                        // Shiba cute cream dot eyebrows
                         drawCircle(accentColor, w * 0.032f, Offset(cx - w * 0.10f, cy - h * 0.11f))
                         drawCircle(accentColor, w * 0.032f, Offset(cx + w * 0.10f, cy - h * 0.11f))
                     }

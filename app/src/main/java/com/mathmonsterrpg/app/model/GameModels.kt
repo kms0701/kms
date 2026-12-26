@@ -53,7 +53,7 @@ enum class HeroCharacter(
         secondaryColorHex = 0xFFFFFFFF
     ),
 
-    // 강아지 4종
+    // 강아지 12종
     DOG_SHIBA(
         id = "dog_shiba",
         species = HeroSpecies.DOG,
@@ -89,6 +89,78 @@ enum class HeroCharacter(
         primaryColorHex = 0xFFFFFFFF,
         accentColorHex = 0xFFF8BBD0,
         secondaryColorHex = 0xFFE2E8F0
+    ),
+    DOG_BICHON(
+        id = "dog_bichon",
+        species = HeroSpecies.DOG,
+        displayName = "비숑 프리제",
+        subtitle = "구름처럼 동글동글 솜사탕 강아지",
+        primaryColorHex = 0xFFFFFFFF,
+        accentColorHex = 0xFFF1F5F9,
+        secondaryColorHex = 0xFFCBD5E1
+    ),
+    DOG_POMERANIAN(
+        id = "dog_pomeranian",
+        species = HeroSpecies.DOG,
+        displayName = "포메라니안",
+        subtitle = "폭신폭신 털 갈기가 멋진 포메",
+        primaryColorHex = 0xFFFFB74D,
+        accentColorHex = 0xFFFFF3E0,
+        secondaryColorHex = 0xFFF57C00
+    ),
+    DOG_GOLDEN(
+        id = "dog_golden",
+        species = HeroSpecies.DOG,
+        displayName = "골든 리트리버",
+        subtitle = "다정하고 든든한 황금빛 친구",
+        primaryColorHex = 0xFFF4C46A,
+        accentColorHex = 0xFFD99B38,
+        secondaryColorHex = 0xFFFFF8E1
+    ),
+    DOG_HUSKY(
+        id = "dog_husky",
+        species = HeroSpecies.DOG,
+        displayName = "허스키",
+        subtitle = "멋진 회색 무늬와 푸른 눈의 허스키",
+        primaryColorHex = 0xFF64748B,
+        accentColorHex = 0xFFFFFFFF,
+        secondaryColorHex = 0xFF38BDF8
+    ),
+    DOG_BEAGLE(
+        id = "dog_beagle",
+        species = HeroSpecies.DOG,
+        displayName = "비글",
+        subtitle = "긴 귀를 팔랑이며 뛰는 장난꾸러기",
+        primaryColorHex = 0xFFFFFBF5,
+        accentColorHex = 0xFF8D5524,
+        secondaryColorHex = 0xFF334155
+    ),
+    DOG_DALMATIAN(
+        id = "dog_dalmatian",
+        species = HeroSpecies.DOG,
+        displayName = "달마시안",
+        subtitle = "까만 점박이 무늬가 멋진 달마시안",
+        primaryColorHex = 0xFFFFFFFF,
+        accentColorHex = 0xFF1E293B,
+        secondaryColorHex = 0xFFCBD5E1
+    ),
+    DOG_DACHSHUND(
+        id = "dog_dachshund",
+        species = HeroSpecies.DOG,
+        displayName = "닥스훈트",
+        subtitle = "초코색 털에 긴 귀가 매력적인 친구",
+        primaryColorHex = 0xFF6D4C41,
+        accentColorHex = 0xFF4E342E,
+        secondaryColorHex = 0xFFE69F52
+    ),
+    DOG_SAMOYED(
+        id = "dog_samoyed",
+        species = HeroSpecies.DOG,
+        displayName = "사모예드",
+        subtitle = "눈처럼 하얗고 환하게 웃는 미소 천사",
+        primaryColorHex = 0xFFFFFFFF,
+        accentColorHex = 0xFFE2E8F0,
+        secondaryColorHex = 0xFFF8BBD0
     ),
 
     // 토끼 2종
