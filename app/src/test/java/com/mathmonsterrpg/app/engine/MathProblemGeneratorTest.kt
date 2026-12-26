@@ -70,4 +70,31 @@ class MathProblemGeneratorTest {
         assertEquals("보리", named.displayHeroName)
         assertEquals(3 * 100 + 10 * 15 + 4 * 25, named.rankingScore)
     }
+
+    @Test
+    fun allSixSubjectGeneratorsProduceValidProblemsForAllGrades() {
+        val sci = ScienceProblemGenerator(Random(1))
+        val eng = EnglishProblemGenerator(Random(2))
+        val hanja = HanjaProblemGenerator(Random(3))
+        val ani = AnimalProblemGenerator(Random(4))
+        val cap = CapitalProblemGenerator(Random(5))
+
+        for (grade in 1..6) {
+            listOf(
+                sci.generate(grade),
+                eng.generate(grade),
+                hanja.generate(grade),
+                ani.generate(grade),
+                cap.generate(grade)
+            ).forEach { p ->
+                assertEquals(grade, p.grade)
+                assertEquals(4, p.choices.size)
+                assertEquals(4, p.choices.toSet().size)
+                assertTrue(p.correctAnswer in p.choices)
+                assertTrue(p.question.isNotBlank())
+                assertTrue(p.hint.isNotBlank())
+            }
+        }
+        assertEquals(34, GameData.allMonsters.size)
+    }
 }

@@ -47,6 +47,7 @@ import com.mathmonsterrpg.app.model.GameData
 import com.mathmonsterrpg.app.model.GameMode
 import com.mathmonsterrpg.app.model.HeroCharacter
 import com.mathmonsterrpg.app.model.HeroSpecies
+import com.mathmonsterrpg.app.model.LearningSubject
 import com.mathmonsterrpg.app.model.PlayerProgress
 import com.mathmonsterrpg.app.ui.components.HeroAvatar
 import com.mathmonsterrpg.app.ui.theme.AccentEmerald
@@ -63,6 +64,7 @@ fun HomeScreen(
     progress: PlayerProgress,
     onUpdateHeroName: (String) -> Unit,
     onSelectHero: (HeroCharacter) -> Unit,
+    onSelectSubject: (LearningSubject) -> Unit,
     onSelectGrade: (Int) -> Unit,
     onStartMode: (GameMode) -> Unit,
     onStartMemoryGame: () -> Unit,
@@ -71,7 +73,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
-    val nextMonster = GameData.monsterForStage(progress.currentStage)
+    val nextMonster = GameData.monsterForStage(progress.currentStage, progress.selectedSubject)
     var selectedSpecies by remember(progress.selectedHero) { mutableStateOf(progress.selectedHero.species) }
     var showNameDialog by remember { mutableStateOf(false) }
     var nameInput by remember { mutableStateOf(progress.heroName) }
@@ -295,6 +297,55 @@ fun HomeScreen(
                         color = TextDark,
                         fontSize = 13.sp
                     )
+                }
+            }
+        }
+
+        // Subject Selector (3x2 grid: 수학/과학/영어 + 한자/동물/수도)
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Text(
+                    text = "🎯 과목 몬스터 선택 (6개 영역)",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = TextDark
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                val subjectRows = LearningSubject.entries.chunked(3)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    subjectRows.forEach { rowItems ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            rowItems.forEach { subject ->
+                                val selected = progress.selectedSubject == subject
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(if (selected) PrimaryIndigo else Color(0xFFEEF2FF))
+                                        .clickable { onSelectSubject(subject) }
+                                        .padding(vertical = 10.dp, horizontal = 4.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text(subject.emoji, fontSize = 20.sp)
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = subject.displayName,
+                                        color = if (selected) Color.White else PrimaryIndigo,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 13.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

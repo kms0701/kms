@@ -5,7 +5,12 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mathmonsterrpg.app.audio.SoundEffectManager
 import com.mathmonsterrpg.app.data.GameRepository
+import com.mathmonsterrpg.app.engine.AnimalProblemGenerator
+import com.mathmonsterrpg.app.engine.CapitalProblemGenerator
+import com.mathmonsterrpg.app.engine.EnglishProblemGenerator
+import com.mathmonsterrpg.app.engine.HanjaProblemGenerator
 import com.mathmonsterrpg.app.engine.MathProblemGenerator
+import com.mathmonsterrpg.app.engine.ScienceProblemGenerator
 import com.mathmonsterrpg.app.model.BattleResult
 import com.mathmonsterrpg.app.model.BattleState
 import com.mathmonsterrpg.app.model.GameData
@@ -14,6 +19,8 @@ import com.mathmonsterrpg.app.model.HeroCapeColor
 import com.mathmonsterrpg.app.model.HeroCharacter
 import com.mathmonsterrpg.app.model.HeroFaceAccessory
 import com.mathmonsterrpg.app.model.HeroHat
+import com.mathmonsterrpg.app.model.LearningSubject
+import com.mathmonsterrpg.app.model.MathProblem
 import com.mathmonsterrpg.app.model.MemoryCard
 import com.mathmonsterrpg.app.model.MemoryGameState
 import com.mathmonsterrpg.app.model.PlayerProgress
@@ -41,6 +48,11 @@ enum class AppScreen {
 class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = GameRepository(application)
     private val problemGenerator = MathProblemGenerator()
+    private val scienceGenerator = ScienceProblemGenerator()
+    private val englishGenerator = EnglishProblemGenerator()
+    private val hanjaGenerator = HanjaProblemGenerator()
+    private val animalGenerator = AnimalProblemGenerator()
+    private val capitalGenerator = CapitalProblemGenerator()
     private val soundManager = SoundEffectManager()
 
     private val _currentScreen = MutableStateFlow(AppScreen.HOME)
@@ -127,6 +139,25 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             updated
         }
     }
+
+    fun selectSubject(subject: LearningSubject) {
+        soundManager.playCardFlip()
+        _progress.update {
+            val updated = it.copy(selectedSubject = subject)
+            repository.saveProgress(updated)
+            updated
+        }
+    }
+
+    private fun generateProblemFor(subject: LearningSubject, grade: Int, isBoss: Boolean): MathProblem =
+        when (subject) {
+            LearningSubject.MATH -> problemGenerator.generate(grade = grade, isBoss = isBoss)
+            LearningSubject.SCIENCE -> scienceGenerator.generate(grade = grade)
+            LearningSubject.ENGLISH -> englishGenerator.generate(grade = grade)
+            LearningSubject.HANJA -> hanjaGenerator.generate(grade = grade)
+            LearningSubject.ANIMAL -> animalGenerator.generate(grade = grade)
+            LearningSubject.CAPITAL -> capitalGenerator.generate(grade = grade)
+        }
 
     fun selectGrade(grade: Int) {
         val clamped = grade.coerceIn(1, 6)
@@ -366,13 +397,17 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
+        val subject = currentProgress.selectedSubject
+        val subjectNormals = GameData.normalMonstersFor(subject)
+        val subjectBosses = GameData.bossMonstersFor(subject)
+
         val monster = when (mode) {
             GameMode.BOSS_RUSH -> {
-                val idx = ((stage / 5) - 1) % GameData.bossMonsters.size
-                GameData.bossMonsters[idx]
+                val idx = ((stage / 5) - 1) % subjectBosses.size
+                subjectBosses[idx]
             }
-            GameMode.DAILY_CHALLENGE -> GameData.normalMonsters[(currentProgress.dailySolvedCount) % GameData.normalMonsters.size]
-            GameMode.ADVENTURE -> GameData.monsterForStage(stage)
+            GameMode.DAILY_CHALLENGE -> subjectNormals[(currentProgress.dailySolvedCount) % subjectNormals.size]
+            GameMode.ADVENTURE -> GameData.monsterForStage(stage, subject)
         }
 
         val maxHp = if (mode == GameMode.DAILY_CHALLENGE) {
@@ -381,7 +416,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             GameData.scaledHpForStage(monster, stage, currentProgress.level)
         }
 
-        val problem = problemGenerator.generate(
+        val problem = generateProblemFor(
+            subject = subject,
             grade = currentProgress.selectedGrade,
             isBoss = monster.isBoss || mode == GameMode.BOSS_RUSH
         )
@@ -567,8 +603,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val b = _battle.value
         if (!b.isAwaitingNextConfirm || b.battleResult != BattleResult.ONGOING) return
         soundManager.playCardFlip()
-        val nextProblem = problemGenerator.generate(
-            grade = _progress.value.selectedGrade,
+        val p = _progress.value
+        val nextProblem = generateProblemFor(
+            subject = p.selectedSubject,
+            grade = p.selectedGrade,
             isBoss = b.monster.isBoss || b.mode == GameMode.BOSS_RUSH
         )
         _battle.value = b.copy(

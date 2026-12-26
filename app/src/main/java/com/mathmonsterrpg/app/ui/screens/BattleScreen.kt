@@ -479,9 +479,15 @@ private fun AnswerButton(
     ) {
         Text(
             text = if (isCorrectHighlighted) "✓ $text" else text,
-            fontSize = 23.sp,
+            fontSize = when {
+                text.length > 14 -> 13.sp
+                text.length > 9 -> 15.sp
+                text.length > 5 -> 18.sp
+                else -> 23.sp
+            },
             fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            maxLines = 2
         )
     }
 }

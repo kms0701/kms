@@ -192,6 +192,20 @@ enum class HeroCharacter(
     }
 }
 
+enum class LearningSubject(val id: String, val displayName: String, val emoji: String) {
+    MATH("math", "수학", "📐"),
+    SCIENCE("science", "과학", "🔬"),
+    ENGLISH("english", "영어", "🔤"),
+    HANJA("hanja", "한자", "🏮"),
+    ANIMAL("animal", "동물", "🦁"),
+    CAPITAL("capital", "수도", "🌍");
+
+    companion object {
+        fun fromId(id: String): LearningSubject =
+            entries.find { it.id == id } ?: MATH
+    }
+}
+
 enum class GameMode(val title: String) {
     ADVENTURE("모험 모드"),
     DAILY_CHALLENGE("일일 도전"),
@@ -210,7 +224,34 @@ enum class MonsterType {
     LAVA_TURTLE,
     BOSS_KING_SLIME,
     BOSS_MATH_LORD,
-    BOSS_COSMIC_DRAGON
+    BOSS_COSMIC_DRAGON,
+    // 과학 몬스터 6종
+    SCI_ATOM_SPARK,
+    SCI_FLASK_SLIME,
+    SCI_LEAF_SPIRIT,
+    SCI_PLANET_GOLEM,
+    BOSS_CYBER_BOT,
+    BOSS_GALAXY_NOVA,
+    // 영어 몬스터 4종
+    ENG_ABC_CUBE,
+    ENG_WORD_OWL,
+    ENG_SPELLING_BEE,
+    BOSS_GRAMMAR_KING,
+    // 한자 몬스터 4종
+    HANJA_BRUSH_GHOST,
+    HANJA_SCROLL_FOX,
+    HANJA_LANTERN,
+    BOSS_HANJA_DRAGON,
+    // 동물 몬스터 4종
+    ANI_PANDA_CUB,
+    ANI_TIGER_ROAR,
+    ANI_PENGUIN_ICE,
+    BOSS_LION_KING,
+    // 수도 몬스터 4종
+    CAP_GLOBE_BOT,
+    CAP_COMPASS_FOX,
+    CAP_PASSPORT_OWL,
+    BOSS_ATLAS_TITAN
 }
 
 data class MonsterTemplate(
@@ -344,6 +385,7 @@ data class PlayerProgress(
     val ownedFaceAccessoryIds: Set<String> = setOf(HeroFaceAccessory.NONE.id),
     val equippedCapeColor: HeroCapeColor = HeroCapeColor.INDIGO,
     val soundEnabled: Boolean = true,
+    val selectedSubject: LearningSubject = LearningSubject.MATH,
     val selectedGrade: Int = 1,
     val level: Int = 1,
     val exp: Int = 0,

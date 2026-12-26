@@ -213,14 +213,251 @@ fun MonsterAvatar(
                 drawLine(accentColor, Offset(cx + w * 0.14f, cy - h * 0.18f), Offset(cx + w * 0.22f, cy - h * 0.36f), strokeWidth = w * 0.05f, cap = StrokeCap.Round)
             }
 
+            MonsterType.SCI_ATOM_SPARK, MonsterType.BOSS_GALAXY_NOVA -> {
+                // Orbit rings + glowing nucleus
+                drawOval(
+                    color = accentColor.copy(alpha = 0.75f),
+                    topLeft = Offset(cx - w * 0.42f, cy - h * 0.14f),
+                    size = Size(w * 0.84f, h * 0.28f),
+                    style = Stroke(width = w * 0.03f)
+                )
+                drawOval(
+                    color = accentColor.copy(alpha = 0.75f),
+                    topLeft = Offset(cx - w * 0.14f, cy - h * 0.36f),
+                    size = Size(w * 0.28f, h * 0.72f),
+                    style = Stroke(width = w * 0.03f)
+                )
+                drawCircle(mainColor, w * 0.24f, Offset(cx, cy))
+                // Orbiting electron sparks
+                drawCircle(accentColor, w * 0.05f, Offset(cx + w * 0.36f, cy))
+                drawCircle(accentColor, w * 0.045f, Offset(cx, cy - h * 0.33f))
+            }
+
+            MonsterType.SCI_FLASK_SLIME -> {
+                // Laboratory conical flask silhouette with bubbling green potion
+                drawRoundRect(
+                    color = accentColor,
+                    topLeft = Offset(cx - w * 0.10f, cy - h * 0.34f),
+                    size = Size(w * 0.20f, h * 0.18f),
+                    cornerRadius = CornerRadius(w * 0.04f)
+                )
+                val flask = Path().apply {
+                    moveTo(cx - w * 0.10f, cy - h * 0.18f)
+                    lineTo(cx - w * 0.32f, cy + h * 0.26f)
+                    lineTo(cx + w * 0.32f, cy + h * 0.26f)
+                    lineTo(cx + w * 0.10f, cy - h * 0.18f)
+                    close()
+                }
+                drawPath(flask, mainColor)
+                if (!isSilhouette) {
+                    drawCircle(Color.White.copy(alpha = 0.65f), w * 0.045f, Offset(cx - w * 0.08f, cy - h * 0.26f))
+                    drawCircle(Color.White.copy(alpha = 0.65f), w * 0.035f, Offset(cx + w * 0.06f, cy - h * 0.38f))
+                }
+            }
+
+            MonsterType.SCI_LEAF_SPIRIT -> {
+                // Cute seed body + sprout leaf on top
+                drawCircle(mainColor, w * 0.27f, Offset(cx, cy + h * 0.04f))
+                drawLine(accentColor, Offset(cx, cy - h * 0.22f), Offset(cx, cy - h * 0.34f), strokeWidth = w * 0.035f, cap = StrokeCap.Round)
+                drawOval(accentColor, Offset(cx, cy - h * 0.42f), Size(w * 0.20f, h * 0.11f))
+                drawOval(accentColor, Offset(cx - w * 0.20f, cy - h * 0.40f), Size(w * 0.20f, h * 0.11f))
+            }
+
+            MonsterType.SCI_PLANET_GOLEM -> {
+                // Saturn-like ringed planet monster
+                drawCircle(mainColor, w * 0.25f, Offset(cx, cy))
+                drawOval(
+                    color = accentColor,
+                    topLeft = Offset(cx - w * 0.44f, cy - h * 0.06f),
+                    size = Size(w * 0.88f, h * 0.16f),
+                    style = Stroke(width = w * 0.045f)
+                )
+            }
+
+            MonsterType.BOSS_CYBER_BOT -> {
+                // Antenna + futuristic robot head
+                drawLine(accentColor, Offset(cx, cy - h * 0.24f), Offset(cx, cy - h * 0.38f), strokeWidth = w * 0.035f, cap = StrokeCap.Round)
+                drawCircle(accentColor, w * 0.055f, Offset(cx, cy - h * 0.40f))
+                drawRoundRect(
+                    color = mainColor,
+                    topLeft = Offset(cx - w * 0.30f, cy - h * 0.24f),
+                    size = Size(w * 0.60f, h * 0.50f),
+                    cornerRadius = CornerRadius(w * 0.10f)
+                )
+                drawRoundRect(
+                    color = Color(0xFF0F172A),
+                    topLeft = Offset(cx - w * 0.22f, cy - h * 0.10f),
+                    size = Size(w * 0.44f, h * 0.16f),
+                    cornerRadius = CornerRadius(w * 0.06f)
+                )
+            }
+
+            MonsterType.ENG_ABC_CUBE, MonsterType.BOSS_GRAMMAR_KING -> {
+                // Playful alphabet cube block
+                drawRoundRect(
+                    color = mainColor,
+                    topLeft = Offset(cx - w * 0.28f, cy - h * 0.24f),
+                    size = Size(w * 0.56f, h * 0.52f),
+                    cornerRadius = CornerRadius(w * 0.10f)
+                )
+                drawRoundRect(
+                    color = accentColor,
+                    topLeft = Offset(cx - w * 0.24f, cy - h * 0.20f),
+                    size = Size(w * 0.48f, h * 0.44f),
+                    cornerRadius = CornerRadius(w * 0.08f),
+                    style = Stroke(width = w * 0.03f)
+                )
+                if (monster.isBoss) {
+                    val crown = Path().apply {
+                        moveTo(cx - w * 0.16f, cy - h * 0.24f)
+                        lineTo(cx - w * 0.20f, cy - h * 0.39f)
+                        lineTo(cx, cy - h * 0.30f)
+                        lineTo(cx + w * 0.20f, cy - h * 0.39f)
+                        lineTo(cx + w * 0.16f, cy - h * 0.24f)
+                        close()
+                    }
+                    drawPath(crown, accentColor)
+                }
+            }
+
+            MonsterType.ENG_SPELLING_BEE -> {
+                // Cute striped bee + wings
+                drawOval(Color.White.copy(alpha = 0.8f), Offset(cx - w * 0.34f, cy - h * 0.28f), Size(w * 0.26f, h * 0.18f))
+                drawOval(Color.White.copy(alpha = 0.8f), Offset(cx + w * 0.08f, cy - h * 0.28f), Size(w * 0.26f, h * 0.18f))
+                drawOval(mainColor, Offset(cx - w * 0.28f, cy - h * 0.18f), Size(w * 0.56f, h * 0.44f))
+                // Bee stripes
+                drawLine(accentColor, Offset(cx - w * 0.24f, cy + h * 0.12f), Offset(cx + w * 0.24f, cy + h * 0.12f), strokeWidth = w * 0.055f, cap = StrokeCap.Round)
+            }
+
+            MonsterType.HANJA_LANTERN -> {
+                // Traditional red lantern with gold caps
+                drawRoundRect(accentColor, Offset(cx - w * 0.14f, cy - h * 0.32f), Size(w * 0.28f, h * 0.08f), CornerRadius(w * 0.03f))
+                drawRoundRect(accentColor, Offset(cx - w * 0.14f, cy + h * 0.24f), Size(w * 0.28f, h * 0.08f), CornerRadius(w * 0.03f))
+                drawOval(mainColor, Offset(cx - w * 0.28f, cy - h * 0.26f), Size(w * 0.56f, h * 0.52f))
+                drawOval(accentColor.copy(alpha = 0.5f), Offset(cx - w * 0.14f, cy - h * 0.25f), Size(w * 0.28f, h * 0.50f), style = Stroke(width = w * 0.02f))
+            }
+
+            MonsterType.HANJA_BRUSH_GHOST, MonsterType.HANJA_SCROLL_FOX, MonsterType.BOSS_HANJA_DRAGON -> {
+                // Mystical Hanja spirit / dragon with golden aura
+                drawCircle(mainColor, w * 0.27f, Offset(cx, cy + h * 0.02f))
+                // Horns / fox ears
+                val earL = Path().apply {
+                    moveTo(cx - w * 0.22f, cy - h * 0.10f)
+                    lineTo(cx - w * 0.30f, cy - h * 0.36f)
+                    lineTo(cx - w * 0.06f, cy - h * 0.20f)
+                    close()
+                }
+                val earR = Path().apply {
+                    moveTo(cx + w * 0.22f, cy - h * 0.10f)
+                    lineTo(cx + w * 0.30f, cy - h * 0.36f)
+                    lineTo(cx + w * 0.06f, cy - h * 0.20f)
+                    close()
+                }
+                drawPath(earL, accentColor)
+                drawPath(earR, accentColor)
+            }
+
+            MonsterType.ANI_PANDA_CUB -> {
+                // Cute black round ears + white panda face + black eye patches
+                drawCircle(accentColor, w * 0.10f, Offset(cx - w * 0.22f, cy - h * 0.22f))
+                drawCircle(accentColor, w * 0.10f, Offset(cx + w * 0.22f, cy - h * 0.22f))
+                drawCircle(mainColor, w * 0.28f, Offset(cx, cy + h * 0.02f))
+                drawCircle(Color(0xFFCBD5E1), w * 0.28f, Offset(cx, cy + h * 0.02f), style = Stroke(width = w * 0.02f))
+                if (!isSilhouette) {
+                    drawOval(accentColor, Offset(cx - w * 0.19f, cy - h * 0.07f), Size(w * 0.14f, h * 0.16f))
+                    drawOval(accentColor, Offset(cx + w * 0.05f, cy - h * 0.07f), Size(w * 0.14f, h * 0.16f))
+                }
+            }
+
+            MonsterType.ANI_TIGER_ROAR -> {
+                // Round ears + orange tiger head + stripes
+                drawCircle(mainColor, w * 0.09f, Offset(cx - w * 0.22f, cy - h * 0.21f))
+                drawCircle(mainColor, w * 0.09f, Offset(cx + w * 0.22f, cy - h * 0.21f))
+                drawCircle(mainColor, w * 0.28f, Offset(cx, cy + h * 0.02f))
+                if (!isSilhouette) {
+                    drawLine(accentColor, Offset(cx, cy - h * 0.24f), Offset(cx, cy - h * 0.13f), strokeWidth = w * 0.03f, cap = StrokeCap.Round)
+                    drawLine(accentColor, Offset(cx - w * 0.09f, cy - h * 0.22f), Offset(cx - w * 0.07f, cy - h * 0.13f), strokeWidth = w * 0.025f, cap = StrokeCap.Round)
+                    drawLine(accentColor, Offset(cx + w * 0.09f, cy - h * 0.22f), Offset(cx + w * 0.07f, cy - h * 0.13f), strokeWidth = w * 0.025f, cap = StrokeCap.Round)
+                }
+            }
+
+            MonsterType.ANI_PENGUIN_ICE -> {
+                // Dark oval penguin body + white belly + orange beak
+                drawOval(mainColor, Offset(cx - w * 0.27f, cy - h * 0.26f), Size(w * 0.54f, h * 0.56f))
+                if (!isSilhouette) {
+                    drawOval(Color.White, Offset(cx - w * 0.19f, cy - h * 0.08f), Size(w * 0.38f, h * 0.34f))
+                    val beak = Path().apply {
+                        moveTo(cx - w * 0.06f, cy + h * 0.05f)
+                        lineTo(cx + w * 0.06f, cy + h * 0.05f)
+                        lineTo(cx, cy + h * 0.13f)
+                        close()
+                    }
+                    drawPath(beak, accentColor)
+                }
+            }
+
+            MonsterType.BOSS_LION_KING -> {
+                // Fluffy golden-brown lion mane + crown
+                for (angleIdx in 0 until 10) {
+                    val rad = (angleIdx * 36.0) * Math.PI / 180.0
+                    val mx = cx + (Math.cos(rad) * w * 0.26f).toFloat()
+                    val my = cy + h * 0.02f + (Math.sin(rad) * h * 0.26f).toFloat()
+                    drawCircle(accentColor, w * 0.11f, Offset(mx, my))
+                }
+                drawCircle(mainColor, w * 0.25f, Offset(cx, cy + h * 0.02f))
+                val crown = Path().apply {
+                    moveTo(cx - w * 0.15f, cy - h * 0.23f)
+                    lineTo(cx - w * 0.18f, cy - h * 0.38f)
+                    lineTo(cx, cy - h * 0.29f)
+                    lineTo(cx + w * 0.18f, cy - h * 0.38f)
+                    lineTo(cx + w * 0.15f, cy - h * 0.23f)
+                    close()
+                }
+                drawPath(crown, Color(0xFFFACC15))
+            }
+
+            MonsterType.CAP_GLOBE_BOT, MonsterType.BOSS_ATLAS_TITAN -> {
+                // Blue globe with green continents + stand / crown
+                drawCircle(mainColor, w * 0.29f, Offset(cx, cy))
+                if (!isSilhouette) {
+                    drawOval(Color(0xFF22C55E), Offset(cx - w * 0.22f, cy - h * 0.18f), Size(w * 0.18f, h * 0.14f))
+                    drawOval(Color(0xFF22C55E), Offset(cx + w * 0.04f, cy - h * 0.12f), Size(w * 0.20f, h * 0.15f))
+                    drawOval(Color(0xFF22C55E), Offset(cx - w * 0.10f, cy + h * 0.12f), Size(w * 0.18f, h * 0.11f))
+                }
+                if (monster.isBoss) {
+                    val crown = Path().apply {
+                        moveTo(cx - w * 0.16f, cy - h * 0.27f)
+                        lineTo(cx - w * 0.20f, cy - h * 0.42f)
+                        lineTo(cx, cy - h * 0.33f)
+                        lineTo(cx + w * 0.20f, cy - h * 0.42f)
+                        lineTo(cx + w * 0.16f, cy - h * 0.27f)
+                        close()
+                    }
+                    drawPath(crown, accentColor)
+                }
+            }
+
+            MonsterType.CAP_COMPASS_FOX, MonsterType.CAP_PASSPORT_OWL -> {
+                // Golden compass / travel badge body
+                drawCircle(accentColor, w * 0.31f, Offset(cx, cy + h * 0.02f))
+                drawCircle(mainColor, w * 0.25f, Offset(cx, cy + h * 0.02f))
+                // North pointer triangle at top
+                val northTip = Path().apply {
+                    moveTo(cx - w * 0.08f, cy - h * 0.26f)
+                    lineTo(cx, cy - h * 0.40f)
+                    lineTo(cx + w * 0.08f, cy - h * 0.26f)
+                    close()
+                }
+                drawPath(northTip, accentColor)
+            }
+
             else -> {
-                // Goblin, Star Owl, Lava Turtle, Boss Math Lord
+                // Goblin, Star Owl, Lava Turtle, Boss Math Lord, Eng Word Owl
                 drawCircle(
                     color = mainColor,
                     radius = w * 0.28f,
                     center = Offset(cx, cy + h * 0.02f)
                 )
-                // Ears / horns
                 drawCircle(accentColor, w * 0.09f, Offset(cx - w * 0.24f, cy - h * 0.14f))
                 drawCircle(accentColor, w * 0.09f, Offset(cx + w * 0.24f, cy - h * 0.14f))
                 if (monster.isBoss) {

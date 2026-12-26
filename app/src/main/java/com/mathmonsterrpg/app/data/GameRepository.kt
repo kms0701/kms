@@ -101,6 +101,7 @@ class GameRepository(context: Context) {
                 ownedFaceAccessoryIds = ownedFaces,
                 equippedCapeColor = HeroCapeColor.fromId(json.optString("equippedCapeColor", "indigo")),
                 soundEnabled = json.optBoolean("soundEnabled", true),
+                selectedSubject = com.mathmonsterrpg.app.model.LearningSubject.fromId(json.optString("selectedSubject", "math")),
                 selectedGrade = json.optInt("selectedGrade", 1).coerceIn(1, 6),
                 level = json.optInt("level", 1).coerceAtLeast(1),
                 exp = json.optInt("exp", 0).coerceAtLeast(0),
@@ -138,6 +139,7 @@ class GameRepository(context: Context) {
             put("ownedFaceAccessoryIds", JSONArray(progress.ownedFaceAccessoryIds.toList()))
             put("equippedCapeColor", progress.equippedCapeColor.id)
             put("soundEnabled", progress.soundEnabled)
+            put("selectedSubject", progress.selectedSubject.id)
             put("selectedGrade", progress.selectedGrade)
             put("level", progress.level)
             put("exp", progress.exp)

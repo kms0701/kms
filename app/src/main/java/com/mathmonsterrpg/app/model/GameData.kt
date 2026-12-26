@@ -193,15 +193,319 @@ object GameData {
         )
     )
 
-    val allMonsters: List<MonsterTemplate> = normalMonsters + bossMonsters
+    val scienceNormalMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "sci_atom_spark",
+            name = "전기 아톰",
+            type = MonsterType.SCI_ATOM_SPARK,
+            description = "찌릿찌릿 원자 궤도를 돌며 과학 문제를 내요!",
+            baseHp = 34,
+            expReward = 18,
+            goldReward = 14,
+            primaryColorHex = 0xFF06B6D4,
+            accentColorHex = 0xFFFACC15
+        ),
+        MonsterTemplate(
+            id = "sci_flask_slime",
+            name = "실험실 플라스크",
+            type = MonsterType.SCI_FLASK_SLIME,
+            description = "보글보글 초록 용액이 끓어오르는 화학 몬스터!",
+            baseHp = 44,
+            expReward = 24,
+            goldReward = 18,
+            primaryColorHex = 0xFF22C55E,
+            accentColorHex = 0xFFBAE6FD
+        ),
+        MonsterTemplate(
+            id = "sci_leaf_spirit",
+            name = "씨앗 정령",
+            type = MonsterType.SCI_LEAF_SPIRIT,
+            description = "햇빛과 물을 좋아하는 귀여운 자연 정령이에요.",
+            baseHp = 52,
+            expReward = 28,
+            goldReward = 22,
+            primaryColorHex = 0xFF84CC16,
+            accentColorHex = 0xFF15803D
+        ),
+        MonsterTemplate(
+            id = "sci_planet_golem",
+            name = "행성 골렘",
+            type = MonsterType.SCI_PLANET_GOLEM,
+            description = "고리를 두르고 우주를 떠다니는 행성 몬스터!",
+            baseHp = 68,
+            expReward = 38,
+            goldReward = 30,
+            primaryColorHex = 0xFF8B5CF6,
+            accentColorHex = 0xFFFDE047
+        )
+    )
 
-    fun monsterForStage(stage: Int): MonsterTemplate {
+    val scienceBossMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "boss_cyber_bot",
+            name = "박사 로봇 X",
+            type = MonsterType.BOSS_CYBER_BOT,
+            description = "최첨단 실험실을 지키는 과학 로봇 보스!",
+            baseHp = 110,
+            expReward = 85,
+            goldReward = 75,
+            isBoss = true,
+            primaryColorHex = 0xFF0EA5E9,
+            accentColorHex = 0xFFF97316
+        ),
+        MonsterTemplate(
+            id = "boss_galaxy_nova",
+            name = "은하수 노바",
+            type = MonsterType.BOSS_GALAXY_NOVA,
+            description = "별과 행성을 다스리는 우주 과학 최종 보스!",
+            baseHp = 190,
+            expReward = 150,
+            goldReward = 140,
+            isBoss = true,
+            primaryColorHex = 0xFF4F46E5,
+            accentColorHex = 0xFFFACC15
+        )
+    )
+
+    val englishNormalMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "eng_abc_cube",
+            name = "알파벳 큐브",
+            type = MonsterType.ENG_ABC_CUBE,
+            description = "A, B, C 블록이 살아 움직이는 영어 몬스터!",
+            baseHp = 34,
+            expReward = 18,
+            goldReward = 14,
+            primaryColorHex = 0xFF3B82F6,
+            accentColorHex = 0xFFFDE047
+        ),
+        MonsterTemplate(
+            id = "eng_word_owl",
+            name = "영어 부엉이",
+            type = MonsterType.ENG_WORD_OWL,
+            description = "학사모를 쓰고 영어 단어를 알려주는 부엉이!",
+            baseHp = 46,
+            expReward = 26,
+            goldReward = 20,
+            primaryColorHex = 0xFF6366F1,
+            accentColorHex = 0xFFFBBF24
+        ),
+        MonsterTemplate(
+            id = "eng_spelling_bee",
+            name = "스펠링 꿀벌",
+            type = MonsterType.ENG_SPELLING_BEE,
+            description = "윙윙 날아다니며 영어 스펠링을 퀴즈로 내요!",
+            baseHp = 56,
+            expReward = 32,
+            goldReward = 25,
+            primaryColorHex = 0xFFFACC15,
+            accentColorHex = 0xFF1E293B
+        )
+    )
+
+    val englishBossMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "boss_grammar_king",
+            name = "알파벳 대왕",
+            type = MonsterType.BOSS_GRAMMAR_KING,
+            description = "영어 왕국을 다스리는 황금 왕관의 대왕 보스!",
+            baseHp = 130,
+            expReward = 100,
+            goldReward = 90,
+            isBoss = true,
+            primaryColorHex = 0xFFEC4899,
+            accentColorHex = 0xFFFACC15
+        )
+    )
+
+    val hanjaNormalMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "hanja_brush_ghost",
+            name = "먹물 붓도깨비",
+            type = MonsterType.HANJA_BRUSH_GHOST,
+            description = "커다란 붓으로 한자를 쓰는 장난꾸러기 도깨비!",
+            baseHp = 36,
+            expReward = 20,
+            goldReward = 15,
+            primaryColorHex = 0xFF334155,
+            accentColorHex = 0xFFEF4444
+        ),
+        MonsterTemplate(
+            id = "hanja_scroll_fox",
+            name = "두루마리 여우",
+            type = MonsterType.HANJA_SCROLL_FOX,
+            description = "옛날 한자 두루마리를 지키는 영리한 여우!",
+            baseHp = 48,
+            expReward = 28,
+            goldReward = 22,
+            primaryColorHex = 0xFFF97316,
+            accentColorHex = 0xFFFEF3C7
+        ),
+        MonsterTemplate(
+            id = "hanja_lantern",
+            name = "홍등 정령",
+            type = MonsterType.HANJA_LANTERN,
+            description = "따뜻한 붉은 빛으로 한자를 비추는 초롱 정령!",
+            baseHp = 58,
+            expReward = 34,
+            goldReward = 26,
+            primaryColorHex = 0xFFDC2626,
+            accentColorHex = 0xFFFACC15
+        )
+    )
+
+    val hanjaBossMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "boss_hanja_dragon",
+            name = "천자문 청룡",
+            type = MonsterType.BOSS_HANJA_DRAGON,
+            description = "천자문의 지혜를 품고 구름을 가르는 전설의 청룡!",
+            baseHp = 145,
+            expReward = 115,
+            goldReward = 105,
+            isBoss = true,
+            primaryColorHex = 0xFF0D9488,
+            accentColorHex = 0xFFFACC15
+        )
+    )
+
+    val animalNormalMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "ani_panda_cub",
+            name = "대나무 판다",
+            type = MonsterType.ANI_PANDA_CUB,
+            description = "대나무를 아삭아삭 먹으며 동물 퀴즈를 내요!",
+            baseHp = 35,
+            expReward = 19,
+            goldReward = 15,
+            primaryColorHex = 0xFFFFFFFF,
+            accentColorHex = 0xFF1E293B
+        ),
+        MonsterTemplate(
+            id = "ani_tiger_roar",
+            name = "어흥 아기호랑이",
+            type = MonsterType.ANI_TIGER_ROAR,
+            description = "멋진 줄무늬를 뽐내는 씩씩한 아기 호랑이!",
+            baseHp = 48,
+            expReward = 26,
+            goldReward = 21,
+            primaryColorHex = 0xFFFB923C,
+            accentColorHex = 0xFF1E293B
+        ),
+        MonsterTemplate(
+            id = "ani_penguin_ice",
+            name = "뒤뚱 펭귄",
+            type = MonsterType.ANI_PENGUIN_ICE,
+            description = "남극 얼음 위에서 미끄럼 타는 귀여운 펭귄!",
+            baseHp = 58,
+            expReward = 32,
+            goldReward = 26,
+            primaryColorHex = 0xFF1E293B,
+            accentColorHex = 0xFFF97316
+        )
+    )
+
+    val animalBossMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "boss_lion_king",
+            name = "백수의 왕 사자",
+            type = MonsterType.BOSS_LION_KING,
+            description = "황금빛 갈기를 휘날리는 초원의 사자 보스!",
+            baseHp = 140,
+            expReward = 110,
+            goldReward = 100,
+            isBoss = true,
+            primaryColorHex = 0xFFFBBF24,
+            accentColorHex = 0xFFB45309
+        )
+    )
+
+    val capitalNormalMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "cap_globe_bot",
+            name = "지구본 뭉치",
+            type = MonsterType.CAP_GLOBE_BOT,
+            description = "빙글빙글 돌며 세계 여러 나라 수도를 물어봐요!",
+            baseHp = 36,
+            expReward = 20,
+            goldReward = 15,
+            primaryColorHex = 0xFF38BDF8,
+            accentColorHex = 0xFF22C55E
+        ),
+        MonsterTemplate(
+            id = "cap_compass_fox",
+            name = "나침반 요정",
+            type = MonsterType.CAP_COMPASS_FOX,
+            description = "동서남북 세계 여행을 안내하는 똑똑한 나침반!",
+            baseHp = 48,
+            expReward = 28,
+            goldReward = 22,
+            primaryColorHex = 0xFFF59E0B,
+            accentColorHex = 0xFFEF4444
+        ),
+        MonsterTemplate(
+            id = "cap_passport_owl",
+            name = "여행 여권봇",
+            type = MonsterType.CAP_PASSPORT_OWL,
+            description = "세계 각국 도장을 꾹꾹 모으는 여행 몬스터!",
+            baseHp = 60,
+            expReward = 35,
+            goldReward = 28,
+            primaryColorHex = 0xFF6366F1,
+            accentColorHex = 0xFFFDE047
+        )
+    )
+
+    val capitalBossMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "boss_atlas_titan",
+            name = "세계지도 대왕",
+            type = MonsterType.BOSS_ATLAS_TITAN,
+            description = "전 세계 수도를 모두 알고 있는 지도 대왕 보스!",
+            baseHp = 150,
+            expReward = 120,
+            goldReward = 110,
+            isBoss = true,
+            primaryColorHex = 0xFF2563EB,
+            accentColorHex = 0xFFFACC15
+        )
+    )
+
+    val allMonsters: List<MonsterTemplate> =
+        normalMonsters + bossMonsters +
+            scienceNormalMonsters + scienceBossMonsters +
+            englishNormalMonsters + englishBossMonsters +
+            hanjaNormalMonsters + hanjaBossMonsters +
+            animalNormalMonsters + animalBossMonsters +
+            capitalNormalMonsters + capitalBossMonsters
+
+    fun normalMonstersFor(subject: LearningSubject): List<MonsterTemplate> = when (subject) {
+        LearningSubject.MATH -> normalMonsters
+        LearningSubject.SCIENCE -> scienceNormalMonsters
+        LearningSubject.ENGLISH -> englishNormalMonsters
+        LearningSubject.HANJA -> hanjaNormalMonsters
+        LearningSubject.ANIMAL -> animalNormalMonsters
+        LearningSubject.CAPITAL -> capitalNormalMonsters
+    }
+
+    fun bossMonstersFor(subject: LearningSubject): List<MonsterTemplate> = when (subject) {
+        LearningSubject.MATH -> bossMonsters
+        LearningSubject.SCIENCE -> scienceBossMonsters
+        LearningSubject.ENGLISH -> englishBossMonsters
+        LearningSubject.HANJA -> hanjaBossMonsters
+        LearningSubject.ANIMAL -> animalBossMonsters
+        LearningSubject.CAPITAL -> capitalBossMonsters
+    }
+
+    fun monsterForStage(stage: Int, subject: LearningSubject = LearningSubject.MATH): MonsterTemplate {
+        val normals = normalMonstersFor(subject)
+        val bosses = bossMonstersFor(subject)
         if (stage % 5 == 0) {
-            val bossIndex = ((stage / 5) - 1) % bossMonsters.size
-            return bossMonsters[bossIndex]
+            val bossIndex = ((stage / 5) - 1) % bosses.size
+            return bosses[bossIndex]
         }
-        val normalIndex = (stage - 1) % normalMonsters.size
-        return normalMonsters[normalIndex]
+        val normalIndex = (stage - 1) % normals.size
+        return normals[normalIndex]
     }
 
     fun scaledHpForStage(monster: MonsterTemplate, stage: Int, playerLevel: Int): Int {

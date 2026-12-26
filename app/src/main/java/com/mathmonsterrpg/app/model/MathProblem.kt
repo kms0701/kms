@@ -9,7 +9,17 @@ enum class MathTopic(val displayName: String) {
     DECIMALS("소수"),
     FACTORS_MULTIPLES("약수와 배수"),
     RATIO_PERCENT("비와 백분율"),
-    EQUATION("방정식")
+    EQUATION("방정식"),
+    SCIENCE_LIFE("과학: 생명"),
+    SCIENCE_MATTER("과학: 물질"),
+    SCIENCE_ENERGY("과학: 에너지"),
+    SCIENCE_EARTH("과학: 지구와 우주"),
+    ENGLISH_VOCAB("영어: 단어"),
+    ENGLISH_EXPR("영어: 표현"),
+    HANJA_READING("한자: 훈과 음"),
+    HANJA_IDIOM("한자: 사자성어"),
+    ANIMAL_QUIZ("동물 상식"),
+    CAPITAL_QUIZ("세계의 수도")
 }
 
 data class MathProblem(

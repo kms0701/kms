@@ -127,6 +127,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 progress = progress,
                 onUpdateHeroName = { viewModel.updateHeroName(it) },
                 onSelectHero = { viewModel.selectHero(it) },
+                onSelectSubject = { viewModel.selectSubject(it) },
                 onSelectGrade = { viewModel.selectGrade(it) },
                 onStartMode = { viewModel.startBattle(it) },
                 onStartMemoryGame = { viewModel.startMemoryGame() },
