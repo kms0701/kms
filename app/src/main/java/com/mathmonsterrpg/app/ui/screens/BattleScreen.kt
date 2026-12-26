@@ -291,13 +291,30 @@ fun BattleScreen(
                         } else {
                             problem.question
                         }
-                        Text(
-                            text = displayQuestion,
-                            color = if (battle.isAwaitingNextConfirm) Color(0xFF065F46) else TextDark,
-                            fontSize = if (displayQuestion.length > 16) 21.sp else 28.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            textAlign = TextAlign.Center
-                        )
+                        if (problem.topic == com.mathmonsterrpg.app.model.MathTopic.CAPITAL_QUIZ && displayQuestion.contains("\n")) {
+                            val parts = displayQuestion.split("\n", limit = 2)
+                            Text(
+                                text = parts[0],
+                                fontSize = 54.sp,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = if (battle.isAwaitingNextConfirm) "${parts[1]} → ${problem.correctAnswer} ✅" else parts[1],
+                                color = if (battle.isAwaitingNextConfirm) Color(0xFF065F46) else TextDark,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                textAlign = TextAlign.Center
+                            )
+                        } else {
+                            Text(
+                                text = displayQuestion,
+                                color = if (battle.isAwaitingNextConfirm) Color(0xFF065F46) else TextDark,
+                                fontSize = if (displayQuestion.length > 16) 21.sp else 28.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                         if (battle.showHint) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(

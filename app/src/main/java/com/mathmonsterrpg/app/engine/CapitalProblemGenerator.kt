@@ -77,10 +77,10 @@ class CapitalProblemGenerator(
         return MathProblem(
             grade = safeGrade,
             topic = MathTopic.CAPITAL_QUIZ,
-            question = "${picked.flag} ${picked.country}\n수도는 어디일까요?",
+            question = "${picked.flag}\n이 나라의 수도는 어디일까요?",
             choices = choices,
             correctAnswer = picked.capital,
-            hint = picked.hint
+            hint = "이 국기는 '${picked.country}'이에요! ${picked.hint}"
         )
     }
 }
