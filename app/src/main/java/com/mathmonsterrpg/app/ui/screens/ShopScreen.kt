@@ -58,6 +58,7 @@ import com.mathmonsterrpg.app.ui.theme.TextMuted
 fun ShopScreen(
     progress: PlayerProgress,
     onSelectHero: (HeroCharacter) -> Unit,
+    onHeroTap: () -> Unit,
     onBuyPotion: () -> String,
     onBuyOrEquipWeapon: (Weapon) -> String,
     onBuyOrEquipHat: (HeroHat) -> String,
@@ -68,13 +69,14 @@ fun ShopScreen(
     var selectedTab by remember { mutableIntStateOf(0) } // 0 = 무기&포션, 1 = 꾸미기, 2 = 개인 창고
     var message by remember { mutableStateOf("") }
     var equipTrigger by remember { mutableIntStateOf(0) }
+    var surpriseTrigger by remember { mutableIntStateOf(0) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        // Header summary card with live Hero preview + Equip Sparkle & Jump Effect
+        // Header summary card with live Hero preview + Equip Sparkle & Startle Tap Effect
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = PrimaryIndigo),
@@ -94,7 +96,13 @@ fun ShopScreen(
                     capeColor = progress.equippedCapeColor,
                     equippedWeaponId = progress.equippedWeaponId,
                     equipEffectTrigger = equipTrigger,
-                    size = 76.dp
+                    surpriseTrigger = surpriseTrigger,
+                    size = 76.dp,
+                    modifier = Modifier.clickable {
+                        surpriseTrigger++
+                        onHeroTap()
+                        message = "😲 깜짝이야! ${progress.displayHeroName}: ${progress.selectedHero.subtitle}!"
+                    }
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {

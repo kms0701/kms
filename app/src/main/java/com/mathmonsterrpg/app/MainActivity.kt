@@ -137,11 +137,13 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 onStartMemoryGame = { viewModel.startMemoryGame() },
                 onOpenRanking = { viewModel.navigateTo(AppScreen.RANKING) },
                 onToggleSound = { viewModel.toggleSound() },
+                onHeroTap = { viewModel.playHeroSurpriseSound() },
                 modifier = Modifier.padding(innerPadding)
             )
             AppScreen.SHOP -> ShopScreen(
                 progress = progress,
                 onSelectHero = { viewModel.selectHero(it) },
+                onHeroTap = { viewModel.playHeroSurpriseSound() },
                 onBuyPotion = { viewModel.buyHeartPotion() },
                 onBuyOrEquipWeapon = { viewModel.buyOrEquipWeapon(it) },
                 onBuyOrEquipHat = { viewModel.buyOrEquipHat(it) },

@@ -43,6 +43,10 @@ class SoundEffectManager {
         playSequence(listOf(587.33 to 55, 783.99 to 65, 1174.66 to 110))
     }
 
+    fun playSurprise() {
+        playSequence(listOf(392.0 to 40, 659.25 to 50, 987.77 to 90))
+    }
+
     fun playCardFlip() {
         playSequence(listOf(440.0 to 45))
     }

@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -42,6 +44,7 @@ fun HeroAvatar(
     capeColor: HeroCapeColor = HeroCapeColor.INDIGO,
     equippedWeaponId: String = "wood_sword",
     equipEffectTrigger: Int = 0,
+    surpriseTrigger: Int = 0,
     isAttacking: Boolean = false,
     isHit: Boolean = false
 ) {
@@ -61,6 +64,8 @@ fun HeroAvatar(
     val equipJumpY = remember { Animatable(0f) }
     val equipRotation = remember { Animatable(0f) }
     val sparkleProgress = remember { Animatable(0f) }
+    var isSurprised by remember { mutableStateOf(false) }
+
     LaunchedEffect(equipEffectTrigger) {
         if (equipEffectTrigger > 0) {
             sparkleProgress.snapTo(0.01f)
@@ -77,6 +82,25 @@ fun HeroAvatar(
             equipScale.animateTo(1.0f, animationSpec = tween(80))
             sparkleProgress.animateTo(1f, animationSpec = tween(260))
             sparkleProgress.snapTo(0f)
+        }
+    }
+
+    // Startled / surprised jump + shiver gesture when user taps the character!
+    LaunchedEffect(surpriseTrigger) {
+        if (surpriseTrigger > 0) {
+            isSurprised = true
+            equipScale.animateTo(1.20f, animationSpec = tween(80))
+            equipJumpY.animateTo(-28f, animationSpec = tween(100))
+            equipRotation.animateTo(-15f, animationSpec = tween(55))
+            equipRotation.animateTo(15f, animationSpec = tween(55))
+            equipRotation.animateTo(-10f, animationSpec = tween(55))
+            equipRotation.animateTo(10f, animationSpec = tween(55))
+            equipJumpY.animateTo(2f, animationSpec = tween(90))
+            equipRotation.animateTo(0f, animationSpec = tween(60))
+            equipScale.animateTo(1.0f, animationSpec = tween(80))
+            equipJumpY.animateTo(0f, animationSpec = tween(60))
+            kotlinx.coroutines.delay(550L)
+            isSurprised = false
         }
     }
 
@@ -510,28 +534,48 @@ fun HeroAvatar(
             size = Size(w * 0.10f, h * 0.06f)
         )
 
-        // Sparkling eyes
+        // Sparkling eyes (or wide-open shocked eyes when surprised!)
         val eyeY = cy - h * 0.02f
         val eyeSpread = w * 0.10f
-        drawCircle(Color(0xFF1E293B), w * 0.045f, Offset(cx - eyeSpread, eyeY))
-        drawCircle(Color(0xFF1E293B), w * 0.045f, Offset(cx + eyeSpread, eyeY))
-        drawCircle(Color.White, w * 0.016f, Offset(cx - eyeSpread - w * 0.014f, eyeY - h * 0.015f))
-        drawCircle(Color.White, w * 0.016f, Offset(cx + eyeSpread - w * 0.014f, eyeY - h * 0.015f))
+        if (isSurprised) {
+            drawCircle(Color.White, w * 0.072f, Offset(cx - eyeSpread, eyeY))
+            drawCircle(Color.White, w * 0.072f, Offset(cx + eyeSpread, eyeY))
+            drawCircle(Color(0xFF1E293B), w * 0.072f, Offset(cx - eyeSpread, eyeY), style = Stroke(width = w * 0.018f))
+            drawCircle(Color(0xFF1E293B), w * 0.072f, Offset(cx + eyeSpread, eyeY), style = Stroke(width = w * 0.018f))
+            drawCircle(Color(0xFF1E293B), w * 0.024f, Offset(cx - eyeSpread, eyeY))
+            drawCircle(Color(0xFF1E293B), w * 0.024f, Offset(cx + eyeSpread, eyeY))
+        } else {
+            drawCircle(Color(0xFF1E293B), w * 0.045f, Offset(cx - eyeSpread, eyeY))
+            drawCircle(Color(0xFF1E293B), w * 0.045f, Offset(cx + eyeSpread, eyeY))
+            drawCircle(Color.White, w * 0.016f, Offset(cx - eyeSpread - w * 0.014f, eyeY - h * 0.015f))
+            drawCircle(Color.White, w * 0.016f, Offset(cx + eyeSpread - w * 0.014f, eyeY - h * 0.015f))
+        }
 
         // Nose & mouth (black nose for dogs, pink nose for cats & rabbits)
         val noseColor = if (hero.species == HeroSpecies.DOG) Color(0xFF1E293B) else Color(0xFFEC4899)
         drawCircle(noseColor, w * 0.028f, Offset(cx, cy + h * 0.04f))
-        val mouth = Path().apply {
-            val my = cy + h * 0.07f
-            moveTo(cx - w * 0.06f, my)
-            quadraticTo(cx - w * 0.03f, my + h * 0.04f, cx, my)
-            quadraticTo(cx + w * 0.03f, my + h * 0.04f, cx + w * 0.06f, my)
+        if (isSurprised) {
+            // Cute surprised "O" mouth
+            drawCircle(Color(0xFFEF4444), w * 0.042f, Offset(cx, cy + h * 0.10f))
+            drawCircle(Color(0xFF1E293B), w * 0.042f, Offset(cx, cy + h * 0.10f), style = Stroke(width = w * 0.016f))
+            // Comic startled "!" shock lines above head
+            val shockColor = Color(0xFFFACC15)
+            drawLine(shockColor, Offset(cx - w * 0.34f, cy - h * 0.34f), Offset(cx - w * 0.42f, cy - h * 0.46f), strokeWidth = w * 0.035f, cap = StrokeCap.Round)
+            drawLine(Color(0xFFEF4444), Offset(cx, cy - h * 0.42f), Offset(cx, cy - h * 0.54f), strokeWidth = w * 0.038f, cap = StrokeCap.Round)
+            drawLine(shockColor, Offset(cx + w * 0.34f, cy - h * 0.34f), Offset(cx + w * 0.42f, cy - h * 0.46f), strokeWidth = w * 0.035f, cap = StrokeCap.Round)
+        } else {
+            val mouth = Path().apply {
+                val my = cy + h * 0.07f
+                moveTo(cx - w * 0.06f, my)
+                quadraticTo(cx - w * 0.03f, my + h * 0.04f, cx, my)
+                quadraticTo(cx + w * 0.03f, my + h * 0.04f, cx + w * 0.06f, my)
+            }
+            drawPath(
+                path = mouth,
+                color = Color(0xFF1E293B),
+                style = Stroke(width = w * 0.022f, cap = StrokeCap.Round)
+            )
         }
-        drawPath(
-            path = mouth,
-            color = Color(0xFF1E293B),
-            style = Stroke(width = w * 0.022f, cap = StrokeCap.Round)
-        )
 
         // Face Accessory overlay (glasses / sunglasses / heart cheek / star sticker)
         when (faceAccessory) {

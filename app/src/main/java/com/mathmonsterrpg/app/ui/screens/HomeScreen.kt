@@ -70,6 +70,7 @@ fun HomeScreen(
     onStartMemoryGame: () -> Unit,
     onOpenRanking: () -> Unit,
     onToggleSound: () -> Unit,
+    onHeroTap: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -77,6 +78,8 @@ fun HomeScreen(
     var selectedSpecies by remember(progress.selectedHero) { mutableStateOf(progress.selectedHero.species) }
     var showNameDialog by remember { mutableStateOf(false) }
     var nameInput by remember { mutableStateOf(progress.heroName) }
+    var heroSurpriseTrigger by remember { mutableStateOf(0) }
+    var heroSpeechBubble by remember(progress.selectedHero) { mutableStateOf("") }
 
     val myRank = remember(progress) {
         val scores = (GameData.npcRankings.map { it.score } + progress.savedRankings.map { it.score } + progress.rankingScore)
@@ -91,7 +94,7 @@ fun HomeScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Hero banner card
+        // Hero banner card (tap HeroAvatar for startled gesture + intro speech bubble!)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -101,82 +104,120 @@ fun HomeScreen(
                 )
                 .padding(18.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = "초등 몬스터 RPG",
-                            color = Color.White,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.16f))
-                                .clickable { onToggleSound() }
-                                .padding(horizontal = 8.dp, vertical = 3.dp)
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = if (progress.soundEnabled) "🔊" else "🔇",
-                                fontSize = 14.sp
+                                text = "초등 몬스터 RPG",
+                                color = Color.White,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.ExtraBold
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(Color.White.copy(alpha = 0.16f))
+                                    .clickable { onToggleSound() }
+                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                            ) {
+                                Text(
+                                    text = if (progress.soundEnabled) "🔊" else "🔇",
+                                    fontSize = 14.sp
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color.White.copy(alpha = 0.14f))
+                                .clickable {
+                                    nameInput = progress.heroName
+                                    showNameDialog = true
+                                }
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = "Lv.${progress.level} ${progress.displayHeroName} ✏️",
+                                color = Color.White,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold
                             )
                         }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        val expFraction = (progress.exp.toFloat() / progress.expToNextLevel.toFloat()).coerceIn(0f, 1f)
+                        LinearProgressIndicator(
+                            progress = { expFraction },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(10.dp)
+                                .clip(RoundedCornerShape(5.dp)),
+                            color = SecondaryAmber,
+                            trackColor = Color.White.copy(alpha = 0.2f)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "공격력 ${progress.totalAttack}  •  EXP ${progress.exp}/${progress.expToNextLevel}  •  💰 ${progress.gold}G",
+                            color = Color(0xFFFDE68A),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        )
                     }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color.White.copy(alpha = 0.14f))
-                            .clickable {
-                                nameInput = progress.heroName
-                                showNameDialog = true
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        HeroAvatar(
+                            hero = progress.selectedHero,
+                            hat = progress.equippedHat,
+                            faceAccessory = progress.equippedFaceAccessory,
+                            capeColor = progress.equippedCapeColor,
+                            equippedWeaponId = progress.equippedWeaponId,
+                            surpriseTrigger = heroSurpriseTrigger,
+                            size = 86.dp,
+                            modifier = Modifier.clickable {
+                                heroSurpriseTrigger++
+                                onHeroTap()
+                                val reaction = when (progress.selectedHero.species) {
+                                    HeroSpecies.CAT -> "야옹! 깜짝이야! 🙀"
+                                    HeroSpecies.DOG -> "멍! 깜짝 놀랐잖아! 😲"
+                                    HeroSpecies.RABBIT -> "앗! 귀가 쫑긋! 깜짝이야! 😮"
+                                }
+                                heroSpeechBubble = "$reaction 나는 '${progress.displayHeroName}'! ${progress.selectedHero.subtitle}!"
                             }
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                        Text(
+                            text = "눌러봐요!",
+                            color = Color(0xFFC7D2FE),
+                            fontSize = 10.sp
+                        )
+                    }
+                }
+                if (heroSpeechBubble.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color.White.copy(alpha = 0.94f))
+                            .clickable { heroSpeechBubble = "" }
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
                         Text(
-                            text = "Lv.${progress.level} ${progress.displayHeroName} ✏️",
-                            color = Color.White,
-                            fontSize = 14.sp,
+                            text = "💬 $heroSpeechBubble",
+                            color = TextDark,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    val expFraction = (progress.exp.toFloat() / progress.expToNextLevel.toFloat()).coerceIn(0f, 1f)
-                    LinearProgressIndicator(
-                        progress = { expFraction },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(10.dp)
-                            .clip(RoundedCornerShape(5.dp)),
-                        color = SecondaryAmber,
-                        trackColor = Color.White.copy(alpha = 0.2f)
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "공격력 ${progress.totalAttack}  •  EXP ${progress.exp}/${progress.expToNextLevel}  •  💰 ${progress.gold}G",
-                        color = Color(0xFFFDE68A),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
-                    )
                 }
-                Spacer(modifier = Modifier.width(10.dp))
-                HeroAvatar(
-                    hero = progress.selectedHero,
-                    hat = progress.equippedHat,
-                    faceAccessory = progress.equippedFaceAccessory,
-                    capeColor = progress.equippedCapeColor,
-                    equippedWeaponId = progress.equippedWeaponId,
-                    size = 86.dp
-                )
             }
         }
 
