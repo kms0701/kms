@@ -1,0 +1,140 @@
+package com.mathmonsterrpg.app.data
+
+import android.content.Context
+import com.mathmonsterrpg.app.model.MathTopic
+import com.mathmonsterrpg.app.model.PlayerProgress
+import com.mathmonsterrpg.app.model.TopicStats
+import org.json.JSONArray
+import org.json.JSONObject
+
+class GameRepository(context: Context) {
+    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun loadProgress(): PlayerProgress {
+        val raw = prefs.getString(KEY_PROGRESS, null) ?: return PlayerProgress()
+        return try {
+            val json = JSONObject(raw)
+
+            val ownedWeapons = mutableSetOf<String>()
+            val ownedArr = json.optJSONArray("ownedWeaponIds")
+            if (ownedArr != null) {
+                for (i in 0 until ownedArr.length()) {
+                    ownedWeapons.add(ownedArr.getString(i))
+                }
+            }
+            if (ownedWeapons.isEmpty()) ownedWeapons.add("wood_sword")
+
+            val defeatedMap = mutableMapOf<String, Int>()
+            val defeatedObj = json.optJSONObject("defeatedMonsterCounts")
+            if (defeatedObj != null) {
+                val keys = defeatedObj.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    defeatedMap[key] = defeatedObj.optInt(key, 0)
+                }
+            }
+
+            val topicStatsMap = mutableMapOf<MathTopic, TopicStats>()
+            val topicObj = json.optJSONObject("topicStats")
+            if (topicObj != null) {
+                for (topic in MathTopic.entries) {
+                    val item = topicObj.optJSONObject(topic.name)
+                    if (item != null) {
+                        topicStatsMap[topic] = TopicStats(
+                            attempted = item.optInt("attempted", 0),
+                            correct = item.optInt("correct", 0)
+                        )
+                    }
+                }
+            }
+
+            val ownedHats = mutableSetOf<String>()
+            val hatsArr = json.optJSONArray("ownedHatIds")
+            if (hatsArr != null) {
+                for (i in 0 until hatsArr.length()) {
+                    ownedHats.add(hatsArr.getString(i))
+                }
+            }
+            if (ownedHats.isEmpty()) ownedHats.add(com.mathmonsterrpg.app.model.HeroHat.NONE.id)
+
+            PlayerProgress(
+                selectedHero = com.mathmonsterrpg.app.model.HeroCharacter.fromId(json.optString("selectedHero", "cat")),
+                equippedHat = com.mathmonsterrpg.app.model.HeroHat.fromId(json.optString("equippedHat", "none")),
+                ownedHatIds = ownedHats,
+                equippedCapeColor = com.mathmonsterrpg.app.model.HeroCapeColor.fromId(json.optString("equippedCapeColor", "indigo")),
+                soundEnabled = json.optBoolean("soundEnabled", true),
+                selectedGrade = json.optInt("selectedGrade", 1).coerceIn(1, 6),
+                level = json.optInt("level", 1).coerceAtLeast(1),
+                exp = json.optInt("exp", 0).coerceAtLeast(0),
+                gold = json.optInt("gold", 0).coerceAtLeast(0),
+                currentStage = json.optInt("currentStage", 1).coerceAtLeast(1),
+                maxStageReached = json.optInt("maxStageReached", 1).coerceAtLeast(1),
+                equippedWeaponId = json.optString("equippedWeaponId", "wood_sword"),
+                ownedWeaponIds = ownedWeapons,
+                defeatedMonsterCounts = defeatedMap,
+                totalSolved = json.optInt("totalSolved", 0),
+                totalCorrect = json.optInt("totalCorrect", 0),
+                bestCombo = json.optInt("bestCombo", 0),
+                topicStats = topicStatsMap,
+                dailySolvedDate = json.optString("dailySolvedDate", ""),
+                dailySolvedCount = json.optInt("dailySolvedCount", 0),
+                dailyCompletedToday = json.optBoolean("dailyCompletedToday", false),
+                dailyStreak = json.optInt("dailyStreak", 0),
+                dailyTimeLimitMinutes = json.optInt("dailyTimeLimitMinutes", 30),
+                todayPlaySeconds = json.optInt("todayPlaySeconds", 0),
+                lastPlayDate = json.optString("lastPlayDate", "")
+            )
+        } catch (_: Exception) {
+            PlayerProgress()
+        }
+    }
+
+    fun saveProgress(progress: PlayerProgress) {
+        val json = JSONObject().apply {
+            put("selectedHero", progress.selectedHero.id)
+            put("equippedHat", progress.equippedHat.id)
+            put("ownedHatIds", JSONArray(progress.ownedHatIds.toList()))
+            put("equippedCapeColor", progress.equippedCapeColor.id)
+            put("soundEnabled", progress.soundEnabled)
+            put("selectedGrade", progress.selectedGrade)
+            put("level", progress.level)
+            put("exp", progress.exp)
+            put("gold", progress.gold)
+            put("currentStage", progress.currentStage)
+            put("maxStageReached", progress.maxStageReached)
+            put("equippedWeaponId", progress.equippedWeaponId)
+            put("ownedWeaponIds", JSONArray(progress.ownedWeaponIds.toList()))
+            put("defeatedMonsterCounts", JSONObject().apply {
+                progress.defeatedMonsterCounts.forEach { (id, count) -> put(id, count) }
+            })
+            put("totalSolved", progress.totalSolved)
+            put("totalCorrect", progress.totalCorrect)
+            put("bestCombo", progress.bestCombo)
+            put("topicStats", JSONObject().apply {
+                progress.topicStats.forEach { (topic, stats) ->
+                    put(topic.name, JSONObject().apply {
+                        put("attempted", stats.attempted)
+                        put("correct", stats.correct)
+                    })
+                }
+            })
+            put("dailySolvedDate", progress.dailySolvedDate)
+            put("dailySolvedCount", progress.dailySolvedCount)
+            put("dailyCompletedToday", progress.dailyCompletedToday)
+            put("dailyStreak", progress.dailyStreak)
+            put("dailyTimeLimitMinutes", progress.dailyTimeLimitMinutes)
+            put("todayPlaySeconds", progress.todayPlaySeconds)
+            put("lastPlayDate", progress.lastPlayDate)
+        }
+        prefs.edit().putString(KEY_PROGRESS, json.toString()).apply()
+    }
+
+    fun resetProgress() {
+        prefs.edit().remove(KEY_PROGRESS).apply()
+    }
+
+    companion object {
+        private const val PREFS_NAME = "math_monster_rpg_prefs"
+        private const val KEY_PROGRESS = "player_progress_v1"
+    }
+}

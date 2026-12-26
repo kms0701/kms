@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.MathMonsterRPG" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#FF2B2D5C</item>
+        <item name="android:navigationBarColor">#FF1B1D3B</item>
+    </style>
+</resources>
