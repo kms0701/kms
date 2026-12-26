@@ -21,12 +21,12 @@ class MathProblemGenerator(
         }
     }
 
-    /** 1학년: 1자리 및 합 20 이하 덧셈/뺄셈 */
+    /** 1학년: 한 자리 덧셈·뺄셈 및 합 18 이하 기초 연산 */
     private fun generateGrade1(isBoss: Boolean): MathProblem {
         val isAdd = random.nextBoolean()
         return if (isAdd) {
-            val a = if (isBoss) random.nextInt(6, 12) else random.nextInt(1, 10)
-            val b = if (isBoss) random.nextInt(5, 10) else random.nextInt(1, 10)
+            val a = if (isBoss) random.nextInt(5, 10) else random.nextInt(1, 9)
+            val b = if (isBoss) random.nextInt(4, 10) else random.nextInt(1, 9)
             val ans = a + b
             val hint = if (a + b >= 10 && a < 10) {
                 val toTen = 10 - a
@@ -43,8 +43,8 @@ class MathProblemGenerator(
                 spread = 3
             )
         } else {
-            val b = random.nextInt(1, 10)
-            val ans = if (isBoss) random.nextInt(3, 11) else random.nextInt(1, 10)
+            val b = random.nextInt(1, 9)
+            val ans = if (isBoss) random.nextInt(2, 10) else random.nextInt(1, 8)
             val a = b + ans
             val hint = "$a 에서 $b 만큼 거꾸로 세어 내려가거나, $b + □ = $a 를 생각해보세요!"
             buildIntProblem(
@@ -58,12 +58,12 @@ class MathProblemGenerator(
         }
     }
 
-    /** 2학년: 두 자리 덧셈/뺄셈(받아올림/내림) + 구구단(2~9단) */
+    /** 2학년: 두 자리 덧셈·뺄셈(합 100 이하) + 구구단(2~9단) */
     private fun generateGrade2(isBoss: Boolean): MathProblem {
         return when (random.nextInt(3)) {
             0 -> {
-                val a = random.nextInt(12, if (isBoss) 68 else 49)
-                val b = random.nextInt(9, if (isBoss) 39 else 35)
+                val a = random.nextInt(12, if (isBoss) 58 else 45)
+                val b = random.nextInt(9, if (isBoss) 38 else 32)
                 val ans = a + b
                 buildIntProblem(
                     grade = 2,
@@ -75,8 +75,8 @@ class MathProblemGenerator(
                 )
             }
             1 -> {
-                val b = random.nextInt(12, 45)
-                val ans = random.nextInt(11, 49)
+                val b = random.nextInt(12, 42)
+                val ans = random.nextInt(11, 45)
                 val a = b + ans
                 buildIntProblem(
                     grade = 2,
@@ -103,7 +103,7 @@ class MathProblemGenerator(
         }
     }
 
-    /** 3학년: 세 자리 덧셈/뺄셈, 나눗셈 기초, 두 자리 × 한 자리 */
+    /** 3학년: 세 자리 덧셈·뺄셈, 나눗셈 기초, 두 자리 × 한 자리 */
     private fun generateGrade3(isBoss: Boolean): MathProblem {
         return when (random.nextInt(3)) {
             0 -> {
@@ -165,7 +165,7 @@ class MathProblemGenerator(
         }
     }
 
-    /** 4학년: 두 자리×두 자리, 큰 수 나눗셈, 괄호 혼합 계산 */
+    /** 4학년: 두 자리 × 두 자리, 큰 수 나눗셈, 소수 첫째 자리 덧셈·뺄셈 (4-2 교육과정) */
     private fun generateGrade4(isBoss: Boolean): MathProblem {
         return when (random.nextInt(3)) {
             0 -> {
@@ -195,27 +195,38 @@ class MathProblemGenerator(
                 )
             }
             else -> {
-                val a = random.nextInt(5, 18)
-                val b = random.nextInt(4, 15)
-                val c = random.nextInt(2, 7)
-                val ans = (a + b) * c
-                buildIntProblem(
-                    grade = 4,
-                    topic = MathTopic.MIXED,
-                    question = "($a + $b) × $c = ?",
-                    answer = ans,
-                    hint = "괄호 안을 먼저 계산해요! ($a + $b) = ${a + b}, 여기에 $c 를 곱해보세요!",
-                    spread = 12
-                )
+                val isAdd = random.nextBoolean()
+                val aTenths = random.nextInt(12, if (isBoss) 79 else 49)
+                val bTenths = random.nextInt(11, if (isBoss) 55 else 35)
+                if (isAdd) {
+                    val ansTenths = aTenths + bTenths
+                    buildDecimalProblem(
+                        grade = 4,
+                        topic = MathTopic.DECIMALS,
+                        question = "${formatTenths(aTenths)} + ${formatTenths(bTenths)} = ?",
+                        answerTenths = ansTenths,
+                        hint = "소수점을 나란히 맞추고, 자연수처럼 $aTenths + $bTenths 를 계산한 뒤 소수점을 찍어보세요!"
+                    )
+                } else {
+                    val big = maxOf(aTenths, bTenths) + 10
+                    val small = minOf(aTenths, bTenths)
+                    val ansTenths = big - small
+                    buildDecimalProblem(
+                        grade = 4,
+                        topic = MathTopic.DECIMALS,
+                        question = "${formatTenths(big)} - ${formatTenths(small)} = ?",
+                        answerTenths = ansTenths,
+                        hint = "소수점을 맞추고 $big - $small 을 계산한 뒤 소수점 첫째 자리로 나타내 보세요!"
+                    )
+                }
             }
         }
     }
 
-    /** 5학년: 약수·배수(최대공약수/최소공배수), 혼합 계산, 소수 덧셈/뺄셈 */
+    /** 5학년: 자연수 괄호·사칙 혼합 계산, 약수·배수(최대공약수/최소공배수) (5-1 교육과정) */
     private fun generateGrade5(isBoss: Boolean): MathProblem {
         return when (random.nextInt(3)) {
             0 -> {
-                // 최대공약수 또는 최소공배수
                 val useGcd = random.nextBoolean()
                 if (useGcd) {
                     val g = random.nextInt(2, 9)
@@ -251,34 +262,22 @@ class MathProblemGenerator(
                 }
             }
             1 -> {
-                // 소수 첫째 자리 덧셈/뺄셈
-                val isAdd = random.nextBoolean()
-                val aTenths = random.nextInt(12, if (isBoss) 89 else 59)
-                val bTenths = random.nextInt(11, if (isBoss) 65 else 45)
-                if (isAdd) {
-                    val ansTenths = aTenths + bTenths
-                    buildDecimalProblem(
-                        grade = 5,
-                        topic = MathTopic.DECIMALS,
-                        question = "${formatTenths(aTenths)} + ${formatTenths(bTenths)} = ?",
-                        answerTenths = ansTenths,
-                        hint = "소수점을 나란히 맞추고, 자연수처럼 $aTenths + $bTenths 를 계산한 뒤 소수점을 찍어보세요!"
-                    )
-                } else {
-                    val big = maxOf(aTenths, bTenths) + 10
-                    val small = minOf(aTenths, bTenths)
-                    val ansTenths = big - small
-                    buildDecimalProblem(
-                        grade = 5,
-                        topic = MathTopic.DECIMALS,
-                        question = "${formatTenths(big)} - ${formatTenths(small)} = ?",
-                        answerTenths = ansTenths,
-                        hint = "소수점을 맞추고 $big - $small 을 계산한 뒤 소수점 첫째 자리로 나타내 보세요!"
-                    )
-                }
+                // 괄호가 있는 혼합 계산
+                val a = random.nextInt(5, if (isBoss) 20 else 15)
+                val b = random.nextInt(4, 15)
+                val c = random.nextInt(2, 8)
+                val ans = (a + b) * c
+                buildIntProblem(
+                    grade = 5,
+                    topic = MathTopic.MIXED,
+                    question = "($a + $b) × $c = ?",
+                    answer = ans,
+                    hint = "괄호 안을 먼저 계산해요! ($a + $b) = ${a + b}, 여기에 $c 를 곱해보세요!",
+                    spread = 12
+                )
             }
             else -> {
-                // 혼합 계산 (곱셈 우선)
+                // 곱셈 우선 혼합 계산
                 val a = random.nextInt(10, 35)
                 val b = random.nextInt(3, 10)
                 val c = random.nextInt(2, 9)
@@ -295,7 +294,7 @@ class MathProblemGenerator(
         }
     }
 
-    /** 6학년: 백분율(%), 비와 비율, 간단한 방정식(□ 구하기) */
+    /** 6학년: 백분율(%), 비례식, 간단한 방정식(□ 구하기) (6-1/6-2 교육과정) */
     private fun generateGrade6(isBoss: Boolean): MathProblem {
         return when (random.nextInt(3)) {
             0 -> {
@@ -316,7 +315,6 @@ class MathProblemGenerator(
                 )
             }
             1 -> {
-                // □ × a + b = result
                 val x = random.nextInt(2, if (isBoss) 15 else 11)
                 val a = random.nextInt(2, 9)
                 val b = random.nextInt(3, 20)
@@ -331,7 +329,6 @@ class MathProblemGenerator(
                 )
             }
             else -> {
-                // 비례식 a : b = c : □
                 val a = random.nextInt(2, 7)
                 val b = random.nextInt(2, 8)
                 val k = random.nextInt(2, if (isBoss) 8 else 6)
