@@ -61,6 +61,7 @@ fun ShopScreen(
     onHeroTap: () -> Unit,
     onBuyPotion: () -> String,
     onBuyOrEquipWeapon: (Weapon) -> String,
+    onEnhanceWeapon: (Weapon) -> String,
     onBuyOrEquipHat: (HeroHat) -> String,
     onBuyOrEquipFaceAccessory: (HeroFaceAccessory) -> String,
     onSelectCapeColor: (HeroCapeColor) -> Unit,
@@ -130,13 +131,13 @@ fun ShopScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // 3 Tabs: 무기 & 포션 / 꾸미기 / 개인 창고
+        // 3 Tabs: 무기 & 강화 / 꾸미기 / 개인 창고
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             TabPill(
-                text = "⚔️ 상점",
+                text = "⚔️ 상점·강화",
                 selected = selectedTab == 0,
                 onClick = { selectedTab = 0 },
                 modifier = Modifier.weight(1f)
@@ -219,62 +220,151 @@ fun ShopScreen(
                     items(GameData.weapons, key = { it.id }) { weapon ->
                         val isOwned = weapon.id in progress.ownedWeaponIds
                         val isEquipped = weapon.id == progress.equippedWeaponId
+                        val isLevelUnlocked = progress.level >= weapon.requiredLevel
                         val canAfford = progress.gold >= weapon.cost
+                        val enhanceLv = progress.weaponEnhanceLevel(weapon.id)
+                        val isMaxEnhance = enhanceLv >= weapon.maxEnhanceLevel
+                        val enhanceCost = progress.nextEnhanceCost(weapon)
+                        val canAffordEnhance = progress.gold >= enhanceCost
+                        val effectiveAtk = progress.effectiveWeaponAttack(weapon)
 
                         Card(
                             shape = RoundedCornerShape(18.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = if (isEquipped) Color(0xFFEEF2FF) else Color.White
+                                containerColor = when {
+                                    !isLevelUnlocked -> Color(0xFFF1F5F9)
+                                    isEquipped -> Color(0xFFEEF2FF)
+                                    else -> Color.White
+                                }
                             ),
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                    .padding(14.dp)
                             ) {
-                                Text(weapon.iconEmoji, fontSize = 30.sp)
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "${weapon.name} (공격력 +${weapon.bonusAttack})",
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 15.sp,
-                                        color = TextDark
-                                    )
-                                    Text(
-                                        text = weapon.description,
-                                        fontSize = 12.sp,
-                                        color = TextMuted
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Button(
-                                    onClick = {
-                                        message = onBuyOrEquipWeapon(weapon)
-                                        equipTrigger++
-                                    },
-                                    enabled = !isEquipped && (isOwned || canAfford),
-                                    shape = RoundedCornerShape(14.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = when {
-                                            isEquipped -> AccentEmerald
-                                            isOwned -> PrimaryIndigo
-                                            else -> SecondaryAmber
-                                        }
-                                    )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        text = when {
-                                            isEquipped -> "장착중"
-                                            isOwned -> "장착"
-                                            else -> "${weapon.cost}G"
+                                    Text(weapon.iconEmoji, fontSize = 30.sp)
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Text(
+                                                text = if (enhanceLv > 0) "${weapon.name} +$enhanceLv" else weapon.name,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 15.sp,
+                                                color = if (isLevelUnlocked) TextDark else TextMuted
+                                            )
+                                            Box(
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .background(
+                                                        if (isLevelUnlocked) Color(0xFFE0E7FF) else Color(0xFFFEE2E2)
+                                                    )
+                                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                                            ) {
+                                                Text(
+                                                    text = if (isLevelUnlocked) "Lv.${weapon.requiredLevel} ${weapon.tierLabel}" else "🔒 Lv.${weapon.requiredLevel}",
+                                                    fontSize = 10.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (isLevelUnlocked) PrimaryIndigo else Color(0xFFDC2626)
+                                                )
+                                            }
+                                        }
+                                        Text(
+                                            text = "공격력 +$effectiveAtk (강화 $enhanceLv/${weapon.maxEnhanceLevel}, 1강당 +${weapon.attackPerEnhance})",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (isLevelUnlocked) PrimaryIndigo else TextMuted
+                                        )
+                                        Text(
+                                            text = weapon.description,
+                                            fontSize = 11.sp,
+                                            color = TextMuted
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Button(
+                                        onClick = {
+                                            message = onBuyOrEquipWeapon(weapon)
+                                            if (isLevelUnlocked) equipTrigger++
                                         },
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp
-                                    )
+                                        enabled = isLevelUnlocked && !isEquipped && (isOwned || canAfford),
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = when {
+                                                !isLevelUnlocked -> Color(0xFF94A3B8)
+                                                isEquipped -> AccentEmerald
+                                                isOwned -> PrimaryIndigo
+                                                else -> SecondaryAmber
+                                            }
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                                    ) {
+                                        Text(
+                                            text = when {
+                                                !isLevelUnlocked -> "🔒 Lv.${weapon.requiredLevel}"
+                                                isEquipped -> "장착중"
+                                                isOwned -> "장착"
+                                                else -> "${weapon.cost}G"
+                                            },
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 12.sp
+                                        )
+                                    }
+                                }
+
+                                // Owned & Unlocked Weapon Enhancement Bar
+                                if (isOwned && isLevelUnlocked) {
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(Color(0xFFFFFBEB))
+                                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = if (isMaxEnhance) {
+                                                    "✨ 최고 강화 달성! (+${weapon.maxEnhanceLevel} MAX)"
+                                                } else {
+                                                    "🔨 +${enhanceLv + 1} 강화 시 공격력 +${weapon.attackPerEnhance} 증가"
+                                                },
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color(0xFFB45309)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Button(
+                                            onClick = {
+                                                message = onEnhanceWeapon(weapon)
+                                                equipTrigger++
+                                            },
+                                            enabled = !isMaxEnhance && canAffordEnhance,
+                                            shape = RoundedCornerShape(12.dp),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = if (isMaxEnhance) AccentEmerald else Color(0xFFD97706)
+                                            ),
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        ) {
+                                            Text(
+                                                text = if (isMaxEnhance) "✨ MAX" else "🔨 강화 ${enhanceCost}G",
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 12.sp
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -356,19 +446,26 @@ fun ShopScreen(
                     items(HeroFaceAccessory.entries, key = { "face_${it.id}" }) { face ->
                         val isOwned = face.id in progress.ownedFaceAccessoryIds
                         val isEquipped = face == progress.equippedFaceAccessory
+                        val isLevelUnlocked = progress.level >= face.requiredLevel
                         val canAfford = progress.gold >= face.cost
 
                         AccessoryRowCard(
                             emoji = face.emoji,
                             title = face.displayName,
-                            subtitle = if (face == HeroFaceAccessory.NONE) "얼굴 장식 없이 깔끔하게!" else "캐릭터 얼굴을 귀엽게 꾸며요!",
+                            subtitle = if (face == HeroFaceAccessory.NONE) {
+                                "얼굴 장식 없이 깔끔하게!"
+                            } else {
+                                "공격력 +${face.bonusAttack} • 캐릭터 얼굴을 귀엽게 꾸며요!"
+                            },
+                            requiredLevel = face.requiredLevel,
+                            isLevelUnlocked = isLevelUnlocked,
                             cost = face.cost,
                             isOwned = isOwned,
                             isEquipped = isEquipped,
                             canAfford = canAfford,
                             onClick = {
                                 message = onBuyOrEquipFaceAccessory(face)
-                                equipTrigger++
+                                if (isLevelUnlocked) equipTrigger++
                             }
                         )
                     }
@@ -387,19 +484,26 @@ fun ShopScreen(
                     items(HeroHat.entries, key = { "hat_${it.id}" }) { hat ->
                         val isOwned = hat.id in progress.ownedHatIds
                         val isEquipped = hat == progress.equippedHat
+                        val isLevelUnlocked = progress.level >= hat.requiredLevel
                         val canAfford = progress.gold >= hat.cost
 
                         AccessoryRowCard(
                             emoji = hat.emoji,
                             title = hat.displayName,
-                            subtitle = if (hat == HeroHat.NONE) "모자 없이 깔끔하게!" else "캐릭터 머리에 멋지게 착용해요!",
+                            subtitle = if (hat == HeroHat.NONE) {
+                                "모자 없이 깔끔하게!"
+                            } else {
+                                "공격력 +${hat.bonusAttack} • 캐릭터 머리에 멋지게 착용해요!"
+                            },
+                            requiredLevel = hat.requiredLevel,
+                            isLevelUnlocked = isLevelUnlocked,
                             cost = hat.cost,
                             isOwned = isOwned,
                             isEquipped = isEquipped,
                             canAfford = canAfford,
                             onClick = {
                                 message = onBuyOrEquipHat(hat)
-                                equipTrigger++
+                                if (isLevelUnlocked) equipTrigger++
                             }
                         )
                     }
@@ -437,8 +541,10 @@ fun ShopScreen(
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(ownedWeapons, key = { "inv_w_${it.id}" }) { weapon ->
                                         val eq = weapon.id == progress.equippedWeaponId
+                                        val enh = progress.weaponEnhanceLevel(weapon.id)
+                                        val labelName = if (enh > 0) "${weapon.name} +$enh" else weapon.name
                                         LockerChip(
-                                            label = "${weapon.iconEmoji} ${weapon.name}",
+                                            label = "${weapon.iconEmoji} $labelName",
                                             selected = eq,
                                             onClick = {
                                                 message = onBuyOrEquipWeapon(weapon)
@@ -624,6 +730,8 @@ private fun AccessoryRowCard(
     emoji: String,
     title: String,
     subtitle: String,
+    requiredLevel: Int,
+    isLevelUnlocked: Boolean,
     cost: Int,
     isOwned: Boolean,
     isEquipped: Boolean,
@@ -633,7 +741,11 @@ private fun AccessoryRowCard(
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isEquipped) Color(0xFFEEF2FF) else Color.White
+            containerColor = when {
+                !isLevelUnlocked -> Color(0xFFF1F5F9)
+                isEquipped -> Color(0xFFEEF2FF)
+                else -> Color.White
+            }
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxWidth()
@@ -647,12 +759,34 @@ private fun AccessoryRowCard(
             Text(emoji, fontSize = 30.sp)
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    color = TextDark
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = title,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        color = if (isLevelUnlocked) TextDark else TextMuted
+                    )
+                    if (requiredLevel > 1) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(
+                                    if (isLevelUnlocked) Color(0xFFE0E7FF) else Color(0xFFFEE2E2)
+                                )
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = if (isLevelUnlocked) "Lv.$requiredLevel" else "🔒 Lv.$requiredLevel",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isLevelUnlocked) PrimaryIndigo else Color(0xFFDC2626)
+                            )
+                        }
+                    }
+                }
                 Text(
                     text = subtitle,
                     fontSize = 12.sp,
@@ -662,10 +796,11 @@ private fun AccessoryRowCard(
             Spacer(modifier = Modifier.width(8.dp))
             Button(
                 onClick = onClick,
-                enabled = !isEquipped && (isOwned || canAfford),
+                enabled = isLevelUnlocked && !isEquipped && (isOwned || canAfford),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = when {
+                        !isLevelUnlocked -> Color(0xFF94A3B8)
                         isEquipped -> AccentEmerald
                         isOwned -> PrimaryIndigo
                         else -> SecondaryAmber
@@ -674,12 +809,13 @@ private fun AccessoryRowCard(
             ) {
                 Text(
                     text = when {
+                        !isLevelUnlocked -> "🔒 Lv.$requiredLevel"
                         isEquipped -> "착용중"
                         isOwned -> "착용"
                         else -> "${cost}G"
                     },
                     fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
+                    fontSize = 12.sp
                 )
             }
         }

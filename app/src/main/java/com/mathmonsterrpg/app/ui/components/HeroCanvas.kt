@@ -805,6 +805,14 @@ fun HeroAvatar(
                 drawLine(Color(0xFFFACC15), Offset(wx - w * 0.07f, wy + h * 0.05f), Offset(wx + w * 0.09f, wy + h * 0.07f), strokeWidth = w * 0.045f, cap = StrokeCap.Round)
                 drawCircle(Color(0xFFFDE047), w * 0.035f, Offset(wx + w * 0.08f, wy - h * 0.29f))
             }
+            "mythic_galaxy_sword" -> {
+                // Cosmic purple-gold aura + starry mythic blade
+                drawLine(Color(0xFFA855F7).copy(alpha = 0.50f), Offset(wx, wy + h * 0.13f), Offset(wx + w * 0.09f, wy - h * 0.30f), strokeWidth = w * 0.13f, cap = StrokeCap.Round)
+                drawLine(Color(0xFF818CF8), Offset(wx, wy + h * 0.13f), Offset(wx + w * 0.09f, wy - h * 0.30f), strokeWidth = w * 0.065f, cap = StrokeCap.Round)
+                drawLine(Color(0xFFFDE047), Offset(wx - w * 0.08f, wy + h * 0.05f), Offset(wx + w * 0.10f, wy + h * 0.07f), strokeWidth = w * 0.05f, cap = StrokeCap.Round)
+                drawCircle(Color.White, w * 0.04f, Offset(wx + w * 0.09f, wy - h * 0.31f))
+                drawCircle(Color(0xFFFDE047), w * 0.025f, Offset(wx + w * 0.03f, wy - h * 0.14f))
+            }
         }
 
         } // end withTransform

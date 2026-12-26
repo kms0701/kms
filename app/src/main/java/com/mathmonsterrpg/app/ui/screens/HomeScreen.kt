@@ -343,7 +343,13 @@ fun HomeScreen(
             }
         }
 
-        // Subject Selector (3x2 grid: 수학/과학/영어 + 한자/동물/수도)
+        // Double-tap state: 두 번 클릭하면 바로 학습 시작!
+        var lastSubjectTapId by remember { mutableStateOf<String?>(null) }
+        var lastSubjectTapMs by remember { mutableStateOf(0L) }
+        var lastGradeTap by remember { mutableStateOf<Int?>(null) }
+        var lastGradeTapMs by remember { mutableStateOf(0L) }
+
+        // Subject Selector (7개 영역)
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -351,12 +357,24 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
-                Text(
-                    text = "🎯 과목 몬스터 선택 (7개 영역)",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    color = TextDark
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "🎯 과목 몬스터 선택 (7개 영역)",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        color = TextDark
+                    )
+                    Text(
+                        text = "⚡ 두 번 클릭 → 바로 시작!",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp,
+                        color = PrimaryIndigo
+                    )
+                }
                 Spacer(modifier = Modifier.height(10.dp))
                 val subjectRows = LearningSubject.entries.chunked(3)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -372,7 +390,17 @@ fun HomeScreen(
                                         .weight(1f)
                                         .clip(RoundedCornerShape(14.dp))
                                         .background(if (selected) PrimaryIndigo else Color(0xFFEEF2FF))
-                                        .clickable { onSelectSubject(subject) }
+                                        .clickable {
+                                            val now = System.currentTimeMillis()
+                                            val isDoubleTap = lastSubjectTapId == subject.id && (now - lastSubjectTapMs) <= 650L
+                                            lastSubjectTapId = subject.id
+                                            lastSubjectTapMs = now
+                                            onSelectSubject(subject)
+                                            if (isDoubleTap && !progress.isTimeLimitReached) {
+                                                lastSubjectTapId = null
+                                                onStartMode(GameMode.ADVENTURE)
+                                            }
+                                        }
                                         .padding(vertical = 10.dp, horizontal = 4.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
@@ -400,12 +428,24 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "📚 학년 선택 (초등 1~6학년)",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = TextDark
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "📚 학년 선택 (초등 1~6학년)",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        color = TextDark
+                    )
+                    Text(
+                        text = "두 번 클릭해도 시작!",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 11.sp,
+                        color = TextMuted
+                    )
+                }
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -419,7 +459,17 @@ fun HomeScreen(
                                 .height(46.dp)
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(if (selected) PrimaryIndigo else Color(0xFFEEF2FF))
-                                .clickable { onSelectGrade(grade) },
+                                .clickable {
+                                    val now = System.currentTimeMillis()
+                                    val isDoubleTap = lastGradeTap == grade && (now - lastGradeTapMs) <= 650L
+                                    lastGradeTap = grade
+                                    lastGradeTapMs = now
+                                    onSelectGrade(grade)
+                                    if (isDoubleTap && !progress.isTimeLimitReached) {
+                                        lastGradeTap = null
+                                        onStartMode(GameMode.ADVENTURE)
+                                    }
+                                },
                             contentAlignment = Alignment.Center
                         ) {
                             Text(

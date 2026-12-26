@@ -146,6 +146,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 onHeroTap = { viewModel.playHeroSurpriseSound() },
                 onBuyPotion = { viewModel.buyHeartPotion() },
                 onBuyOrEquipWeapon = { viewModel.buyOrEquipWeapon(it) },
+                onEnhanceWeapon = { viewModel.enhanceWeapon(it) },
                 onBuyOrEquipHat = { viewModel.buyOrEquipHat(it) },
                 onBuyOrEquipFaceAccessory = { viewModel.buyOrEquipFaceAccessory(it) },
                 onSelectCapeColor = { viewModel.selectCapeColor(it) },

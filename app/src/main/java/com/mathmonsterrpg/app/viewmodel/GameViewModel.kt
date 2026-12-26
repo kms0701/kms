@@ -288,12 +288,16 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun buyOrEquipHat(hat: HeroHat): String {
         val p = _progress.value
+        if (p.level < hat.requiredLevel) {
+            soundManager.playWrong()
+            return "🔒 Lv.${hat.requiredLevel} 이상부터 착용할 수 있어요! (현재 Lv.${p.level})"
+        }
         if (hat.id in p.ownedHatIds) {
             soundManager.playEquip()
             val updated = syncActiveProfile(p.copy(equippedHat = hat))
             _progress.value = updated
             repository.saveProgress(updated)
-            return "${hat.displayName}을(를) 착용했어요!"
+            return "${hat.displayName}을(를) 착용했어요! (공격력 +${hat.bonusAttack})"
         }
         if (p.gold < hat.cost) {
             soundManager.playWrong()
@@ -309,17 +313,21 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         )
         _progress.value = updated
         repository.saveProgress(updated)
-        return "${hat.displayName}을(를) 구매하고 착용했어요!"
+        return "${hat.displayName}을(를) 구매하고 착용했어요! (공격력 +${hat.bonusAttack})"
     }
 
     fun buyOrEquipFaceAccessory(accessory: HeroFaceAccessory): String {
         val p = _progress.value
+        if (p.level < accessory.requiredLevel) {
+            soundManager.playWrong()
+            return "🔒 Lv.${accessory.requiredLevel} 이상부터 착용할 수 있어요! (현재 Lv.${p.level})"
+        }
         if (accessory.id in p.ownedFaceAccessoryIds) {
             soundManager.playEquip()
             val updated = syncActiveProfile(p.copy(equippedFaceAccessory = accessory))
             _progress.value = updated
             repository.saveProgress(updated)
-            return "${accessory.displayName}을(를) 착용했어요!"
+            return "${accessory.displayName}을(를) 착용했어요! (공격력 +${accessory.bonusAttack})"
         }
         if (p.gold < accessory.cost) {
             soundManager.playWrong()
@@ -335,7 +343,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         )
         _progress.value = updated
         repository.saveProgress(updated)
-        return "${accessory.displayName}을(를) 구매하고 착용했어요!"
+        return "${accessory.displayName}을(를) 구매하고 착용했어요! (공격력 +${accessory.bonusAttack})"
     }
 
     fun saveCurrentRanking(): String {
@@ -820,12 +828,18 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun buyOrEquipWeapon(weapon: Weapon): String {
         val p = _progress.value
+        if (p.level < weapon.requiredLevel) {
+            soundManager.playWrong()
+            return "🔒 Lv.${weapon.requiredLevel} 이상부터 장착할 수 있어요! (현재 Lv.${p.level})"
+        }
         if (weapon.id in p.ownedWeaponIds) {
             soundManager.playEquip()
             val updated = syncActiveProfile(p.copy(equippedWeaponId = weapon.id))
             _progress.value = updated
             repository.saveProgress(updated)
-            return "${weapon.name}을(를) 장착했어요!"
+            val enh = updated.weaponEnhanceLevel(weapon.id)
+            val enhLabel = if (enh > 0) " +$enh" else ""
+            return "${weapon.name}$enhLabel 을(를) 장착했어요! (공격력 +${updated.effectiveWeaponAttack(weapon)})"
         }
         if (p.gold < weapon.cost) {
             soundManager.playWrong()
@@ -841,7 +855,40 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         )
         _progress.value = updated
         repository.saveProgress(updated)
-        return "${weapon.name}을(를) 구매하고 장착했어요!"
+        return "${weapon.name}을(를) 구매하고 장착했어요! (공격력 +${updated.effectiveWeaponAttack(weapon)})"
+    }
+
+    fun enhanceWeapon(weapon: Weapon): String {
+        val p = _progress.value
+        if (weapon.id !in p.ownedWeaponIds) {
+            soundManager.playWrong()
+            return "먼저 ${weapon.name}을(를) 구매해야 강화할 수 있어요!"
+        }
+        if (p.level < weapon.requiredLevel) {
+            soundManager.playWrong()
+            return "🔒 Lv.${weapon.requiredLevel} 이상 용사만 강화할 수 있어요!"
+        }
+        val currentEnh = p.weaponEnhanceLevel(weapon.id)
+        if (currentEnh >= weapon.maxEnhanceLevel) {
+            soundManager.playWrong()
+            return "✨ ${weapon.name}은(는) 이미 최고 강화(+${weapon.maxEnhanceLevel}) 상태예요!"
+        }
+        val cost = p.nextEnhanceCost(weapon)
+        if (p.gold < cost) {
+            soundManager.playWrong()
+            return "강화 골드가 ${cost - p.gold}G 부족해요! (필요: ${cost}G)"
+        }
+        soundManager.playCritical()
+        val nextEnh = currentEnh + 1
+        val updated = syncActiveProfile(
+            p.copy(
+                gold = p.gold - cost,
+                weaponEnhancements = p.weaponEnhancements + (weapon.id to nextEnh)
+            )
+        )
+        _progress.value = updated
+        repository.saveProgress(updated)
+        return "🔨 ${weapon.name} +$nextEnh 강화 성공! 공격력 +${weapon.attackPerEnhance} 상승 (총 +${updated.effectiveWeaponAttack(weapon)})"
     }
 
     fun updateTimeLimitMinutes(minutes: Int) {

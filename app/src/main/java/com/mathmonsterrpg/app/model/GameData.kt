@@ -8,7 +8,12 @@ object GameData {
             bonusAttack = 0,
             cost = 0,
             description = "모험을 시작하는 기본 검이에요.",
-            iconEmoji = "🗡️"
+            iconEmoji = "🗡️",
+            requiredLevel = 1,
+            tierLabel = "입문",
+            maxEnhanceLevel = 3,
+            attackPerEnhance = 2,
+            baseEnhanceCost = 20
         ),
         Weapon(
             id = "copper_dagger",
@@ -16,7 +21,12 @@ object GameData {
             bonusAttack = 5,
             cost = 40,
             description = "가볍고 날렵하게 몬스터를 공격해요.",
-            iconEmoji = "⚔️"
+            iconEmoji = "⚔️",
+            requiredLevel = 1,
+            tierLabel = "입문",
+            maxEnhanceLevel = 3,
+            attackPerEnhance = 2,
+            baseEnhanceCost = 25
         ),
         Weapon(
             id = "iron_sword",
@@ -24,15 +34,25 @@ object GameData {
             bonusAttack = 12,
             cost = 120,
             description = "튼튼한 철로 만든 용사의 검이에요.",
-            iconEmoji = "🛡️"
+            iconEmoji = "🛡️",
+            requiredLevel = 2,
+            tierLabel = "초급",
+            maxEnhanceLevel = 4,
+            attackPerEnhance = 3,
+            baseEnhanceCost = 40
         ),
         Weapon(
             id = "star_wand",
             name = "별빛 지팡이",
             bonusAttack = 22,
             cost = 250,
-            description = "반짝이는 수학 마법을 쏘아요!",
-            iconEmoji = "🪄"
+            description = "반짝이는 지혜 마법을 쏘아요!",
+            iconEmoji = "🪄",
+            requiredLevel = 3,
+            tierLabel = "중급",
+            maxEnhanceLevel = 5,
+            attackPerEnhance = 4,
+            baseEnhanceCost = 60
         ),
         Weapon(
             id = "golden_axe",
@@ -40,15 +60,38 @@ object GameData {
             bonusAttack = 35,
             cost = 450,
             description = "강력한 일격으로 보스도 거뜬해요.",
-            iconEmoji = "🪓"
+            iconEmoji = "🪓",
+            requiredLevel = 5,
+            tierLabel = "고급",
+            maxEnhanceLevel = 6,
+            attackPerEnhance = 6,
+            baseEnhanceCost = 90
         ),
         Weapon(
             id = "legend_math_blade",
-            name = "전설의 수학검",
+            name = "전설의 지혜검",
             bonusAttack = 55,
             cost = 800,
-            description = "수학 마스터만 다룰 수 있는 전설의 검!",
-            iconEmoji = "✨"
+            description = "높은 레벨 용사만 다룰 수 있는 전설의 검!",
+            iconEmoji = "✨",
+            requiredLevel = 7,
+            tierLabel = "전설",
+            maxEnhanceLevel = 7,
+            attackPerEnhance = 8,
+            baseEnhanceCost = 130
+        ),
+        Weapon(
+            id = "mythic_galaxy_sword",
+            name = "신화의 우주검",
+            bonusAttack = 80,
+            cost = 1300,
+            description = "Lv.10 마스터 용사를 위한 궁극의 신화 무기!",
+            iconEmoji = "🌌",
+            requiredLevel = 10,
+            tierLabel = "신화",
+            maxEnhanceLevel = 10,
+            attackPerEnhance = 12,
+            baseEnhanceCost = 180
         )
     )
 

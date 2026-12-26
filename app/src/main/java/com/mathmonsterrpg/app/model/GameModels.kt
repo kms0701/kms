@@ -298,7 +298,12 @@ data class Weapon(
     val bonusAttack: Int,
     val cost: Int,
     val description: String,
-    val iconEmoji: String
+    val iconEmoji: String,
+    val requiredLevel: Int = 1,
+    val tierLabel: String = "입문",
+    val maxEnhanceLevel: Int = 3,
+    val attackPerEnhance: Int = 2,
+    val baseEnhanceCost: Int = 20
 )
 
 data class TopicStats(
@@ -313,17 +318,19 @@ enum class HeroHat(
     val id: String,
     val displayName: String,
     val emoji: String,
-    val cost: Int
+    val cost: Int,
+    val requiredLevel: Int = 1,
+    val bonusAttack: Int = 0
 ) {
-    NONE("none", "기본(없음)", "🐾", 0),
-    RIBBON("ribbon", "핑크 리본", "🎀", 30),
-    FLOWER("flower", "봄꽃 핀", "🌸", 45),
-    BASEBALL_CAP("baseball_cap", "빨간 야구모자", "🧢", 60),
-    STAR_BAND("star_band", "별빛 머리띠", "⭐", 70),
-    EXPLORER_HELMET("explorer_helmet", "탐험가 헬멧", "⛑️", 90),
-    WIZARD_HAT("wizard_hat", "마법사 모자", "🎩", 110),
-    ANGEL_HALO("angel_halo", "천사 링", "😇", 140),
-    CROWN("crown", "황금 왕관", "👑", 160);
+    NONE("none", "기본(없음)", "🐾", 0, 1, 0),
+    RIBBON("ribbon", "핑크 리본", "🎀", 30, 1, 1),
+    FLOWER("flower", "봄꽃 핀", "🌸", 45, 1, 1),
+    BASEBALL_CAP("baseball_cap", "빨간 야구모자", "🧢", 60, 2, 2),
+    STAR_BAND("star_band", "별빛 머리띠", "⭐", 70, 3, 3),
+    EXPLORER_HELMET("explorer_helmet", "탐험가 헬멧", "⛑️", 90, 4, 4),
+    WIZARD_HAT("wizard_hat", "마법사 모자", "🎩", 110, 5, 5),
+    ANGEL_HALO("angel_halo", "천사 링", "😇", 140, 7, 7),
+    CROWN("crown", "황금 왕관", "👑", 160, 9, 10);
 
     companion object {
         fun fromId(id: String): HeroHat = entries.find { it.id == id } ?: NONE
@@ -334,13 +341,15 @@ enum class HeroFaceAccessory(
     val id: String,
     val displayName: String,
     val emoji: String,
-    val cost: Int
+    val cost: Int,
+    val requiredLevel: Int = 1,
+    val bonusAttack: Int = 0
 ) {
-    NONE("none", "기본(없음)", "😊", 0),
-    ROUND_GLASSES("round_glasses", "동그리 안경", "👓", 35),
-    SUNGLASSES("sunglasses", "멋쟁이 선글라스", "🕶️", 55),
-    HEART_CHEEK("heart_cheek", "하트 볼터치", "💖", 50),
-    STAR_STICKER("star_sticker", "반짝 별 스티커", "✨", 65);
+    NONE("none", "기본(없음)", "😊", 0, 1, 0),
+    ROUND_GLASSES("round_glasses", "동그리 안경", "👓", 35, 1, 1),
+    HEART_CHEEK("heart_cheek", "하트 볼터치", "💖", 50, 2, 2),
+    SUNGLASSES("sunglasses", "멋쟁이 선글라스", "🕶️", 55, 3, 3),
+    STAR_STICKER("star_sticker", "반짝 별 스티커", "✨", 65, 5, 4);
 
     companion object {
         fun fromId(id: String): HeroFaceAccessory = entries.find { it.id == id } ?: NONE
@@ -431,6 +440,7 @@ data class PlayerProgress(
     val maxStageReached: Int = 1,
     val equippedWeaponId: String = "wood_sword",
     val ownedWeaponIds: Set<String> = setOf("wood_sword"),
+    val weaponEnhancements: Map<String, Int> = emptyMap(),
     val defeatedMonsterCounts: Map<String, Int> = emptyMap(),
     val totalSolved: Int = 0,
     val totalCorrect: Int = 0,
@@ -458,8 +468,20 @@ data class PlayerProgress(
     val equippedWeapon: Weapon
         get() = GameData.weapons.find { it.id == equippedWeaponId } ?: GameData.weapons.first()
 
+    fun weaponEnhanceLevel(weaponId: String): Int =
+        (weaponEnhancements[weaponId] ?: 0).coerceAtLeast(0)
+
+    fun effectiveWeaponAttack(weapon: Weapon): Int =
+        weapon.bonusAttack + weaponEnhanceLevel(weapon.id) * weapon.attackPerEnhance
+
+    fun nextEnhanceCost(weapon: Weapon): Int =
+        weapon.baseEnhanceCost * (weaponEnhanceLevel(weapon.id) + 1)
+
     val totalAttack: Int
-        get() = baseAttack + equippedWeapon.bonusAttack
+        get() = baseAttack +
+            effectiveWeaponAttack(equippedWeapon) +
+            equippedHat.bonusAttack +
+            equippedFaceAccessory.bonusAttack
 
     val overallAccuracyPercent: Int
         get() = if (totalSolved == 0) 0 else (totalCorrect * 100) / totalSolved

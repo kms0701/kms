@@ -110,4 +110,35 @@ class MathProblemGeneratorTest {
         }
         assertEquals(57, GameData.allMonsters.size)
     }
+
+    @Test
+    fun levelTieredItemsAndWeaponEnhancementWork() {
+        val wood = GameData.weapons.first { it.id == "wood_sword" }
+        val wand = GameData.weapons.first { it.id == "star_wand" }
+        val mythic = GameData.weapons.first { it.id == "mythic_galaxy_sword" }
+
+        assertEquals(1, wood.requiredLevel)
+        assertEquals(3, wand.requiredLevel)
+        assertEquals(10, mythic.requiredLevel)
+        assertTrue(mythic.maxEnhanceLevel > wand.maxEnhanceLevel)
+        assertTrue(mythic.attackPerEnhance > wood.attackPerEnhance)
+
+        val base = PlayerProgress(
+            level = 3,
+            equippedWeaponId = wand.id,
+            ownedWeaponIds = setOf(wood.id, wand.id),
+            equippedHat = HeroHat.STAR_BAND,
+            equippedFaceAccessory = HeroFaceAccessory.SUNGLASSES
+        )
+        assertEquals(wand.bonusAttack, base.effectiveWeaponAttack(wand))
+        assertEquals(wand.baseEnhanceCost, base.nextEnhanceCost(wand))
+
+        val enhanced = base.copy(weaponEnhancements = mapOf(wand.id to 2))
+        assertEquals(wand.bonusAttack + 2 * wand.attackPerEnhance, enhanced.effectiveWeaponAttack(wand))
+        assertEquals(wand.baseEnhanceCost * 3, enhanced.nextEnhanceCost(wand))
+        assertEquals(
+            base.totalAttack + 2 * wand.attackPerEnhance,
+            enhanced.totalAttack
+        )
+    }
 }

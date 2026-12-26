@@ -111,6 +111,16 @@ class GameRepository(context: Context) {
                 }
             }
 
+            val enhancementsMap = mutableMapOf<String, Int>()
+            val enhancementsObj = json.optJSONObject("weaponEnhancements")
+            if (enhancementsObj != null) {
+                val keys = enhancementsObj.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    enhancementsMap[key] = enhancementsObj.optInt(key, 0).coerceAtLeast(0)
+                }
+            }
+
             PlayerProgress(
                 heroName = json.optString("heroName", ""),
                 selectedHero = HeroCharacter.fromId(json.optString("selectedHero", "cat")),
@@ -130,6 +140,7 @@ class GameRepository(context: Context) {
                 maxStageReached = json.optInt("maxStageReached", 1).coerceAtLeast(1),
                 equippedWeaponId = json.optString("equippedWeaponId", "wood_sword"),
                 ownedWeaponIds = ownedWeapons,
+                weaponEnhancements = enhancementsMap,
                 defeatedMonsterCounts = defeatedMap,
                 totalSolved = json.optInt("totalSolved", 0),
                 totalCorrect = json.optInt("totalCorrect", 0),
@@ -170,6 +181,9 @@ class GameRepository(context: Context) {
             put("maxStageReached", progress.maxStageReached)
             put("equippedWeaponId", progress.equippedWeaponId)
             put("ownedWeaponIds", JSONArray(progress.ownedWeaponIds.toList()))
+            put("weaponEnhancements", JSONObject().apply {
+                progress.weaponEnhancements.forEach { (id, lv) -> put(id, lv) }
+            })
             put("defeatedMonsterCounts", JSONObject().apply {
                 progress.defeatedMonsterCounts.forEach { (id, count) -> put(id, count) }
             })
