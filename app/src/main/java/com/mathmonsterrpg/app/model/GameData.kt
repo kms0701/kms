@@ -237,6 +237,28 @@ object GameData {
             goldReward = 30,
             primaryColorHex = 0xFF8B5CF6,
             accentColorHex = 0xFFFDE047
+        ),
+        MonsterTemplate(
+            id = "sci_magnet_crab",
+            name = "자석 집게게",
+            type = MonsterType.SCI_MAGNET_CRAB,
+            description = "빨간 N극과 파란 S극 집게를 딱딱 부딪쳐요!",
+            baseHp = 60,
+            expReward = 34,
+            goldReward = 26,
+            primaryColorHex = 0xFFEF4444,
+            accentColorHex = 0xFF3B82F6
+        ),
+        MonsterTemplate(
+            id = "sci_cloud_puff",
+            name = "구름 뭉게",
+            type = MonsterType.SCI_CLOUD_PUFF,
+            description = "하늘에 둥실 떠서 번개 과학 퀴즈를 내요!",
+            baseHp = 74,
+            expReward = 42,
+            goldReward = 32,
+            primaryColorHex = 0xFFE2E8F0,
+            accentColorHex = 0xFFFACC15
         )
     )
 
@@ -300,6 +322,39 @@ object GameData {
             goldReward = 25,
             primaryColorHex = 0xFFFACC15,
             accentColorHex = 0xFF1E293B
+        ),
+        MonsterTemplate(
+            id = "eng_book_worm",
+            name = "책벌레 딕션",
+            type = MonsterType.ENG_BOOK_WORM,
+            description = "두꺼운 영어 사전을 통째로 외우는 꼬마 벌레!",
+            baseHp = 64,
+            expReward = 36,
+            goldReward = 28,
+            primaryColorHex = 0xFF10B981,
+            accentColorHex = 0xFFFEF08A
+        ),
+        MonsterTemplate(
+            id = "eng_pencil_knight",
+            name = "연필 기사",
+            type = MonsterType.ENG_PENCIL_KNIGHT,
+            description = "뾰족한 노란 연필 투구를 쓴 씩씩한 영어 기사!",
+            baseHp = 72,
+            expReward = 40,
+            goldReward = 32,
+            primaryColorHex = 0xFFF59E0B,
+            accentColorHex = 0xFFF472B6
+        ),
+        MonsterTemplate(
+            id = "eng_star_parrot",
+            name = "앵무새 토커",
+            type = MonsterType.ENG_STAR_PARROT,
+            description = "알록달록 깃털로 영어 문장을 따라 말해요!",
+            baseHp = 82,
+            expReward = 46,
+            goldReward = 36,
+            primaryColorHex = 0xFFEF4444,
+            accentColorHex = 0xFF38BDF8
         )
     )
 
@@ -315,6 +370,18 @@ object GameData {
             isBoss = true,
             primaryColorHex = 0xFFEC4899,
             accentColorHex = 0xFFFACC15
+        ),
+        MonsterTemplate(
+            id = "boss_shakespeare_cat",
+            name = "영문학 마법사",
+            type = MonsterType.BOSS_SHAKESPEARE_CAT,
+            description = "마법 깃펜으로 영어 주문을 외우는 전설 보스!",
+            baseHp = 185,
+            expReward = 145,
+            goldReward = 135,
+            isBoss = true,
+            primaryColorHex = 0xFF7C3AED,
+            accentColorHex = 0xFFFDE047
         )
     )
 
@@ -351,6 +418,39 @@ object GameData {
             goldReward = 26,
             primaryColorHex = 0xFFDC2626,
             accentColorHex = 0xFFFACC15
+        ),
+        MonsterTemplate(
+            id = "hanja_ink_slime",
+            name = "먹물 방울이",
+            type = MonsterType.HANJA_INK_SLIME,
+            description = "벼루에서 통통 튀어나온 까만 먹물 슬라임!",
+            baseHp = 66,
+            expReward = 38,
+            goldReward = 30,
+            primaryColorHex = 0xFF1E293B,
+            accentColorHex = 0xFF94A3B8
+        ),
+        MonsterTemplate(
+            id = "hanja_bamboo_turtle",
+            name = "죽간 거북",
+            type = MonsterType.HANJA_BAMBOO_TURTLE,
+            description = "대나무 책 등껍질을 메고 다니는 지혜 거북!",
+            baseHp = 76,
+            expReward = 44,
+            goldReward = 34,
+            primaryColorHex = 0xFF15803D,
+            accentColorHex = 0xFFD9F99D
+        ),
+        MonsterTemplate(
+            id = "hanja_cloud_crane",
+            name = "구름 학선인",
+            type = MonsterType.HANJA_CLOUD_CRANE,
+            description = "하얀 날개로 사자성어를 전하는 우아한 학!",
+            baseHp = 86,
+            expReward = 50,
+            goldReward = 40,
+            primaryColorHex = 0xFFF8FAFC,
+            accentColorHex = 0xFFEF4444
         )
     )
 
@@ -365,6 +465,18 @@ object GameData {
             goldReward = 105,
             isBoss = true,
             primaryColorHex = 0xFF0D9488,
+            accentColorHex = 0xFFFACC15
+        ),
+        MonsterTemplate(
+            id = "boss_phoenix_sage",
+            name = "주작 대선사",
+            type = MonsterType.BOSS_PHOENIX_SAGE,
+            description = "황금 불꽃 날개를 펼치는 전설의 한자 주작 보스!",
+            baseHp = 200,
+            expReward = 160,
+            goldReward = 150,
+            isBoss = true,
+            primaryColorHex = 0xFFEA580C,
             accentColorHex = 0xFFFACC15
         )
     )
@@ -402,6 +514,28 @@ object GameData {
             goldReward = 26,
             primaryColorHex = 0xFF1E293B,
             accentColorHex = 0xFFF97316
+        ),
+        MonsterTemplate(
+            id = "ani_koala_nap",
+            name = "졸린 코알라",
+            type = MonsterType.ANI_KOALA_NAP,
+            description = "유칼립투스 나무를 꼭 안고 있는 귀여운 코알라!",
+            baseHp = 68,
+            expReward = 38,
+            goldReward = 30,
+            primaryColorHex = 0xFF94A3B8,
+            accentColorHex = 0xFFE2E8F0
+        ),
+        MonsterTemplate(
+            id = "ani_dolphin_splash",
+            name = "파도 돌고래",
+            type = MonsterType.ANI_DOLPHIN_SPLASH,
+            description = "시원한 바다를 점프하는 똑똑한 돌고래 친구!",
+            baseHp = 78,
+            expReward = 44,
+            goldReward = 35,
+            primaryColorHex = 0xFF38BDF8,
+            accentColorHex = 0xFFE0F2FE
         )
     )
 
@@ -417,6 +551,18 @@ object GameData {
             isBoss = true,
             primaryColorHex = 0xFFFBBF24,
             accentColorHex = 0xFFB45309
+        ),
+        MonsterTemplate(
+            id = "boss_whale_titan",
+            name = "대왕고래 제왕",
+            type = MonsterType.BOSS_WHALE_TITAN,
+            description = "거대한 물기둥을 뿜는 바다 최강의 동물 보스!",
+            baseHp = 195,
+            expReward = 155,
+            goldReward = 145,
+            isBoss = true,
+            primaryColorHex = 0xFF1D4ED8,
+            accentColorHex = 0xFF38BDF8
         )
     )
 
@@ -453,6 +599,28 @@ object GameData {
             goldReward = 28,
             primaryColorHex = 0xFF6366F1,
             accentColorHex = 0xFFFDE047
+        ),
+        MonsterTemplate(
+            id = "cap_airplane_jet",
+            name = "세계 비행기",
+            type = MonsterType.CAP_AIRPLANE_JET,
+            description = "구름을 뚫고 전 세계 수도로 날아가는 제트기!",
+            baseHp = 70,
+            expReward = 40,
+            goldReward = 32,
+            primaryColorHex = 0xFF0EA5E9,
+            accentColorHex = 0xFFFFFFFF
+        ),
+        MonsterTemplate(
+            id = "cap_pyramid_sphinx",
+            name = "피라미드 스핑크스",
+            type = MonsterType.CAP_PYRAMID_SPHINX,
+            description = "황금 피라미드 수수께끼를 내는 고대 수호자!",
+            baseHp = 82,
+            expReward = 48,
+            goldReward = 38,
+            primaryColorHex = 0xFFEAB308,
+            accentColorHex = 0xFF92400E
         )
     )
 
@@ -468,6 +636,18 @@ object GameData {
             isBoss = true,
             primaryColorHex = 0xFF2563EB,
             accentColorHex = 0xFFFACC15
+        ),
+        MonsterTemplate(
+            id = "boss_eiffel_knight",
+            name = "세계 유산 수호자",
+            type = MonsterType.BOSS_EIFFEL_KNIGHT,
+            description = "전 세계 명소와 수도를 지키는 황금 탑 보스!",
+            baseHp = 210,
+            expReward = 170,
+            goldReward = 160,
+            isBoss = true,
+            primaryColorHex = 0xFFD97706,
+            accentColorHex = 0xFFFDE047
         )
     )
 

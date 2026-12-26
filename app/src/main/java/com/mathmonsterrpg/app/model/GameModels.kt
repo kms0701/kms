@@ -225,33 +225,49 @@ enum class MonsterType {
     BOSS_KING_SLIME,
     BOSS_MATH_LORD,
     BOSS_COSMIC_DRAGON,
-    // 과학 몬스터 6종
+    // 과학 몬스터 8종
     SCI_ATOM_SPARK,
     SCI_FLASK_SLIME,
     SCI_LEAF_SPIRIT,
     SCI_PLANET_GOLEM,
+    SCI_MAGNET_CRAB,
+    SCI_CLOUD_PUFF,
     BOSS_CYBER_BOT,
     BOSS_GALAXY_NOVA,
-    // 영어 몬스터 4종
+    // 영어 몬스터 8종
     ENG_ABC_CUBE,
     ENG_WORD_OWL,
     ENG_SPELLING_BEE,
+    ENG_BOOK_WORM,
+    ENG_PENCIL_KNIGHT,
+    ENG_STAR_PARROT,
     BOSS_GRAMMAR_KING,
-    // 한자 몬스터 4종
+    BOSS_SHAKESPEARE_CAT,
+    // 한자 몬스터 8종
     HANJA_BRUSH_GHOST,
     HANJA_SCROLL_FOX,
     HANJA_LANTERN,
+    HANJA_INK_SLIME,
+    HANJA_BAMBOO_TURTLE,
+    HANJA_CLOUD_CRANE,
     BOSS_HANJA_DRAGON,
-    // 동물 몬스터 4종
+    BOSS_PHOENIX_SAGE,
+    // 동물 몬스터 7종
     ANI_PANDA_CUB,
     ANI_TIGER_ROAR,
     ANI_PENGUIN_ICE,
+    ANI_KOALA_NAP,
+    ANI_DOLPHIN_SPLASH,
     BOSS_LION_KING,
-    // 수도 몬스터 4종
+    BOSS_WHALE_TITAN,
+    // 수도 몬스터 7종
     CAP_GLOBE_BOT,
     CAP_COMPASS_FOX,
     CAP_PASSPORT_OWL,
-    BOSS_ATLAS_TITAN
+    CAP_AIRPLANE_JET,
+    CAP_PYRAMID_SPHINX,
+    BOSS_ATLAS_TITAN,
+    BOSS_EIFFEL_KNIGHT
 }
 
 data class MonsterTemplate(

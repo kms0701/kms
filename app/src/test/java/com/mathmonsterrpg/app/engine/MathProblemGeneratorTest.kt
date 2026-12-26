@@ -95,6 +95,6 @@ class MathProblemGeneratorTest {
                 assertTrue(p.hint.isNotBlank())
             }
         }
-        assertEquals(34, GameData.allMonsters.size)
+        assertEquals(50, GameData.allMonsters.size)
     }
 }
