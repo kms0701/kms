@@ -162,7 +162,38 @@ class EnglishProblemGenerator(
 
         EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Go(가다)'의 불규칙 과거형은?", "went", listOf("goed", "gone", "going"), "I went to Jeju Island last summer처럼 써요!"),
         EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Experience'의 뜻은?", "경험", listOf("약속", "비밀", "규칙"), "It was a great experience(정말 멋진 경험이었어요)!"),
-        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_EXPR, "빈칸에 알맞은 말: 'She is the ___ student in our class.'", "tallest", listOf("taller", "tall", "more tall"), "정관사 the 뒤에는 가장 ~한을 뜻하는 최상급(-est)을 써요!")
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_EXPR, "빈칸에 알맞은 말: 'She is the ___ student in our class.'", "tallest", listOf("taller", "tall", "more tall"), "정관사 the 뒤에는 가장 ~한을 뜻하는 최상급(-est)을 써요!"),
+
+        // 영어 커리큘럼 추가 확충 (+24)
+        EnglishQuestionTemplate(1, 1, MathTopic.ENGLISH_VOCAB, "'Sun'의 뜻은 무엇일까요?", "태양(해)", listOf("달", "별", "비"), "하늘에서 반짝이는 '해(Sun)'예요!"),
+        EnglishQuestionTemplate(1, 1, MathTopic.ENGLISH_VOCAB, "'Fish'의 뜻은 무엇일까요?", "물고기", listOf("새", "토끼", "사자"), "물속을 헤엄치는 '물고기(Fish)'예요!"),
+        EnglishQuestionTemplate(1, 1, MathTopic.ENGLISH_VOCAB, "'Green'은 어떤 색깔일까요?", "초록색", listOf("빨간색", "파란색", "노란색"), "나뭇잎과 풀밭 색깔 '초록색'이에요!"),
+        EnglishQuestionTemplate(1, 1, MathTopic.ENGLISH_EXPR, "고마움을 표현할 때 쓰는 영어 인사는?", "Thank you!", listOf("I'm sorry!", "Good night!", "Sit down!"), "상대방이 'You're welcome(천만에요)'이라고 답해 줘요!"),
+
+        EnglishQuestionTemplate(2, 2, MathTopic.ENGLISH_VOCAB, "'School'의 뜻은?", "학교", listOf("병원", "시장", "바다"), "친구들과 공부하는 '학교(School)'예요!"),
+        EnglishQuestionTemplate(2, 2, MathTopic.ENGLISH_VOCAB, "'Happy'의 반대말은?", "Sad", listOf("Good", "Big", "Fast"), "Happy(행복한)의 반대말은 '슬픈(Sad)'이에요!"),
+        EnglishQuestionTemplate(2, 2, MathTopic.ENGLISH_VOCAB, "'Winter'는 어느 계절일까요?", "겨울", listOf("봄", "여름", "가을"), "눈이 내리고 추운 계절 '겨울(Winter)'이에요!"),
+        EnglishQuestionTemplate(2, 2, MathTopic.ENGLISH_EXPR, "'Nice to meet you.'의 뜻은?", "만나서 반가워요.", listOf("안녕히 가세요.", "이름이 뭐예요?", "미안해요."), "처음 만난 사람에게 반갑게 건네는 인사예요!"),
+
+        EnglishQuestionTemplate(3, 3, MathTopic.ENGLISH_VOCAB, "'Friday'는 무슨 요일일까요?", "금요일", listOf("월요일", "수요일", "일요일"), "목요일(Thursday) 다음은 즐거운 '금요일(Friday)'이에요!"),
+        EnglishQuestionTemplate(3, 3, MathTopic.ENGLISH_VOCAB, "'Kitchen'은 집 안의 어느 공간일까요?", "부엌(주방)", listOf("침실", "화장실", "거실"), "맛있는 요리를 만드는 '부엌(Kitchen)'이에요!"),
+        EnglishQuestionTemplate(3, 3, MathTopic.ENGLISH_VOCAB, "'Cloudy'는 어떤 날씨일까요?", "흐린", listOf("맑은", "눈 오는", "더운"), "Cloud(구름)에 y를 붙여 '구름 낀·흐린'이 돼요!"),
+        EnglishQuestionTemplate(3, 3, MathTopic.ENGLISH_EXPR, "'Do you like apples?'에 '아니, 안 좋아해'라고 답하려면?", "No, I don't.", listOf("No, I am not.", "No, I can't.", "Yes, I don't."), "Do로 물으면 do / don't로 대답해요!"),
+
+        EnglishQuestionTemplate(4, 4, MathTopic.ENGLISH_VOCAB, "'Hospital'의 뜻은?", "병원", listOf("박물관", "도서관", "우체국"), "아플 때 의사 선생님을 만나는 '병원'이에요!"),
+        EnglishQuestionTemplate(4, 4, MathTopic.ENGLISH_VOCAB, "'Expensive'의 뜻은?", "비싼", listOf("싼", "빠른", "가벼운"), "반대말은 '싼(Cheap)'이에요!"),
+        EnglishQuestionTemplate(4, 4, MathTopic.ENGLISH_VOCAB, "'Vegetable'의 뜻은?", "채소(야채)", listOf("과일", "고기", "과자"), "당근·브로콜리·배추 같은 건강한 '채소'를 뜻해요!"),
+        EnglishQuestionTemplate(4, 4, MathTopic.ENGLISH_EXPR, "'How much is this bag?'은 무엇을 묻는 말일까요?", "이 가방은 얼마인가요?", listOf("이 가방은 누구 것인가요?", "가방이 어디에 있나요?", "가방이 몇 개인가요?"), "How much는 가격을 물어볼 때 쓰는 표현이에요!"),
+
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_VOCAB, "'Future'의 뜻은?", "미래", listOf("과거", "현재", "비밀"), "앞으로 다가올 '미래(Future)'를 뜻해요!"),
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_VOCAB, "'Protect'의 뜻은?", "보호하다·지키다", listOf("파괴하다", "잊어버리다", "빌리다"), "Protect nature(자연을 보호하다)처럼 써요!"),
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_VOCAB, "'Different'의 반대말은?", "Same", listOf("Hard", "Long", "Dark"), "Different(다른)의 반대말은 '같은(Same)'이에요!"),
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_EXPR, "'What are you doing now?'에 알맞은 대답은?", "I am reading a book.", listOf("I read a book yesterday.", "I will read a book.", "I can read a book."), "현재진행형(be + ~ing)으로 지금 하는 일을 대답해요!"),
+
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Eat(먹다)'의 불규칙 과거형은?", "ate", listOf("eated", "eaten", "eating"), "I ate bibimbap for lunch(점심으로 비빔밥을 먹었어요)!"),
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Important'의 뜻은?", "중요한", listOf("지루한", "위험한", "어두운"), "Health is very important(건강은 매우 중요해요)!"),
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Volunteer'의 뜻은?", "자원봉사자·봉사하다", listOf("운동선수", "과학자", "관광객"), "대가 없이 이웃을 돕는 '자원봉사'를 뜻해요!"),
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_EXPR, "빈칸에 알맞은 말: 'We ___ going to visit Busan next week.'", "are", listOf("is", "am", "was"), "주어가 복수 We이고 미래 계획(be going to)이므로 are를 써요!")
     )
 
     private val byGrade: Map<Int, List<EnglishQuestionTemplate>> = (1..6).associateWith { g ->

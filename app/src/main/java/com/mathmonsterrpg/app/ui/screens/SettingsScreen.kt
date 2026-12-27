@@ -370,7 +370,7 @@ fun SettingsScreen(
                                 color = TextDark
                             )
                             Text(
-                                text = "• 콘텐츠: ${HeroCharacter.entries.size}종 캐릭터 · ${GameData.allMonsters.size}종 몬스터 · ${GameData.weapons.size}종 무기 · 1,396+ 커리큘럼 문제",
+                                text = "• 콘텐츠: ${HeroCharacter.entries.size}종 캐릭터 · ${GameData.allMonsters.size}종 몬스터 · ${GameData.weapons.size}종 무기 · 1,730+ 커리큘럼 문제",
                                 fontSize = 12.sp,
                                 color = TextDark
                             )

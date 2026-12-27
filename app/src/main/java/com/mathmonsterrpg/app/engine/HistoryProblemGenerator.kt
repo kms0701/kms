@@ -186,7 +186,38 @@ class HistoryProblemGenerator(
         HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "1988년 대한민국 서울에서 열려 냉전 시대 동서 진영이 함께 참여한 세계인의 스포츠 축제는?", "서울 올림픽", listOf("평창 동계올림픽", "한일 월드컵", "부산 아시안게임"), "'손에 손잡고' 주제가와 호돌이 마스코트로 세계에 한국을 알렸어요!"),
         HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "1945년 제2차 세계대전이 끝난 뒤 세계 평화와 국제 협력을 위해 창설된 국제기구는?", "국제 연합(UN)", listOf("유럽 연합(EU)", "아세안(ASEAN)", "국제 올림픽 위원회(IOC)"), "전쟁을 막고 인권과 평화를 지키기 위해 전 세계 나라가 모였어요!"),
         HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "1989년 동독과 서독을 가로막던 장벽이 무너지며 냉전 종식과 독일 통일의 상징이 된 사건은?", "베를린 장벽 붕괴", listOf("프랑스 혁명", "산업 혁명", "미국 독립 혁명"), "28년간 갈라져 있던 독일 시민들이 평화롭게 하나가 되었어요!"),
-        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_FIGURE, "대한민국 최초의 여성 비행사이자 독립운동가로 하늘을 날며 독립을 꿈꾼 인물은?", "권기옥", listOf("유관순", "신사임당", "김만덕"), "대한민국 임시정부의 지원으로 비행학교를 졸업해 독립군에 힘썼어요!")
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_FIGURE, "대한민국 최초의 여성 비행사이자 독립운동가로 하늘을 날며 독립을 꿈꾼 인물은?", "권기옥", listOf("유관순", "신사임당", "김만덕"), "대한민국 임시정부의 지원으로 비행학교를 졸업해 독립군에 힘썼어요!"),
+
+        // 역사·인물 추가 확충 (+24)
+        HistoryQuestionTemplate(1, 1, MathTopic.HISTORY_FIGURE, "우리나라 최초의 국가인 고조선을 세운 건국 시조는 누구일까요?", "단군왕검", listOf("주몽", "왕건", "이성계"), "널리 인간을 이롭게 한다는 '홍익인간'의 이념으로 나라를 세웠어요!"),
+        HistoryQuestionTemplate(1, 1, MathTopic.HISTORY_EVENT, "조선 시대 왕이 살며 나라를 다스리던 서울의 대표적인 궁궐은?", "경복궁", listOf("불국사", "첨성대", "수원 화성"), "광화문을 지나 들어가면 웅장한 근정전이 있어요!"),
+        HistoryQuestionTemplate(1, 1, MathTopic.HISTORY_FIGURE, "임진왜란 때 거북선과 학익진 전법으로 우리나라 바다를 지킨 장군은?", "이순신", listOf("강감찬", "김유신", "을지문덕"), "한산도 대첩과 명량 해전에서 기적 같은 승리를 거두셨어요!"),
+        HistoryQuestionTemplate(1, 1, MathTopic.HISTORY_EVENT, "우리나라 옛날 왕들이 살던 곳으로 지붕에 기와를 얹어 지은 전통 집은?", "한옥(기와집)", listOf("이글루", "게르", "피라미드"), "여름에는 시원한 대청마루, 겨울에는 따뜻한 온돌이 있어요!"),
+
+        HistoryQuestionTemplate(2, 2, MathTopic.HISTORY_FIGURE, "세종대왕 때 해시계 '앙부일구'와 물시계 '자격루'를 발명한 천재 과학자는?", "장영실", listOf("허준", "김정호", "정약용"), "노비 신분이었지만 뛰어난 재능을 인정받아 훌륭한 발명품을 많이 남겼어요!"),
+        HistoryQuestionTemplate(2, 2, MathTopic.HISTORY_FIGURE, "어린이날을 만들고 어린이 잡지 '어린이'를 펴낸 어린이 사랑 운동가는?", "방정환", listOf("안중근", "김구", "윤봉길"), "'어린이'라는 높임말을 널리 퍼뜨리신 소파 방정환 선생님이에요!"),
+        HistoryQuestionTemplate(2, 2, MathTopic.HISTORY_FIGURE, "전구와 축음기 등 1,000개가 넘는 발명품을 남긴 '발명왕'은?", "토머스 에디슨", listOf("아이작 뉴턴", "갈릴레이", "라이트 형제"), "'천재는 1%의 영감과 99%의 노력'이라는 명언을 남겼어요!"),
+        HistoryQuestionTemplate(2, 2, MathTopic.HISTORY_EVENT, "신라 시대 경주에 세워져 밤하늘의 별을 관찰하던 동양에서 가장 오래된 천문대는?", "첨성대", listOf("다보탑", "석굴암", "미륵사지 석탑"), "선덕여왕 때 돌을 정교하게 쌓아 만든 아름다운 천문대예요!"),
+
+        HistoryQuestionTemplate(3, 3, MathTopic.HISTORY_FIGURE, "고구려를 세운 건국 시조로 활을 아주 잘 쏘았던 인물은?", "주몽(동명성왕)", listOf("온조", "박혁거세", "김수로"), "부여에서 내려와 졸본에 고구려를 세웠어요!"),
+        HistoryQuestionTemplate(3, 3, MathTopic.HISTORY_FIGURE, "고려 시대 거란의 침략을 귀주 대첩에서 크게 물리친 명장은?", "강감찬", listOf("이순신", "계백", "장보고"), "흥화진과 귀주에서 지혜로운 전술로 나라를 지켰어요!"),
+        HistoryQuestionTemplate(3, 3, MathTopic.HISTORY_FIGURE, "세계 최초로 동력 비행기를 만들어 하늘을 나는 꿈을 이룬 미국의 형제는?", "라이트 형제", listOf("에디슨", "벨", "포드"), "1903년 키티호크 언덕에서 인류 최초의 동력 비행에 성공했어요!"),
+        HistoryQuestionTemplate(3, 3, MathTopic.HISTORY_EVENT, "신라의 승려 혜초가 인도와 중앙아시아를 여행하고 남긴 귀중한 여행기는?", "왕오천축국전", listOf("삼국사기", "삼국유사", "동의보감"), "8세기 서역과 인도의 모습을 생생하게 기록한 세계적 자료예요!"),
+
+        HistoryQuestionTemplate(4, 4, MathTopic.HISTORY_FIGURE, "조선 시대 수원 화성을 설계하고 무거운 돌을 들어 올리는 '거중기'를 만든 실학자는?", "정약용(다산)", listOf("김홍도", "이황", "이이"), "목민심서 등 500여 권의 책을 남긴 조선 후기 대표 실학자예요!"),
+        HistoryQuestionTemplate(4, 4, MathTopic.HISTORY_FIGURE, "평생 전국을 직접 걸어 다니며 정밀한 우리나라 지도 '대동여지도'를 만든 지리학자는?", "김정호", listOf("장영실", "허준", "박지원"), "10리마다 눈금을 표시해 거리까지 알 수 있는 목판 지도를 만들었어요!"),
+        HistoryQuestionTemplate(4, 4, MathTopic.HISTORY_FIGURE, "방사성 원소 라듐과 폴로늄을 발견해 여성 최초로 노벨상을 두 번 받은 과학자는?", "마리 퀴리", listOf("나이팅게일", "헬렌 켈러", "잔 다르크"), "물리학상과 화학상을 모두 받은 위대한 과학자예요!"),
+        HistoryQuestionTemplate(4, 4, MathTopic.HISTORY_EVENT, "1377년 고려 청주 흥덕사에서 인쇄되어 세계에서 가장 오래된 금속활자본으로 인정받은 책은?", "직지심체요절(직지)", listOf("팔만대장경", "훈민정음", "조선왕조실록"), "구텐베르크의 금속활자보다 약 70년 앞서 만들어진 자랑스러운 문화유산이에요!"),
+
+        HistoryQuestionTemplate(5, 5, MathTopic.HISTORY_EVENT, "고구려 멸망 후 대조영이 고구려 유민과 말갈족을 이끌고 만주에 세워 '해동성국'이라 불린 나라는?", "발해", listOf("후백제", "태봉", "가야"), "남쪽의 통일신라와 함께 '남북국 시대'를 이루었어요!"),
+        HistoryQuestionTemplate(5, 5, MathTopic.HISTORY_EVENT, "조선 태조부터 철종까지 472년간의 역사를 매일 빠짐없이 기록해 유네스코 세계기록유산에 오른 책은?", "조선왕조실록", listOf("삼국사기", "고려사", "난중일기"), "임금도 함부로 볼 수 없게 해 공정성과 객관성을 지켰어요!"),
+        HistoryQuestionTemplate(5, 5, MathTopic.HISTORY_FIGURE, "조선 후기 상업과 기술 발전을 강조하며 '열하일기'와 '허생전'을 쓴 북학파 실학자는?", "박지원(연암)", listOf("정철", "윤선도", "허균"), "청나라의 선진 문물을 배우자고 주장하며 양반 사회의 모순을 풍자했어요!"),
+        HistoryQuestionTemplate(5, 5, MathTopic.HISTORY_EVENT, "1894년 전봉준을 중심으로 탐관오리의 횡포와 외세 침략에 맞서 일어난 농민 운동은?", "동학 농민 운동", listOf("임오군란", "갑신정변", "을미사변"), "사람이 곧 하늘이라는 평등 정신을 외친 반봉건·반외세 운동이에요!"),
+
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_FIGURE, "1919년 대한민국 임시정부를 이끌며 '나의 소원'에서 높은 문화의 힘을 강조한 독립운동가는?", "백범 김구", listOf("흥선대원군", "이완용", "김옥균"), "평생을 조국의 완전한 자주독립과 통일을 위해 바치셨어요!"),
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "1960년 3·15 부정선거에 항의해 학생과 시민이 일어나 민주주의를 지켜 낸 혁명은?", "4·19 혁명", listOf("3·1 운동", "광복절", "제헌절"), "국민의 힘으로 독재 정권을 무너뜨린 자랑스러운 민주화 역사예요!"),
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "1987년 대통령을 국민이 직접 뽑는 직선제 개헌을 이끌어 낸 전국적 민주화 운동은?", "6월 민주 항쟁", listOf("갑오개혁", "을사늑약", "동학 운동"), "오늘날 우리가 직접 대통령을 뽑을 수 있게 된 결정적 계기예요!"),
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "18세기 영국에서 증기 기관 발명과 공장제 기계 공업으로 인류 생활을 크게 바꾼 사건은?", "산업 혁명", listOf("십자군 전쟁", "르네상스", "지리상의 발견"), "기차·증기선·대량 생산이 시작되며 현대 산업 사회로 나아갔어요!")
     )
 
     private val byGrade: Map<Int, List<HistoryQuestionTemplate>> = (1..6).associateWith { g ->

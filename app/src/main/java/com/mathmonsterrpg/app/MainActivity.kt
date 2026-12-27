@@ -208,7 +208,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
         MiniGameScreen(
             gameType = activeMiniGame,
             onSelectMiniGame = { viewModel.startMiniGame(it) },
-            onWinMiniGame = { g, e -> viewModel.completeMiniGame(g, e) },
+            onWinMiniGame = { g, e, p -> viewModel.completeMiniGame(g, e, p) },
             onTapSound = { viewModel.playMiniGameTap() },
             onCorrectSound = { viewModel.playMiniGameCorrect() },
             onWrongSound = { viewModel.playMiniGameWrong() },

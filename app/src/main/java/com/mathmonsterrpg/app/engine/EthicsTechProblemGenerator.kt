@@ -124,7 +124,68 @@ class EthicsTechProblemGenerator(
         EthicsTechQuestionTemplate(6, 6, MathTopic.TECH_CODING, "로봇이 주변의 빛·소리·거리·온도 같은 외부 정보를 감지하기 위해 사용하는 부품은?", "센서(Sensor)", listOf("바퀴", "나사", "케이스"), "초음파 센서로 장애물을 피하고 빛 센서로 어두우면 불을 켜요!"),
         EthicsTechQuestionTemplate(6, 6, MathTopic.ETHICS_QUIZ, "공정한 무역을 통해 개발도상국 생산자에게 정당한 대가를 지불하는 윤리적 소비 운동은?", "공정 무역", listOf("불공정 거래", "덤핑 판매", "독점 거래"), "초콜릿·커피 생산 농민의 정당한 노동 대가와 아동 노동 금지를 지켜요!"),
         EthicsTechQuestionTemplate(6, 6, MathTopic.TECH_CODING, "디지털 기기에서 화면을 구성하는 가장 작은 점의 단위를 무엇이라 할까요?", "픽셀(Pixel)", listOf("바이트", "헤르츠", "볼트"), "픽셀 수가 많을수록 사진과 화면이 더 선명하고 고화질로 보여요!"),
-        EthicsTechQuestionTemplate(6, 6, MathTopic.ETHICS_QUIZ, "갈등이나 폭력 없이 서로의 인권과 다양성을 존중하며 공존하는 평화를 이루기 위한 자세는?", "대화와 연대, 비폭력 실천", listOf("힘으로 제압하기", "다름을 배척하기", "무관심으로 일관하기"), "일상 속 작은 배려와 평화로운 소통이 세계 평화의 시작이에요!")
+        EthicsTechQuestionTemplate(6, 6, MathTopic.ETHICS_QUIZ, "갈등이나 폭력 없이 서로의 인권과 다양성을 존중하며 공존하는 평화를 이루기 위한 자세는?", "대화와 연대, 비폭력 실천", listOf("힘으로 제압하기", "다름을 배척하기", "무관심으로 일관하기"), "일상 속 작은 배려와 평화로운 소통이 세계 평화의 시작이에요!"),
+
+        // ── 도덕·실과·코딩 커리큘럼 +50% 추가 (+48문제, 학년별 8문제) ──
+        // 1학년 (+8)
+        EthicsTechQuestionTemplate(1, 1, MathTopic.TECH_CODING, "비 오는 날 우산을 쓰고 걸을 때 차가 잘 보이도록 돕는 가장 안전한 우산은?", "투명 우산 또는 밝은 노란 우산", listOf("아주 어두운 검은 우산", "시야를 가리는 큰 우산", "우산 없이 뛰기"), "앞이 잘 보이는 투명 우산과 밝은 색 비옷이 교통사고를 막아줘요!"),
+        EthicsTechQuestionTemplate(1, 1, MathTopic.ETHICS_QUIZ, "교실에서 선생님이 말씀하실 때 바른 듣기 자세는?", "선생님을 바라보며 바르게 앉아 듣는다", listOf("창밖을 보며 떠든다", "의자를 뒤로 젖히며 흔든다", "장난감을 꺼내 논다"), "눈을 맞추고 집중하면 수업 내용이 쏙쏙 들어와요!"),
+        EthicsTechQuestionTemplate(1, 1, MathTopic.TECH_CODING, "놀이터에서 그네를 탈 때 안전을 위해 지켜야 할 규칙은?", "움직이는 그네 앞뒤로 가까이 가지 않는다", listOf("그네 위에서 서서 뛴다", "타고 있는 친구를 세게 민다", "그네가 높이 올라갔을 때 뛰어내린다"), "그네가 완전히 멈춘 뒤에 타고 내려야 안전해요!"),
+        EthicsTechQuestionTemplate(1, 1, MathTopic.ETHICS_QUIZ, "아침에 일어나 가족들과 만났을 때 하는 따뜻한 인사는?", "안녕히 주무셨어요!", listOf("밥 빨리 줘!", "아무 말도 안 한다", "문 쾅 닫고 나간다"), "하루를 기분 좋게 시작하는 고운 인사 예절이에요!"),
+        EthicsTechQuestionTemplate(1, 1, MathTopic.TECH_CODING, "감기나 독감에 걸려 기침이 나올 때 남에게 옮기지 않는 올바른 기침 예절은?", "옷소매 안쪽으로 입과 코를 가리고 기침한다", listOf("손바닥에 대고 기침한 뒤 손잡이를 만진다", "친구 얼굴 쪽으로 기침한다", "그냥 허공에 크게 기침한다"), "휴지나 옷소매로 가리고 기침한 뒤 손을 씻어요!"),
+        EthicsTechQuestionTemplate(1, 1, MathTopic.ETHICS_QUIZ, "수업이 끝나고 집에 돌아가기 전 내 자리에서 꼭 해야 할 일은?", "책상과 의자를 정리하고 쓰레기를 치운다", listOf("물건을 바닥에 두고 나간다", "의자를 복도에 둔다", "친구 필통을 숨긴다"), "내 주변을 스스로 정리하는 멋진 습관이에요!"),
+        EthicsTechQuestionTemplate(1, 1, MathTopic.TECH_CODING, "주차된 자동차 뒤쪽이나 사이에서 숨바꼭질을 하면 안 되는 이유는?", "운전자가 작은 어린이를 못 보고 사고가 날 수 있어서", listOf("재미가 없어서", "옷이 더러워져서", "시간이 오래 걸려서"), "주차장과 골목길에서는 절대 차 주변에서 놀지 않아요!"),
+        EthicsTechQuestionTemplate(1, 1, MathTopic.ETHICS_QUIZ, "친구가 슬퍼하거나 울고 있을 때 가장 따뜻한 말은?", "'무슨 일 있어? 내가 옆에 있어 줄게'", listOf("'울보야!'", "'시끄러워'", "'나랑 상관없어'"), "다정한 위로 한마디가 친구에게 큰 힘이 돼요!"),
+
+        // 2학년 (+8)
+        EthicsTechQuestionTemplate(2, 2, MathTopic.TECH_CODING, "계단을 오르내릴 때 넘어지지 않기 위해 지켜야 할 안전 수칙은?", "난간을 잡고 한 칸씩 걸어 다닌다", listOf("두세 칸씩 뛰어내린다", "친구를 뒤에서 밀며 간다", "책을 읽으며 내려간다"), "계단에서 장난치면 크게 다칠 수 있어요!"),
+        EthicsTechQuestionTemplate(2, 2, MathTopic.ETHICS_QUIZ, "가족이나 친구에게 지켜야 할 고운 말 사용 습관은?", "상대방 기분을 생각하며 부드럽고 예의 바른 말을 쓴다", listOf("별명으로 놀린다", "거친 욕설을 따라 한다", "명령하듯 소리친다"), "고운 말은 듣는 사람도 말하는 사람도 행복하게 만들어요!"),
+        EthicsTechQuestionTemplate(2, 2, MathTopic.TECH_CODING, "여름철 폭염(매우 더운 날)에 건강을 지키기 위한 올바른 행동은?", "물을 자주 마시고 한낮 야외 활동을 줄인다", listOf("뙤약볕에서 오래 달린다", "물을 전혀 마시지 않는다", "두꺼운 겨울 옷을 입는다"), "모자를 쓰고 시원한 그늘에서 충분히 쉬어야 해요!"),
+        EthicsTechQuestionTemplate(2, 2, MathTopic.ETHICS_QUIZ, "학교의 책상·화장실·도서 같은 공공 물건을 대하는 바른 태도는?", "내 물건처럼 아끼고 깨끗하게 사용한다", listOf("낙서를 가득 해 둔다", "고장 나든 말든 함부로 다룬다", "집으로 몰래 가져간다"), "다음에 사용할 친구와 후배를 배려하는 마음이에요!"),
+        EthicsTechQuestionTemplate(2, 2, MathTopic.TECH_CODING, "종이류(박스·신문지)를 분리배출할 때 올바른 방법은?", "테이프와 스티커를 떼고 납작하게 접어 배출한다", listOf("음식물이 묻은 채로 넣는다", "비닐과 섞어서 버린다", "물기에 젖게 둔다"), "테이프·스프링 같은 이물질을 제거해야 깨끗이 재활용돼요!"),
+        EthicsTechQuestionTemplate(2, 2, MathTopic.ETHICS_QUIZ, "운동 경기나 보드게임에서 졌을 때 멋진 스포츠맨십 태도는?", "이긴 친구에게 축하하고 다음을 기약한다", listOf("판을 뒤엎고 화낸다", "반칙했다고 억지를 부린다", "친구와 다시는 안 논다"), "결과를 깨끗이 인정하고 최선을 다하는 모습이 진짜 승자예요!"),
+        EthicsTechQuestionTemplate(2, 2, MathTopic.TECH_CODING, "에스컬레이터를 탈 때 지켜야 할 가장 중요한 안전 수칙은?", "손잡이를 잡고 노란 안전선 안에 가만히 서서 탄다", listOf("위에서 뛰어 올라간다", "거꾸로 걸어 내려간다", "손잡이 밖으로 몸을 내민다"), "걷거나 뛰면 넘어져 연쇄 사고가 날 수 있어요!"),
+        EthicsTechQuestionTemplate(2, 2, MathTopic.ETHICS_QUIZ, "스스로 할 수 있는 숙제나 준비물 챙기기를 대하는 바른 태도는?", "매일 저녁 스스로 확인하고 미리 챙긴다", listOf("항상 부모님께 맡긴다", "학교에 가서 친구 것을 빌린다", "안 챙겨도 상관없다"), "스스로 책임지고 준비하는 자주적인 어린이가 멋져요!"),
+
+        // 3학년 (+8)
+        EthicsTechQuestionTemplate(3, 3, MathTopic.ETHICS_QUIZ, "내 잘못이 드러났을 때 변명하지 않고 솔직하게 털어놓는 용기와 관련된 덕목은?", "정직과 책임", listOf("교만", "질투", "무관심"), "거짓말은 또 다른 거짓말을 낳지만 정직은 신뢰를 지켜 줘요!"),
+        EthicsTechQuestionTemplate(3, 3, MathTopic.TECH_CODING, "모르는 사람이 보낸 출처 불명의 링크(URL)나 첨부파일을 받았을 때 올바른 행동은?", "절대 누르지 않고 삭제하거나 어른께 알린다", listOf("궁금하니 바로 눌러 본다", "친구들에게 공유한다", "내 비밀번호를 입력한다"), "악성코드나 스미싱 피해를 막기 위해 함부로 클릭하지 않아요!"),
+        EthicsTechQuestionTemplate(3, 3, MathTopic.ETHICS_QUIZ, "다른 사람의 입장이 되어 생각해 보는 '역지사지'의 실천으로 알맞은 것은?", "내가 당하면 싫을 말이나 장난은 친구에게도 하지 않는다", listOf("내 기분만 중요하게 여긴다", "약한 친구를 놀린다", "내 차례만 챙긴다"), "상대방 마음을 먼저 헤아리면 다툼이 크게 줄어요!"),
+        EthicsTechQuestionTemplate(3, 3, MathTopic.TECH_CODING, "바닷가나 계곡에서 물에 빠진 사람을 발견했을 때 어린이가 해야 할 가장 안전한 행동은?", "직접 뛰어들지 않고 119에 신고하며 주변 어른께 알리고 튜브 등을 던져 준다", listOf("수영해서 바로 혼자 구하러 들어간다", "아무것도 안 하고 지켜본다", "사진을 찍는다"), "직접 뛰어들면 함께 위험해질 수 있어 구조 요청과 부력 물체 전달이 우선이에요!"),
+        EthicsTechQuestionTemplate(3, 3, MathTopic.ETHICS_QUIZ, "시간을 효율적으로 쓰고 해야 할 일을 미루지 않기 위해 세우는 좋은 습관은?", "하루 계획표를 세우고 우선순위를 정해 실천한다", listOf("마감 직전까지 놀기만 한다", "계획 없이 즉흥적으로 산다", "밤늦게까지 자지 않는다"), "해야 할 일과 쉴 시간을 균형 있게 나누면 하루가 알차져요!"),
+        EthicsTechQuestionTemplate(3, 3, MathTopic.TECH_CODING, "겨울철 난방 기구(전기장판·히터)를 안전하게 쓰는 방법은?", "외출 시 전원을 끄고 주변에 타기 쉬운 이불·종이를 두지 않는다", listOf("종이 상자를 히터 위에 올려 둔다", "하루 종일 켜 두고 외출한다", "전선을 꺾어 놓는다"), "화재 예방을 위해 항상 안전 거리를 유지하고 전원을 확인해요!"),
+        EthicsTechQuestionTemplate(3, 3, MathTopic.ETHICS_QUIZ, "친구의 비밀을 들었을 때 지켜야 할 우정의 예절은?", "다른 사람에게 함부로 퍼뜨리지 않고 지켜 준다", listOf("반 단체방에 올린다", "소문을 부풀려 말한다", "놀릴 때 써먹는다"), "비밀을 지켜 줄 때 친구와 깊은 믿음이 생겨요!"),
+        EthicsTechQuestionTemplate(3, 3, MathTopic.TECH_CODING, "온라인에서 다른 사람의 사진이나 영상을 허락 없이 올리면 침해하게 되는 권리는?", "초상권", listOf("참정권", "납세권", "통행권"), "친구의 얼굴이 나온 사진을 올릴 때도 반드시 먼저 허락을 받아야 해요!"),
+
+        // 4학년 (+8)
+        EthicsTechQuestionTemplate(4, 4, MathTopic.ETHICS_QUIZ, "사회적 약자(장애인·노인·어린이)를 위해 계단 옆에 경사로와 점자 블록을 설치하는 것은?", "배려와 인권 보장(배리어 프리)", listOf("불필요한 낭비", "특혜 제공", "규칙 위반"), "모두가 불편 없이 안전하게 이동할 수 있는 따뜻한 사회를 만들어요!"),
+        EthicsTechQuestionTemplate(4, 4, MathTopic.TECH_CODING, "재활용을 실천할 때 '3R' 원칙(Reduce·Reuse·Recycle) 중 쓰레기 발생 자체를 줄이는 것은?", "줄이기(Reduce)", listOf("다시 쓰기(Reuse)", "재활용하기(Recycle)", "태우기"), "일회용 컵 대신 텀블러를 쓰는 것처럼 애초에 쓰레기를 덜 만드는 것이 가장 좋아요!"),
+        EthicsTechQuestionTemplate(4, 4, MathTopic.ETHICS_QUIZ, "다수결로 결정된 학급 규칙이 마음에 들지 않을 때 민주 시민의 바른 태도는?", "우선 규칙을 지키되, 다음 회의에서 합리적인 개선 의견을 제안한다", listOf("혼자 규칙을 어긴다", "회의 결과를 무시한다", "친구들과 싸운다"), "약속된 절차에 따라 의견을 내고 합의된 규칙을 존중해요!"),
+        EthicsTechQuestionTemplate(4, 4, MathTopic.TECH_CODING, "가정에서 가스 누출이 의심될 때 절대 하면 안 되는 위험한 행동은?", "전기 스위치를 켜거나 불꽃(라이터)을 켠다", listOf("창문을 활짝 열어 환기한다", "가스 밸브를 잠근다", "밖으로 대피해 119에 신고한다"), "작은 전기 스파크로도 폭발할 수 있어 환기와 대피가 최우선이에요!"),
+        EthicsTechQuestionTemplate(4, 4, MathTopic.ETHICS_QUIZ, "남의 성공을 시기하기보다 진심으로 축하하고 장점을 배우려는 마음은?", "관용과 열린 마음", listOf("질투심", "편협함", "배타심"), "친구의 좋은 점을 인정하고 배우면 나도 함께 성장해요!"),
+        EthicsTechQuestionTemplate(4, 4, MathTopic.TECH_CODING, "디지털 기기에서 소프트웨어 저작권을 지키며 정당하게 사용하는 방법은?", "정품 소프트웨어를 구매하거나 무료·오픈소스 허가 범위 내에서 사용한다", listOf("불법 복제 파일을 내려받는다", "암호를 뚫어 공짜로 쓴다", "유료 프로그램을 몰래 복사해 판다"), "개발자의 노력을 존중하는 정품 사용이 디지털 시민의 기본이에요!"),
+        EthicsTechQuestionTemplate(4, 4, MathTopic.ETHICS_QUIZ, "전통 문화와 현대 문화를 조화롭게 계승하기 위해 우리가 가져야 할 태도는?", "우리 전통의 소중함을 알고 오늘날에 맞게 창의적으로 발전시킨다", listOf("옛것은 무조건 버린다", "외국 문화만 따라 한다", "새로운 변화를 거부한다"), "전통을 바탕으로 새로운 문화를 창조할 때 세계적으로 빛나요!"),
+        EthicsTechQuestionTemplate(4, 4, MathTopic.TECH_CODING, "화재 초기에 불을 끄는 소화기 사용 순서(안전핀 → 노즐 → 손잡이) 중 가장 먼저 할 일은?", "안전핀을 뽑는다", listOf("손잡이를 먼저 세게 누른다", "소화기를 불 속에 던진다", "호스를 자른다"), "안전핀을 뽑고, 바람을 등진 채 호스를 불쪽으로 향하고, 손잡이를 쥐어 빗자루 쓸듯 뿌려요!"),
+
+        // 5학년 (+8)
+        EthicsTechQuestionTemplate(5, 5, MathTopic.TECH_CODING, "실과에서 바느질할 때 실이 빠지지 않도록 바느질 시작과 끝에 만드는 것은?", "매듭(시작 매듭·마무리 매듭)", listOf("가위질", "다림질", "단추 구멍"), "튼튼하게 매듭을 지어야 꿰맨 옷감이 풀리지 않아요!"),
+        EthicsTechQuestionTemplate(5, 5, MathTopic.TECH_CODING, "6대 영양소 중 체온을 유지하고 농축된 에너지를 저장하며 견과류·식물성 기름에 많은 것은?", "지방", listOf("비타민", "무기질", "물"), "너무 많이 먹으면 비만이 되지만 적당량은 꼭 필요한 영양소예요!"),
+        EthicsTechQuestionTemplate(5, 5, MathTopic.TECH_CODING, "우리 몸의 약 60~70%를 차지하며 영양소를 운반하고 체온을 조절하는 필수 요소는?", "물(수분)", listOf("탄수화물", "단백질", "지방"), "갈증을 느끼기 전에 깨끗한 물을 자주 마시는 것이 건강에 좋아요!"),
+        EthicsTechQuestionTemplate(5, 5, MathTopic.TECH_CODING, "블록 코딩(엔트리·스크래치 등)에서 '깃발을 클릭했을 때'처럼 동작을 시작하게 하는 계기는?", "이벤트(사건)", listOf("변수", "배경", "소리"), "키보드 누르기, 마우스 클릭 같은 이벤트가 프로그램 실행을 시작해요!"),
+        EthicsTechQuestionTemplate(5, 5, MathTopic.TECH_CODING, "컴퓨터에서 입력 장치(키보드·마우스·마이크)와 달리 처리 결과를 보여 주는 '출력 장치'는?", "모니터와 스피커", listOf("키보드와 마우스", "스캐너와 마이크", "웹캠과 터치패드"), "화면·소리·인쇄물로 결과를 내보내는 장치가 출력 장치예요!"),
+        EthicsTechQuestionTemplate(5, 5, MathTopic.ETHICS_QUIZ, "어려운 상황에 처해도 희망을 잃지 않고 스스로를 다독이며 다시 일어나는 마음의 힘은?", "회복 탄력성(긍정적 태도)", listOf("포기심", "냉소주의", "무력감"), "실패를 배움의 기회로 삼으면 더 단단하게 성장해요!"),
+        EthicsTechQuestionTemplate(5, 5, MathTopic.TECH_CODING, "실과에서 수경 재배(물에서 식물 기르기)의 장점으로 알맞은 것은?", "흙 없이도 실내에서 깨끗하게 식물을 기를 수 있다", listOf("햇빛이 전혀 필요 없다", "물을 평생 안 갈아도 된다", "나무가 하루 만에 10m 자란다"), "실내 공기 정화와 식물 관찰을 깔끔하게 할 수 있어요!"),
+        EthicsTechQuestionTemplate(5, 5, MathTopic.ETHICS_QUIZ, "인터넷 댓글을 달기 전 스스로에게 물어보아야 할 가장 중요한 질문은?", "'상대방의 얼굴을 직접 보고도 할 수 있는 말인가?'", listOf("'익명이니까 아무 말이나 해도 되겠지?'", "'조회수가 많이 나올까?'", "'남들도 욕하니까 나도 쓸까?'"), "선플(따뜻한 댓글) 문화가 건강한 인터넷 세상을 만들어요!"),
+
+        // 6학년 (+8)
+        EthicsTechQuestionTemplate(6, 6, MathTopic.TECH_CODING, "이진수 '101'을 우리가 일상에서 쓰는 십진수로 바꾸면 얼마일까요?", "5", listOf("3", "4", "6"), "1×4 + 0×2 + 1×1 = 5예요! 컴퓨터는 모든 숫자를 2의 거듭제곱으로 표현해요!"),
+        EthicsTechQuestionTemplate(6, 6, MathTopic.TECH_CODING, "인공지능이 학습 데이터에 편견이 섞여 있어 특정 집단을 차별하는 문제를 무엇이라 할까요?", "AI 편향성(알고리즘 편향)", listOf("딥러닝 완성", "하드웨어 고장", "배터리 방전"), "다양하고 공정한 데이터를 학습시켜야 모두가 신뢰할 수 있는 AI가 돼요!"),
+        EthicsTechQuestionTemplate(6, 6, MathTopic.TECH_CODING, "인공지능 기술로 실제 사람의 얼굴이나 목소리를 정교하게 합성해 만든 가짜 영상은?", "딥페이크(Deepfake)", listOf("오픈소스", "알고리즘", "클라우드"), "남의 얼굴을 허락 없이 합성해 유포하는 것은 심각한 범죄예요!"),
+        EthicsTechQuestionTemplate(6, 6, MathTopic.TECH_CODING, "인터넷으로 연결된 수많은 사물(냉장고·조명·보일러 등)이 데이터를 주고받으며 자동 작동하는 기술은?", "사물인터넷(IoT)", listOf("종이 신문", "증기 기관", "수동 타자기"), "스마트 홈처럼 일상 물건들이 인터넷으로 연결되어 생활을 편리하게 해요!"),
+        EthicsTechQuestionTemplate(6, 6, MathTopic.TECH_CODING, "현실 세계 위에 3D 가상 이미지나 정보를 겹쳐서 보여 주는 기술(예: 길 안내, 포켓몬 게임)은?", "증강 현실(AR)", listOf("단순 녹음", "흑백 사진", "인쇄술"), "실제 카메라 화면 위에 디지털 정보를 덧씌워 생생하게 보여줘요!"),
+        EthicsTechQuestionTemplate(6, 6, MathTopic.ETHICS_QUIZ, "유엔(UN)이 2030년까지 빈곤 퇴치·기후 대응·평화 등을 위해 정한 17가지 지구촌 공동 목표는?", "지속가능발전목표(SDGs)", listOf("올림픽 종목", "우주 탐사 규칙", "무역 관세표"), "전 세계 모든 나라와 시민이 함께 실천하는 약속이에요!"),
+        EthicsTechQuestionTemplate(6, 6, MathTopic.ETHICS_QUIZ, "통일된 한반도와 평화로운 미래를 준비하기 위해 우리가 가져야 할 바람직한 자세는?", "서로의 차이를 이해하고 평화적 교류와 공존을 모색한다", listOf("무조건 갈등만 키운다", "역사에 무관심하다", "대화를 단절한다"), "평화 감수성과 상호 존중의 마음을 기르는 것이 중요해요!"),
+        EthicsTechQuestionTemplate(6, 6, MathTopic.TECH_CODING, "복잡한 정보에서 불필요한 세부 사항은 빼고 핵심 원리만 간추려내는 컴퓨팅 사고력 요소는?", "추상화(Abstraction)", listOf("복사 붙여넣기", "무작위 추측", "데이터 삭제"), "지하철 노선도처럼 꼭 필요한 핵심 정보만 단순화해 문제를 쉽게 풀어요!")
     )
 
     private val byGrade: Map<Int, List<EthicsTechQuestionTemplate>> = (1..6).associateWith { g ->

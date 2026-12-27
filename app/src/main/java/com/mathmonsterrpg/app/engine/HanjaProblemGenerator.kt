@@ -155,7 +155,38 @@ class HanjaProblemGenerator(
         HanjaQuestionTemplate(5, 5, MathTopic.HANJA_READING, "한자 '環'의 훈과 음은?", "고리 환", listOf("끝 말", "모서리 각", "줄 선"), "환경(環境), 순환(循環)에 쓰이는 둥근 고리 한자예요!"),
 
         HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'청출어람(靑出於藍)'의 뜻은?", "제자가 스승보다 더 뛰어남", listOf("푸른 바다가 매우 깊음", "옛 친구와 다시 만남", "서로 양보하며 지냄"), "쪽풀에서 나온 푸른빛이 쪽풀보다 더 푸르다는 뜻이에요!"),
-        HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'수주대토(守株待兔)'의 뜻은?", "변화를 모르고 요행만 바라며 한곳만 지키는 어리석음", listOf("토끼를 정성껏 기름", "나무를 많이 심어 숲을 가꿈", "부지런히 밭을 갈아 풍년이 듦"), "그루터기만 지키며 토끼가 또 부딪혀 오기를 기다린 농부 이야기예요!")
+        HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'수주대토(守株待兔)'의 뜻은?", "변화를 모르고 요행만 바라며 한곳만 지키는 어리석음", listOf("토끼를 정성껏 기름", "나무를 많이 심어 숲을 가꿈", "부지런히 밭을 갈아 풍년이 듦"), "그루터기만 지키며 토끼가 또 부딪혀 오기를 기다린 농부 이야기예요!"),
+
+        // 한자 커리큘럼 추가 확충 (+24)
+        HanjaQuestionTemplate(1, 1, MathTopic.HANJA_READING, "한자 '天'의 훈과 음은?", "하늘 천", listOf("땅 지", "사람 인", "불 화"), "천지(天地), 천사(天使)에 쓰이는 '하늘 천'이에요!"),
+        HanjaQuestionTemplate(1, 1, MathTopic.HANJA_READING, "한자 '地'의 훈과 음은?", "땅 지", listOf("하늘 천", "물 수", "산 산"), "지구(地球), 지도(地圖)에 쓰이는 '땅 지'예요!"),
+        HanjaQuestionTemplate(1, 1, MathTopic.HANJA_READING, "한자 '白'의 훈과 음은?", "흰 백", listOf("검을 흑", "푸를 청", "붉을 적"), "백설(白雪), 백자(白磁)에 쓰이는 '흰 백'이에요!"),
+        HanjaQuestionTemplate(1, 1, MathTopic.HANJA_READING, "한자 '靑'의 훈과 음은?", "푸를 청", listOf("흰 백", "누를 황", "붉을 적"), "청룡(靑龍), 청춘(靑春)에 쓰이는 '푸를 청'이에요!"),
+
+        HanjaQuestionTemplate(2, 2, MathTopic.HANJA_READING, "한자 '夏'의 훈과 음은?", "여름 하", listOf("봄 춘", "가을 추", "겨울 동"), "하계(夏季), 하지(夏至)에 쓰이는 '여름 하'예요!"),
+        HanjaQuestionTemplate(2, 2, MathTopic.HANJA_READING, "한자 '冬'의 훈과 음은?", "겨울 동", listOf("봄 춘", "여름 하", "가을 추"), "동계(冬季), 동면(冬眠)에 쓰이는 '겨울 동'이에요!"),
+        HanjaQuestionTemplate(2, 2, MathTopic.HANJA_READING, "한자 '風'의 훈과 음은?", "바람 풍", listOf("비 우", "구름 운", "눈 설"), "태풍(颱風), 풍력(風力)에 쓰이는 '바람 풍'이에요!"),
+        HanjaQuestionTemplate(2, 2, MathTopic.HANJA_READING, "한자 '雲'의 훈과 음은?", "구름 운", listOf("비 우", "바람 풍", "번개 전"), "구름(雲), 백운(白雲)에 쓰이는 한자예요!"),
+
+        HanjaQuestionTemplate(3, 3, MathTopic.HANJA_READING, "한자 '林'의 훈과 음은?", "수풀 림", listOf("나무 목", "풀 초", "꽃 화"), "나무(木) 두 개가 나란히 서서 '수풀 림'이 되었어요!"),
+        HanjaQuestionTemplate(3, 3, MathTopic.HANJA_READING, "한자 '森'의 훈과 음은?", "빽빽할(나무 빽빽할) 삼", listOf("수풀 림", "산 산", "바다 해"), "나무(木) 세 개가 모여 울창한 숲 '삼림(森林)'을 이뤄요!"),
+        HanjaQuestionTemplate(3, 3, MathTopic.HANJA_READING, "한자 '明'의 훈과 음은?", "밝을 명", listOf("어두울 암", "클 대", "작을 소"), "해(日)와 달(月)이 함께 있어 '밝을 명'이 되었어요!"),
+        HanjaQuestionTemplate(3, 3, MathTopic.HANJA_READING, "한자 '休'의 훈과 음은?", "쉴 휴", listOf("일할 로", "걸을 보", "달릴 주"), "사람(亻)이 나무(木) 옆에 기대어 '쉴 휴'예요!"),
+
+        HanjaQuestionTemplate(4, 4, MathTopic.HANJA_READING, "한자 '孝'의 훈과 음은?", "효도 효", listOf("사랑 애", "공경 경", "충성 충"), "효도(孝道), 효자(孝子)처럼 부모님을 공경하는 마음이에요!"),
+        HanjaQuestionTemplate(4, 4, MathTopic.HANJA_READING, "한자 '禮'의 훈과 음은?", "예도(예절) 례", listOf("옳을 의", "믿을 신", "지혜 지"), "예절(禮節), 예의(禮儀)에 쓰이는 한자예요!"),
+        HanjaQuestionTemplate(4, 4, MathTopic.HANJA_READING, "한자 '智'의 훈과 음은?", "지혜 지", listOf("힘 력", "용기 용", "착할 선"), "지혜(智慧), 인공지능(人工知能·智)에 쓰여요!"),
+        HanjaQuestionTemplate(4, 4, MathTopic.HANJA_READING, "한자 '平'의 훈과 음은?", "평평할 평", listOf("높을 고", "깊을 심", "좁을 협"), "평화(平和), 평등(平等)에 쓰이는 '평평할 평'이에요!"),
+
+        HanjaQuestionTemplate(5, 5, MathTopic.HANJA_READING, "한자 '公'의 훈과 음은?", "공평할 공", listOf("사사로울 사", "혼자 독", "다를 이"), "공공(公共), 공정(公正), 공원(公園)에 쓰여요!"),
+        HanjaQuestionTemplate(5, 5, MathTopic.HANJA_READING, "한자 '民'의 훈과 음은?", "백성 민", listOf("임금 왕", "나라 국", "신하 신"), "국민(國民), 민주주의(民主主義)에 쓰이는 '백성 민'이에요!"),
+        HanjaQuestionTemplate(5, 5, MathTopic.HANJA_READING, "한자 '法'의 훈과 음은?", "법 법", listOf("길 도", "뜻 의", "글 문"), "헌법(憲法), 법률(法律)에 쓰이는 '법 법'이에요!"),
+        HanjaQuestionTemplate(5, 5, MathTopic.HANJA_READING, "한자 '協'의 훈과 음은?", "화합할 협", listOf("다툴 쟁", "나눌 분", "흩어질 산"), "협동(協同), 협력(協力)에 쓰이는 힘을 합친다는 한자예요!"),
+
+        HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'일취월장(日就月將)'의 뜻은?", "날로 달로 학업이나 실력이 끊임없이 발전함", listOf("하루 종일 잠만 잠", "달빛 아래 산책함", "한 번 실패하고 포기함"), "날(日)로 나아가고 달(月)로 성장한다는 뜻의 멋진 성어예요!"),
+        HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'대기만성(大器晩成)'의 뜻은?", "큰 그릇은 늦게 이루어지듯 큰 인물은 오랜 노력 끝에 성공함", listOf("작은 그릇을 빨리 만듦", "늦잠을 자주 잠", "큰소리로 노래함"), "조급해하지 않고 꾸준히 실력을 쌓으면 크게 성공한다는 뜻이에요!"),
+        HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'전화위복(轉禍爲福)'의 뜻은?", "안 좋은 일이 오히려 계기가 되어 복과 좋은 결과로 바뀜", listOf("전화를 자주 걸어 안부를 물음", "복을 남에게 넘겨줌", "화재 예방을 철저히 함"), "위기를 기회로 바꾸는 긍정적인 지혜를 뜻해요!"),
+        HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'동문서답(東問西答)'의 뜻은?", "묻는 말과는 전혀 상관없는 엉뚱한 대답을 함", listOf("동쪽과 서쪽 방향을 정확히 앎", "질문에 아주 논리적으로 답함", "친절하게 길을 안내함"), "동쪽(東)을 물었는데 서쪽(西)을 대답한다는 재미있는 사자성어예요!")
     )
 
     private val byGrade: Map<Int, List<HanjaQuestionTemplate>> = (1..6).associateWith { g ->

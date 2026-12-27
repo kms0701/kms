@@ -905,7 +905,20 @@ enum class MiniGameType(
     MEMORY_CARD("memory_card", "기억력 카드", "🃏", "짝이 맞는 학습 카드 찾기"),
     SLIDING_PUZZLE("sliding_puzzle", "3×3 숫자 퍼즐", "🧩", "1~8 타일을 순서대로 맞추기"),
     COLOR_SEQUENCE("color_sequence", "색깔 순서 기억", "🎨", "반짝이는 색 순서를 따라 누르기"),
-    WHACK_MONSTER("whack_monster", "몬스터 잡기", "⚡", "20초 안에 튀어나오는 몬스터 터치"),
-    SPEED_NUMBERS("speed_numbers", "1~16 순서 터치", "🔢", "1부터 16까지 빠르게 차례로 터치"),
-    INSECT_QUIZ("insect_quiz", "곤충 맞히기", "🐞", "특징과 그림을 보고 곤충 이름 맞히기")
+    WHACK_MONSTER("whack_monster", "몬스터 잡기", "⚡", "튀어나오는 몬스터 빠르게 터치"),
+    SPEED_NUMBERS("speed_numbers", "순서 터치", "🔢", "1~16 또는 1~25 빠르게 순서 터치"),
+    INSECT_QUIZ("insect_quiz", "곤충 맞히기", "🐞", "36종 곤충 특징과 그림 맞히기"),
+    BRAIN_OX("brain_ox", "상식 OX 스피드", "⭕", "전 교과 상식을 O/X로 빠르게 판별")
+}
+
+enum class MiniGameDifficulty(
+    val label: String,
+    val emoji: String,
+    val goldReward: Int,
+    val expReward: Int,
+    val potionReward: Int
+) {
+    EASY("쉬움", "🌱", 25, 20, 1),
+    NORMAL("보통", "⚡", 40, 35, 1),
+    HARD("어려움", "🔥", 65, 55, 2)
 }

@@ -795,10 +795,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun completeMiniGame(goldReward: Int = 25, expReward: Int = 20) {
+    fun completeMiniGame(goldReward: Int = 25, expReward: Int = 20, potionReward: Int = 1) {
         soundManager.playVictory()
         val (afterReward, _) = applyRewards(_progress.value, expReward, goldReward)
-        val updated = afterReward.copy(potionCount = afterReward.potionCount + 1)
+        val updated = afterReward.copy(potionCount = afterReward.potionCount + potionReward)
         _progress.value = updated
         repository.saveProgress(updated)
     }

@@ -124,7 +124,68 @@ class SocialProblemGenerator(
         SocialQuestionTemplate(6, 6, MathTopic.SOCIAL_ECONOMY, "국가 간 무역이 일어나는 가장 근본적인 이유는?", "나라마다 자연환경·자원·기술이 달라 서로 유리한 것을 교환하기 위해", listOf("모든 나라가 똑같은 물건만 만들기 위해", "돈을 쓰지 않기 위해", "국내 시장을 없애기 위해"), "각 나라가 잘 만드는 물건을 수출하고 부족한 것을 수입하면 모두 이익이에요!"),
         SocialQuestionTemplate(6, 6, MathTopic.SOCIAL_GEOGRAPHY, "지구 온난화를 막기 위해 전 세계 국가들이 온실가스 배출을 줄이기로 약속한 국제 협약은?", "파리 기후 협정", listOf("베르사유 조약", "한미 FTA", "올림픽 헌장"), "지구 평균 기온 상승을 1.5°C 이하로 억제하기 위해 협력하고 있어요!"),
         SocialQuestionTemplate(6, 6, MathTopic.SOCIAL_CIVICS, "다수결의 원칙으로 결정할 때 반드시 함께 지켜야 할 민주적 태도는?", "소수의 의견도 존중하고 배려한다", listOf("소수 의견은 무조건 무시한다", "토론 없이 바로 투표한다", "진 사람은 규칙을 따르지 않는다"), "충분한 토론과 소수 의견 존중이 있어야 진정한 민주주의예요!"),
-        SocialQuestionTemplate(6, 6, MathTopic.SOCIAL_GEOGRAPHY, "국경을 넘어 세계 여러 나라가 경제·문화·정보로 긴밀하게 연결되는 현상은?", "세계화", listOf("쇄국 정책", "고립화", "지방화"), "K-팝, 글로벌 무역, 국제 기구 협력 등이 대표적인 세계화 모습이에요!")
+        SocialQuestionTemplate(6, 6, MathTopic.SOCIAL_GEOGRAPHY, "국경을 넘어 세계 여러 나라가 경제·문화·정보로 긴밀하게 연결되는 현상은?", "세계화", listOf("쇄국 정책", "고립화", "지방화"), "K-팝, 글로벌 무역, 국제 기구 협력 등이 대표적인 세계화 모습이에요!"),
+
+        // ── 사회·경제 커리큘럼 +50% 추가 (+48문제, 학년별 8문제) ──
+        // 1학년 (+8)
+        SocialQuestionTemplate(1, 1, MathTopic.SOCIAL_GEOGRAPHY, "기차를 타고 다른 도시로 여행을 떠날 때 이용하는 장소는?", "기차역", listOf("소방서", "우체국", "약국"), "기차표(승차권)를 끊고 플랫폼에서 기차를 타요!"),
+        SocialQuestionTemplate(1, 1, MathTopic.SOCIAL_ECONOMY, "아플 때 의사 선생님의 처방전을 가지고 약을 사러 가는 곳은?", "약국", listOf("서점", "은행", "꽃집"), "약사 선생님이 올바른 약 복용법을 알려 주세요!"),
+        SocialQuestionTemplate(1, 1, MathTopic.SOCIAL_CIVICS, "우리나라의 국경일 중 10월 9일에 한글 창제를 기념하는 날은?", "한글날", listOf("식목일", "어린이날", "현충일"), "세종대왕이 훈민정음을 반포한 것을 기리는 뜻깊은 날이에요!"),
+        SocialQuestionTemplate(1, 1, MathTopic.SOCIAL_GEOGRAPHY, "꽃이 피고 따뜻한 바람이 불어 새 학년이 시작되는 계절은?", "봄", listOf("여름", "가을", "겨울"), "3월~5월에 해당하는 새싹이 돋아나는 계절이에요!"),
+        SocialQuestionTemplate(1, 1, MathTopic.SOCIAL_ECONOMY, "내가 갖고 싶은 장난감을 사기 위해 용돈을 기록하는 작은 공책은?", "용돈 기입장", listOf("그림일기", "단어장", "악보집"), "수입과 지출을 적으면 알뜰한 경제 습관이 길러져요!"),
+        SocialQuestionTemplate(1, 1, MathTopic.SOCIAL_CIVICS, "가족 구성원 중 아버지와 어머니의 부모님을 부르는 호칭은?", "할아버지·할머니", listOf("삼촌·이모", "사촌·고모", "형·누나"), "명절에 찾아뵙고 인사를 드리는 소중한 가족이에요!"),
+        SocialQuestionTemplate(1, 1, MathTopic.SOCIAL_GEOGRAPHY, "비가 많이 오고 날씨가 가장 더워 바다나 계곡으로 피서를 가는 계절은?", "여름", listOf("봄", "가을", "겨울"), "수박과 참외가 맛있고 장마가 찾아오는 계절이에요!"),
+        SocialQuestionTemplate(1, 1, MathTopic.SOCIAL_CIVICS, "동네 공원에서 쓰레기가 생겼을 때 가장 올바른 행동은?", "쓰레기통에 버리거나 집으로 가져간다", listOf("벤치 아래 숨긴다", "잔디밭에 던진다", "연못에 빠뜨린다"), "모두가 함께 쓰는 공원을 깨끗하게 지켜요!"),
+
+        // 2학년 (+8)
+        SocialQuestionTemplate(2, 2, MathTopic.SOCIAL_GEOGRAPHY, "저녁에 해가 지는 방향은 어느 쪽일까요?", "서쪽", listOf("동쪽", "남쪽", "북쪽"), "해는 동쪽에서 떠서 서쪽으로 저물어요!"),
+        SocialQuestionTemplate(2, 2, MathTopic.SOCIAL_ECONOMY, "과수원에서 사과·배·복숭아 같은 과일을 길러 수확하는 직업은?", "과수원 농부", listOf("조종사", "건축가", "변호사"), "사계절 내내 정성껏 나무를 가꾸어 맛있는 과일을 길러요!"),
+        SocialQuestionTemplate(2, 2, MathTopic.SOCIAL_CIVICS, "매년 5월 8일 부모님의 은혜에 감사하며 카네이션을 달아 드리는 날은?", "어버이날", listOf("어린이날", "스승의날", "한글날"), "부모님께 감사 편지를 쓰고 마음을 표현해요!"),
+        SocialQuestionTemplate(2, 2, MathTopic.SOCIAL_GEOGRAPHY, "우리나라 삼면(동·서·남)을 둘러싼 바다 중 제주도가 있는 바다는?", "남해", listOf("동해", "서해", "북극해"), "우리나라 남쪽 따뜻한 바다에 제주도가 자리 잡고 있어요!"),
+        SocialQuestionTemplate(2, 2, MathTopic.SOCIAL_ECONOMY, "가게에서 물건을 산 뒤 금액과 날짜가 적혀 나오는 종이는?", "영수증", listOf("초대장", "성적표", "지도"), "물건을 교환하거나 환불할 때 꼭 필요한 증빙이에요!"),
+        SocialQuestionTemplate(2, 2, MathTopic.SOCIAL_CIVICS, "우리나라 전통 명절 '정월 대보름'에 건강을 빌며 깨물어 먹는 견과류는?", "부럼(호두·땅콩)", listOf("송편", "팥죽", "떡국"), "부럼을 깨물면 한 해 동안 부스럼이 나지 않고 이가 튼튼해진다고 해요!"),
+        SocialQuestionTemplate(2, 2, MathTopic.SOCIAL_GEOGRAPHY, "산속을 뚫어 자동차나 기차가 빠르고 안전하게 지나가도록 만든 길은?", "터널", listOf("항구", "공항", "등대"), "높은 산을 돌아가지 않고 곧장 통과할 수 있어요!"),
+        SocialQuestionTemplate(2, 2, MathTopic.SOCIAL_ECONOMY, "옛날에 돈이 없을 때 쌀과 생선처럼 물건과 물건을 직접 맞바꾸던 거래 방식은?", "물물교환", listOf("신용카드", "온라인 결제", "계좌 이체"), "화폐가 생기기 전에는 서로 필요한 물건을 직접 교환했어요!"),
+
+        // 3학년 (+8)
+        SocialQuestionTemplate(3, 3, MathTopic.SOCIAL_GEOGRAPHY, "우리나라에서 가장 큰 섬으로 한라산과 돌하르방이 유명한 곳은?", "제주도", listOf("울릉도", "거제도", "강화도"), "화산 활동으로 만들어진 아름다운 세계자연유산 섬이에요!"),
+        SocialQuestionTemplate(3, 3, MathTopic.SOCIAL_CIVICS, "고장의 역사와 옛 물건들을 모아 전시해 누구나 배울 수 있는 곳은?", "박물관", listOf("백화점", "터미널", "체유관"), "선사시대 유물부터 전통 생활 도구까지 직접 볼 수 있어요!"),
+        SocialQuestionTemplate(3, 3, MathTopic.SOCIAL_ECONOMY, "옛날 5일마다 한 번씩 열려 고장 사람들이 모여 물건을 사고팔던 전통 시장은?", "오일장", listOf("백화점", "편의점", "면세점"), "지금도 전국 여러 고장에 정겨운 오일장이 남아 있어요!"),
+        SocialQuestionTemplate(3, 3, MathTopic.SOCIAL_GEOGRAPHY, "강물이 바다로 흘러드는 하구에 모래와 흙이 쌓여 만들어진 넓은 평야는?", "삼각주(충적 평야)", listOf("화산", "빙하", "협곡"), "땅이 기름지고 평평해 옛날부터 농사가 잘 되었어요!"),
+        SocialQuestionTemplate(3, 3, MathTopic.SOCIAL_CIVICS, "우리 조상들이 김치를 오래 보관하기 위해 땅속에 묻어 두던 전통 그릇은?", "옹기(김장독)", listOf("유리병", "플라스틱 통", "종이 상자"), "숨 쉬는 그릇 옹기 덕분에 김치가 맛있게 발효돼요!"),
+        SocialQuestionTemplate(3, 3, MathTopic.SOCIAL_ECONOMY, "사람이나 짐을 실어 나르기 위해 바다에 배가 안전하게 드나드는 시설은?", "항구(항만)", listOf("활주로", "철도역", "고속도로"), "부산항과 인천항이 우리나라의 대표적인 무역 항구예요!"),
+        SocialQuestionTemplate(3, 3, MathTopic.SOCIAL_GEOGRAPHY, "지도에서 북쪽을 기준으로 오른쪽 방향은 어느 방위일까요?", "동쪽", listOf("서쪽", "남쪽", "북서쪽"), "위(북), 아래(남), 오른쪽(동), 왼쪽(서)이에요!"),
+        SocialQuestionTemplate(3, 3, MathTopic.SOCIAL_CIVICS, "유형 문화유산과 달리 판소리·강강술래·김장 문화처럼 형태가 없이 전해지는 유산은?", "무형 문화유산", listOf("천연기념물", "지정 석탑", "고분군"), "기술·예술·전통 풍습이 사람에서 사람으로 이어져 내려와요!"),
+
+        // 4학년 (+8)
+        SocialQuestionTemplate(4, 4, MathTopic.SOCIAL_GEOGRAPHY, "지도에서 땅이 높을수록 더 진하게 칠하는 등고선 색깔은 보통 어떤 색일까요?", "갈색(고동색)", listOf("파란색", "하늘색", "하얀색"), "낮은 평야는 초록색, 높은 산지는 노랑 → 주황 → 갈색으로 칠해요!"),
+        SocialQuestionTemplate(4, 4, MathTopic.SOCIAL_CIVICS, "우리 지역의 행정을 총괄하는 시·도청의 대표(시장·도지사)를 뽑는 선거는?", "지방 선거", listOf("대통령 선거", "국회의원 선거", "반장 선거"), "4년마다 주민들이 직접 지역 일꾼을 투표로 뽑아요!"),
+        SocialQuestionTemplate(4, 4, MathTopic.SOCIAL_ECONOMY, "돈을 은행에 맡기면 일정 기간 뒤 원금에 더해져 받는 돈은?", "이자", listOf("세금", "벌금", "수수료"), "저축을 하면 원금뿐 아니라 이자도 함께 쌓여요!"),
+        SocialQuestionTemplate(4, 4, MathTopic.SOCIAL_ECONOMY, "물건이나 서비스를 만들 때 여러 사람이 공정을 나누어 맡아 효율을 높이는 방식은?", "분업", listOf("독점", "자급자족", "물물교환"), "각자 잘하는 부분에 집중하면 더 빠르고 품질 좋게 만들 수 있어요!"),
+        SocialQuestionTemplate(4, 4, MathTopic.SOCIAL_GEOGRAPHY, "촌락의 젊은이들이 일자리와 교육을 찾아 도시로 빠져나가 인구가 줄어드는 현상은?", "이촌향도 현상", listOf("귀농 현상", "세계화", "정보화"), "이로 인해 촌락은 일손 부족과 고령화 문제를 겪기도 해요!"),
+        SocialQuestionTemplate(4, 4, MathTopic.SOCIAL_CIVICS, "소비자가 물건 결함으로 피해를 입었을 때 상담과 구제를 도와주는 공공기관은?", "한국소비자원", listOf("기상청", "특허청", "산림청"), "1372 소비자상담센터를 통해 피해 구제를 신청할 수 있어요!"),
+        SocialQuestionTemplate(4, 4, MathTopic.SOCIAL_ECONOMY, "현금이 없어도 통장에 들어 있는 잔액 범위 안에서 바로 결제되는 카드는?", "체크카드", listOf("교통카드 전용", "할인 쿠폰", "도서 상품권"), "통장 잔액만큼만 쓰므로 계획적인 소비에 도움이 돼요!"),
+        SocialQuestionTemplate(4, 4, MathTopic.SOCIAL_GEOGRAPHY, "도시 주변에 공원·숲을 보전해 무분별한 개발을 막기 위해 지정한 녹지 구역은?", "개발 제한 구역(그린벨트)", listOf("공업 단지", "신도시", "자유무역지역"), "도시의 공기를 맑게 유지하고 자연환경을 지켜 줘요!"),
+
+        // 5학년 (+8)
+        SocialQuestionTemplate(5, 5, MathTopic.SOCIAL_GEOGRAPHY, "우리나라에서 가장 높은 산으로 천지 호수가 있는 산은?", "백두산(2,744m)", listOf("한라산", "지리산", "설악산"), "남한에서 가장 높은 산은 한라산(1,947m), 한반도 전체는 백두산이에요!"),
+        SocialQuestionTemplate(5, 5, MathTopic.SOCIAL_GEOGRAPHY, "우리나라의 위치 중 아시아 대륙 동쪽에 바다로 길게 뻗어 나온 지형을 무엇이라 할까요?", "반도(한반도)", listOf("섬나라", "내륙국", "군도"), "삼면이 바다이고 한쪽은 대륙과 연결되어 대륙과 해양을 잇는 다리 역할을 해요!"),
+        SocialQuestionTemplate(5, 5, MathTopic.SOCIAL_GEOGRAPHY, "여름철 북태평양 고기압과 찬 공기가 만나 한 달 가까이 비가 자주 내리는 시기는?", "장마철", listOf("건기", "겨울 가뭄", "꽃샘추위"), "우리나라 연 강수량의 절반 이상이 여름철에 집중돼요!"),
+        SocialQuestionTemplate(5, 5, MathTopic.SOCIAL_CIVICS, "인간다운 생활을 하기 위해 국가에 교육·복지·환경 보호를 요구할 수 있는 기본권은?", "사회권", listOf("자유권", "참정권", "평등권"), "국민 누구나 최소한의 인간다운 삶을 보장받도록 하는 권리예요!"),
+        SocialQuestionTemplate(5, 5, MathTopic.SOCIAL_CIVICS, "국가의 잘못이나 침해로 권리를 잃었을 때 법원에 재판을 청구할 수 있는 기본권은?", "청구권", listOf("자유권", "평등권", "사회권"), "다른 기본권을 지키기 위한 수단이 되는 중요한 권리예요!"),
+        SocialQuestionTemplate(5, 5, MathTopic.SOCIAL_CIVICS, "어린이도 생존·보호·발달·참여의 권리를 가진다는 국제 약속은?", "유엔 아동권리협약", listOf("파리 기후 협정", "제네바 협약", "런던 조약"), "전 세계 대부분의 나라가 어린이의 인권을 지키기로 약속했어요!"),
+        SocialQuestionTemplate(5, 5, MathTopic.SOCIAL_GEOGRAPHY, "우리나라 겨울철에 3일은 춥고 4일은 따뜻한 날씨가 반복되는 기상 현상은?", "삼한사온", listOf("열대야", "장마 전선", "높새바람"), "시베리아 고기압의 세력이 강해졌다 약해졌다 하면서 생겨요!"),
+        SocialQuestionTemplate(5, 5, MathTopic.SOCIAL_CIVICS, "법의 종류 중 국회를 통과해 만들어지며 국민 생활의 기준이 되는 것은?", "법률", listOf("학급 규칙", "가훈", "일기"), "헌법 아래에서 국회가 제정하는 공식적인 국가 규범이에요!"),
+
+        // 6학년 (+8)
+        SocialQuestionTemplate(6, 6, MathTopic.SOCIAL_CIVICS, "법률이 헌법에 어긋나는지(위헌 여부) 최종 심판하는 대한민국의 독립 기관은?", "헌법재판소", listOf("국세청", "한국은행", "국회 사무처"), "헌법의 수호자 역할을 하며 국민의 기본권을 최종 보호해요!"),
+        SocialQuestionTemplate(6, 6, MathTopic.SOCIAL_CIVICS, "공정한 재판을 위해 한 사건을 최대 세 번(1심·2심·대법원)까지 재판받을 수 있게 한 제도는?", "삼심제", listOf("단심제", "삼권분립", "다수결제"), "억울한 판결을 줄이고 국민의 인권을 보호하기 위한 제도예요!"),
+        SocialQuestionTemplate(6, 6, MathTopic.SOCIAL_ECONOMY, "시장에서 오직 한 기업이 물건 공급을 완전히 장악해 가격을 마음대로 올리는 상태는?", "독점", listOf("완전 경쟁", "공정 거래", "자유 무역"), "공정거래위원회가 독점과 불공정 담합을 막아 소비자를 보호해요!"),
+        SocialQuestionTemplate(6, 6, MathTopic.SOCIAL_ECONOMY, "한 나라 안에서 1년 동안 생산된 모든 최종 재화와 서비스의 시장 가치 합계는?", "국내총생산(GDP)", listOf("소비자물가지수", "환율", "기준금리"), "한 나라의 경제 규모와 성장 속도를 나타내는 대표적인 지표예요!"),
+        SocialQuestionTemplate(6, 6, MathTopic.SOCIAL_ECONOMY, "외국에서 수입하는 물건에 나라가 부과하는 세금으로 국내 산업을 보호하는 역할도 하는 것은?", "관세", listOf("소득세", "재산세", "지방세"), "자유무역협정(FTA)을 맺으면 나라 간 관세를 낮추거나 없애요!"),
+        SocialQuestionTemplate(6, 6, MathTopic.SOCIAL_GEOGRAPHY, "세계 5대양 중 아시아·아메리카·오세아니아 사이에 펼쳐진 지구에서 가장 넓은 바다는?", "태평양", listOf("대서양", "인도양", "북극해"), "지구 전체 바다 면적의 거의 절반을 차지하는 가장 큰 대양이에요!"),
+        SocialQuestionTemplate(6, 6, MathTopic.SOCIAL_GEOGRAPHY, "세계 6대주 중 면적이 가장 넓고 세계 인구의 절반 이상이 살고 있는 대륙은?", "아시아", listOf("유럽", "아프리카", "오세아니아"), "대한민국·중국·인도·일본 등이 속한 가장 거대한 대륙이에요!"),
+        SocialQuestionTemplate(6, 6, MathTopic.SOCIAL_CIVICS, "국가 간 영토·무역·인권 분쟁을 평화적으로 해결하고 국제 협력을 돕는 대표 기구는?", "국제연합(UN)", listOf("국제올림픽위원회", "국제축구연맹", "세계기상기구"), "유니세프(UNICEF), 유네스코(UNESCO) 등 다양한 전문 기구가 함께 활동해요!")
     )
 
     private val byGrade: Map<Int, List<SocialQuestionTemplate>> = (1..6).associateWith { g ->
