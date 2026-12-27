@@ -213,6 +213,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectHero(hero: HeroCharacter) {
+        if (!_progress.value.isHeroUnlocked(hero)) {
+            soundManager.playWrong()
+            return
+        }
         soundManager.playEquip()
         _progress.update { current ->
             if (current.selectedHero == hero) return@update syncActiveProfile(current)
@@ -234,6 +238,36 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             repository.saveProgress(synced)
             synced
         }
+    }
+
+    fun fuseToMythicalHero(recipe: com.mathmonsterrpg.app.model.HeroFusionRecipe): String {
+        val p = _progress.value
+        if (recipe.result.id in p.unlockedMythicalHeroIds) {
+            selectHero(recipe.result)
+            return "🦄 ${recipe.result.displayName}으로 교대했어요! (상상속 동물 보너스 공격력 +${recipe.result.mythicalBonusAttack})"
+        }
+        if (p.gold < recipe.costGold) {
+            soundManager.playWrong()
+            return "합성 골드가 ${recipe.costGold - p.gold}G 부족해요! (필요: ${recipe.costGold}G)"
+        }
+        soundManager.playVictory()
+        val savedCurrent = syncActiveProfile(p)
+        val levelA = savedCurrent.characterProfiles[recipe.parentA.id]?.level ?: 1
+        val levelB = savedCurrent.characterProfiles[recipe.parentB.id]?.level ?: 1
+        val inheritedLevel = maxOf(savedCurrent.level, levelA, levelB)
+        val upgraded = savedCurrent.copy(
+            gold = savedCurrent.gold - recipe.costGold,
+            unlockedMythicalHeroIds = savedCurrent.unlockedMythicalHeroIds + recipe.result.id,
+            selectedHero = recipe.result,
+            heroName = "",
+            level = inheritedLevel,
+            exp = 0,
+            heroEnhanceLevel = savedCurrent.heroEnhanceLevel
+        )
+        val synced = syncActiveProfile(upgraded)
+        _progress.value = synced
+        repository.saveProgress(synced)
+        return "✨ 합성 대성공! ${recipe.parentA.displayName} + ${recipe.parentB.displayName} → 🦄 ${recipe.result.displayName} 탄생! (공격력 +${recipe.result.mythicalBonusAttack})"
     }
 
     fun enhanceActiveHero(): String {

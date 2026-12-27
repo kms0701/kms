@@ -190,6 +190,7 @@ fun HomeScreen(
                                     HeroSpecies.DOG -> "멍! 깜짝 놀랐잖아! 😲"
                                     HeroSpecies.RABBIT -> "앗! 귀가 쫑긋! 깜짝이야! 😮"
                                     HeroSpecies.SPECIAL -> "와앗! 깜짝이야! ✨"
+                                    HeroSpecies.MYTHICAL -> "✨ 우와! 전설의 빛이 번쩍! 🦄"
                                 }
                                 heroSpeechBubble = "$reaction 나는 '${progress.displayHeroName}'! ${progress.selectedHero.subtitle}!"
                             }
@@ -209,7 +210,7 @@ fun HomeScreen(
                             .clip(RoundedCornerShape(14.dp))
                             .background(Color.White.copy(alpha = 0.94f))
                             .clickable { heroSpeechBubble = "" }
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                            .padding(horizontal = 12.dp, vertical = 9.dp)
                     ) {
                         Text(
                             text = "💬 $heroSpeechBubble",
@@ -222,7 +223,7 @@ fun HomeScreen(
             }
         }
 
-        // Character Selector: Species (고양이 / 강아지 / 토끼) + Breeds
+        // Character Selector: Species (고양이 6 / 강아지 12 / 토끼 4 / 동물 친구 14 / 상상속 동물 6 = 42종)
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -236,9 +237,9 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "🐾 동물 친구 & 품종 선택",
+                        text = "🐾 동물 친구 & 상상속 동물 (42종)",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
+                        fontSize = 14.sp,
                         color = TextDark
                     )
                     Text(
@@ -253,27 +254,36 @@ fun HomeScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                // Species Tabs
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
+                // Species Tabs (5종족 가로 스크롤)
+                LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    HeroSpecies.entries.forEach { species ->
+                    items(HeroSpecies.entries, key = { it.name }) { species ->
                         val active = selectedSpecies == species
                         Box(
                             modifier = Modifier
-                                .weight(1f)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(if (active) PrimaryIndigo else Color(0xFFEEF2FF))
+                                .background(
+                                    when {
+                                        active && species == HeroSpecies.MYTHICAL -> Color(0xFF9333EA)
+                                        active -> PrimaryIndigo
+                                        species == HeroSpecies.MYTHICAL -> Color(0xFFF3E8FF)
+                                        else -> Color(0xFFEEF2FF)
+                                    }
+                                )
                                 .clickable { selectedSpecies = species }
-                                .padding(vertical = 8.dp),
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = "${species.emoji} ${species.displayName}",
-                                color = if (active) Color.White else PrimaryIndigo,
+                                color = when {
+                                    active -> Color.White
+                                    species == HeroSpecies.MYTHICAL -> Color(0xFF7E22CE)
+                                    else -> PrimaryIndigo
+                                },
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp
+                                fontSize = 12.sp
                             )
                         }
                     }
@@ -286,17 +296,30 @@ fun HomeScreen(
                 ) {
                     items(breeds, key = { it.id }) { breed ->
                         val selected = progress.selectedHero == breed
+                        val unlocked = progress.isHeroUnlocked(breed)
                         Column(
                             modifier = Modifier
-                                .width(104.dp)
+                                .width(108.dp)
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(if (selected) Color(0xFFEEF2FF) else Color(0xFFF8FAFC))
+                                .background(
+                                    when {
+                                        !unlocked -> Color(0xFFF3E8FF)
+                                        selected -> Color(0xFFEEF2FF)
+                                        else -> Color(0xFFF8FAFC)
+                                    }
+                                )
                                 .border(
                                     width = if (selected) 2.dp else 1.dp,
                                     color = if (selected) PrimaryIndigo else Color(0xFFE2E8F0),
                                     shape = RoundedCornerShape(16.dp)
                                 )
-                                .clickable { onSelectHero(breed) }
+                                .clickable {
+                                    if (unlocked) {
+                                        onSelectHero(breed)
+                                    } else {
+                                        heroSpeechBubble = "🧬 '${breed.displayName}'은(는) [꾸미기 → 🧬 창고·합성]에서 캐릭터를 합쳐서 얻을 수 있어요!"
+                                    }
+                                }
                                 .padding(vertical = 8.dp, horizontal = 6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
@@ -309,12 +332,20 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = breed.displayName,
+                                text = if (unlocked) breed.displayName else "🔒 ${breed.displayName}",
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
+                                fontSize = 11.sp,
                                 color = if (selected) PrimaryIndigo else TextDark,
                                 textAlign = TextAlign.Center
                             )
+                            if (breed.isMythical) {
+                                Text(
+                                    text = if (unlocked) "공격 +${breed.mythicalBonusAttack}" else "합성 해금",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF9333EA)
+                                )
+                            }
                         }
                     }
                 }

@@ -122,6 +122,14 @@ class GameRepository(context: Context) {
                 }
             }
 
+            val unlockedMythicals = mutableSetOf<String>()
+            val mythArr = json.optJSONArray("unlockedMythicalHeroIds")
+            if (mythArr != null) {
+                for (i in 0 until mythArr.length()) {
+                    unlockedMythicals.add(mythArr.getString(i))
+                }
+            }
+
             PlayerProgress(
                 heroName = json.optString("heroName", ""),
                 selectedHero = HeroCharacter.fromId(json.optString("selectedHero", "cat")),
@@ -156,7 +164,8 @@ class GameRepository(context: Context) {
                 todayPlaySeconds = json.optInt("todayPlaySeconds", 0),
                 lastPlayDate = json.optString("lastPlayDate", ""),
                 savedRankings = savedRankings,
-                characterProfiles = profilesMap
+                characterProfiles = profilesMap,
+                unlockedMythicalHeroIds = unlockedMythicals
             )
         } catch (_: Exception) {
             PlayerProgress()
@@ -237,6 +246,7 @@ class GameRepository(context: Context) {
                     })
                 }
             })
+            put("unlockedMythicalHeroIds", JSONArray(progress.unlockedMythicalHeroIds.toList()))
         }
         prefs.edit().putString(KEY_PROGRESS, json.toString()).apply()
     }

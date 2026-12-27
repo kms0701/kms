@@ -44,6 +44,7 @@ import com.mathmonsterrpg.app.model.GameData
 import com.mathmonsterrpg.app.model.HeroCapeColor
 import com.mathmonsterrpg.app.model.HeroCharacter
 import com.mathmonsterrpg.app.model.HeroFaceAccessory
+import com.mathmonsterrpg.app.model.HeroFusionRecipe
 import com.mathmonsterrpg.app.model.HeroHat
 import com.mathmonsterrpg.app.model.PlayerProgress
 import com.mathmonsterrpg.app.model.Weapon
@@ -60,6 +61,7 @@ fun ShopScreen(
     onSelectHero: (HeroCharacter) -> Unit,
     onHeroTap: () -> Unit,
     onEnhanceHero: () -> String,
+    onFuseMythicalHero: (HeroFusionRecipe) -> String,
     onBuyPotion: () -> String,
     onBuyOrEquipWeapon: (Weapon) -> String,
     onEnhanceWeapon: (Weapon) -> String,
@@ -68,7 +70,7 @@ fun ShopScreen(
     onSelectCapeColor: (HeroCapeColor) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) } // 0 = 무기&포션, 1 = 꾸미기, 2 = 개인 창고
+    var selectedTab by remember { mutableIntStateOf(0) } // 0 = 무기&강화, 1 = 꾸미기, 2 = 창고·합성
     var message by remember { mutableStateOf("") }
     var equipTrigger by remember { mutableIntStateOf(0) }
     var surpriseTrigger by remember { mutableIntStateOf(0) }
@@ -133,7 +135,7 @@ fun ShopScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // 3 Tabs: 무기 & 강화 / 꾸미기 / 개인 창고
+        // 3 Tabs: 무기 & 강화 / 꾸미기 / 창고·합성
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -151,7 +153,7 @@ fun ShopScreen(
                 modifier = Modifier.weight(1f)
             )
             TabPill(
-                text = "🎒 개인 창고",
+                text = "🧬 창고·합성",
                 selected = selectedTab == 2,
                 onClick = { selectedTab = 2 },
                 modifier = Modifier.weight(1f)
@@ -577,6 +579,101 @@ fun ShopScreen(
                     contentPadding = PaddingValues(bottom = 24.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
+                    // 🧬 캐릭터 합치기 → 상상속 동물 업그레이드 (6종)
+                    item {
+                        Card(
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFAF5FF)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Text(
+                                    text = "🧬 캐릭터 합치기 → 상상속 동물 업그레이드 (${progress.unlockedMythicalHeroIds.size}/6)",
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 14.sp,
+                                    color = Color(0xFF6B21A8)
+                                )
+                                Text(
+                                    text = "두 동물 친구를 합쳐서 강력한 전설의 상상속 동물로 업그레이드하세요!",
+                                    fontSize = 11.sp,
+                                    color = Color(0xFF7E22CE)
+                                )
+                                GameData.heroFusionRecipes.forEach { recipe ->
+                                    val unlocked = recipe.result.id in progress.unlockedMythicalHeroIds
+                                    val isCurrent = progress.selectedHero == recipe.result
+                                    val canAfford = progress.gold >= recipe.costGold
+                                    Card(
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = if (unlocked) Color(0xFFF3E8FF) else Color.White
+                                        ),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(10.dp),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                                ) {
+                                                    HeroAvatar(hero = recipe.parentA, size = 34.dp)
+                                                    Text("+", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Color(0xFF9333EA))
+                                                    HeroAvatar(hero = recipe.parentB, size = 34.dp)
+                                                    Text("→", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Color(0xFF9333EA))
+                                                    HeroAvatar(hero = recipe.result, size = 40.dp)
+                                                }
+                                                Button(
+                                                    onClick = {
+                                                        message = onFuseMythicalHero(recipe)
+                                                        equipTrigger++
+                                                    },
+                                                    enabled = !isCurrent && (unlocked || canAfford),
+                                                    shape = RoundedCornerShape(12.dp),
+                                                    colors = ButtonDefaults.buttonColors(
+                                                        containerColor = when {
+                                                            isCurrent -> AccentEmerald
+                                                            unlocked -> Color(0xFF7E22CE)
+                                                            else -> Color(0xFF9333EA)
+                                                        }
+                                                    ),
+                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                                                ) {
+                                                    Text(
+                                                        text = when {
+                                                            isCurrent -> "출전중"
+                                                            unlocked -> "🦄 교대"
+                                                            else -> "🧬 ${recipe.costGold}G"
+                                                        },
+                                                        fontSize = 11.sp,
+                                                        fontWeight = FontWeight.ExtraBold
+                                                    )
+                                                }
+                                            }
+                                            Text(
+                                                text = "🦄 ${recipe.result.displayName} (공격력 +${recipe.result.mythicalBonusAttack}) · ${recipe.parentA.displayName} + ${recipe.parentB.displayName}",
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = TextDark
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     // Quick Owned Items Locker for Active Hero
                     item {
                         Card(

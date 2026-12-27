@@ -538,7 +538,6 @@ fun HeroAvatar(
             HeroSpecies.SPECIAL -> {
                 when (hero) {
                     HeroCharacter.SPEC_PANDA -> {
-                        // Round black panda ears + white head + black eye patches
                         drawCircle(accentColor, w * 0.11f, Offset(cx - w * 0.22f, cy - h * 0.22f))
                         drawCircle(accentColor, w * 0.11f, Offset(cx + w * 0.22f, cy - h * 0.22f))
                         drawCircle(furColor, w * 0.28f, Offset(cx, cy))
@@ -547,7 +546,6 @@ fun HeroAvatar(
                         drawOval(accentColor, Offset(cx + w * 0.04f, cy - h * 0.10f), Size(w * 0.15f, h * 0.16f))
                     }
                     HeroCharacter.SPEC_FOX -> {
-                        // Giant adorable fennec fox ears + warm cream cheek tufts
                         val leftEar = Path().apply {
                             moveTo(cx - w * 0.22f, cy - h * 0.08f)
                             lineTo(cx - w * 0.42f, cy - h * 0.42f)
@@ -565,8 +563,7 @@ fun HeroAvatar(
                         drawCircle(furColor, w * 0.27f, Offset(cx, cy))
                         drawOval(accentColor, Offset(cx - w * 0.20f, cy + h * 0.01f), Size(w * 0.40f, h * 0.22f))
                     }
-                    HeroCharacter.SPEC_HAMSTER -> {
-                        // Tiny round hamster ears + chubby puffed cheeks
+                    HeroCharacter.SPEC_HAMSTER, HeroCharacter.SPEC_SQUIRREL -> {
                         drawCircle(furColor, w * 0.09f, Offset(cx - w * 0.22f, cy - h * 0.20f))
                         drawCircle(furColor, w * 0.09f, Offset(cx + w * 0.22f, cy - h * 0.20f))
                         drawCircle(secondaryColor, w * 0.05f, Offset(cx - w * 0.22f, cy - h * 0.20f))
@@ -574,14 +571,189 @@ fun HeroAvatar(
                         drawOval(furColor, Offset(cx - w * 0.31f, cy - h * 0.24f), Size(w * 0.62f, h * 0.50f))
                         drawOval(accentColor, Offset(cx - w * 0.24f, cy + h * 0.01f), Size(w * 0.48f, h * 0.23f))
                     }
+                    HeroCharacter.SPEC_PENGUIN -> {
+                        // Cute penguin head + white face heart + orange beak
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        drawOval(accentColor, Offset(cx - w * 0.20f, cy - h * 0.10f), Size(w * 0.40f, h * 0.34f))
+                        val beak = Path().apply {
+                            moveTo(cx - w * 0.06f, cy + h * 0.02f)
+                            lineTo(cx + w * 0.06f, cy + h * 0.02f)
+                            lineTo(cx, cy + h * 0.11f)
+                            close()
+                        }
+                        drawPath(beak, secondaryColor)
+                    }
+                    HeroCharacter.SPEC_KOALA -> {
+                        // Giant fluffy koala ears + oval dark nose
+                        drawCircle(furColor, w * 0.14f, Offset(cx - w * 0.26f, cy - h * 0.12f))
+                        drawCircle(furColor, w * 0.14f, Offset(cx + w * 0.26f, cy - h * 0.12f))
+                        drawCircle(accentColor, w * 0.08f, Offset(cx - w * 0.26f, cy - h * 0.12f))
+                        drawCircle(accentColor, w * 0.08f, Offset(cx + w * 0.26f, cy - h * 0.12f))
+                        drawCircle(furColor, w * 0.27f, Offset(cx, cy))
+                        drawOval(secondaryColor, Offset(cx - w * 0.055f, cy - h * 0.01f), Size(w * 0.11f, h * 0.13f))
+                    }
+                    HeroCharacter.SPEC_LION -> {
+                        // Fluffy flower-like lion mane + round face
+                        for (i in 0 until 10) {
+                            val rad = (i * 36.0) * Math.PI / 180.0
+                            val mx = cx + (cos(rad) * w * 0.27f).toFloat()
+                            val my = cy + (sin(rad) * h * 0.27f).toFloat()
+                            drawCircle(accentColor, w * 0.11f, Offset(mx, my))
+                        }
+                        drawCircle(furColor, w * 0.25f, Offset(cx, cy))
+                    }
+                    HeroCharacter.SPEC_TIGER -> {
+                        // Round tiger ears + forehead stripes
+                        drawCircle(furColor, w * 0.10f, Offset(cx - w * 0.22f, cy - h * 0.22f))
+                        drawCircle(furColor, w * 0.10f, Offset(cx + w * 0.22f, cy - h * 0.22f))
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        drawOval(secondaryColor, Offset(cx - w * 0.16f, cy + h * 0.02f), Size(w * 0.32f, h * 0.20f))
+                        drawLine(accentColor, Offset(cx, cy - h * 0.25f), Offset(cx, cy - h * 0.14f), strokeWidth = w * 0.032f, cap = StrokeCap.Round)
+                        drawLine(accentColor, Offset(cx - w * 0.10f, cy - h * 0.23f), Offset(cx - w * 0.08f, cy - h * 0.15f), strokeWidth = w * 0.026f, cap = StrokeCap.Round)
+                        drawLine(accentColor, Offset(cx + w * 0.10f, cy - h * 0.23f), Offset(cx + w * 0.08f, cy - h * 0.15f), strokeWidth = w * 0.026f, cap = StrokeCap.Round)
+                    }
+                    HeroCharacter.SPEC_RED_PANDA -> {
+                        // Red panda white-rimmed ears + white cheek/eyebrow markings
+                        drawCircle(furColor, w * 0.11f, Offset(cx - w * 0.22f, cy - h * 0.22f))
+                        drawCircle(furColor, w * 0.11f, Offset(cx + w * 0.22f, cy - h * 0.22f))
+                        drawCircle(accentColor, w * 0.06f, Offset(cx - w * 0.22f, cy - h * 0.22f))
+                        drawCircle(accentColor, w * 0.06f, Offset(cx + w * 0.22f, cy - h * 0.22f))
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        drawOval(accentColor, Offset(cx - w * 0.20f, cy + h * 0.01f), Size(w * 0.40f, h * 0.22f))
+                        drawCircle(accentColor, w * 0.04f, Offset(cx - w * 0.10f, cy - h * 0.11f))
+                        drawCircle(accentColor, w * 0.04f, Offset(cx + w * 0.10f, cy - h * 0.11f))
+                    }
+                    HeroCharacter.SPEC_HEDGEHOG -> {
+                        // Spiky crown back + soft cream face
+                        for (i in 0 until 9) {
+                            val rad = (-165.0 + i * 20.0) * Math.PI / 180.0
+                            val sx = cx + (cos(rad) * w * 0.34f).toFloat()
+                            val sy = cy + (sin(rad) * h * 0.34f).toFloat()
+                            drawCircle(furColor, w * 0.11f, Offset(sx, sy))
+                        }
+                        drawCircle(accentColor, w * 0.26f, Offset(cx, cy + h * 0.02f))
+                    }
+                    HeroCharacter.SPEC_DEER -> {
+                        // Cute little antlers + spotted fawn head
+                        drawLine(secondaryColor, Offset(cx - w * 0.12f, cy - h * 0.22f), Offset(cx - w * 0.20f, cy - h * 0.40f), strokeWidth = w * 0.032f, cap = StrokeCap.Round)
+                        drawLine(secondaryColor, Offset(cx + w * 0.12f, cy - h * 0.22f), Offset(cx + w * 0.20f, cy - h * 0.40f), strokeWidth = w * 0.032f, cap = StrokeCap.Round)
+                        drawCircle(furColor, w * 0.27f, Offset(cx, cy))
+                        drawOval(accentColor, Offset(cx - w * 0.14f, cy + h * 0.02f), Size(w * 0.28f, h * 0.18f))
+                        drawCircle(Color.White, w * 0.025f, Offset(cx - w * 0.14f, cy - h * 0.14f))
+                        drawCircle(Color.White, w * 0.025f, Offset(cx + w * 0.14f, cy - h * 0.14f))
+                    }
+                    HeroCharacter.SPEC_CAPYBARA -> {
+                        // Relaxed square-round capybara + cute orange tangerine on head!
+                        drawCircle(furColor, w * 0.08f, Offset(cx - w * 0.22f, cy - h * 0.20f))
+                        drawCircle(furColor, w * 0.08f, Offset(cx + w * 0.22f, cy - h * 0.20f))
+                        drawRoundRect(furColor, Offset(cx - w * 0.30f, cy - h * 0.24f), Size(w * 0.60f, h * 0.48f), CornerRadius(w * 0.22f))
+                        // Tangerine + leaf on head
+                        drawCircle(accentColor, w * 0.085f, Offset(cx, cy - h * 0.30f))
+                        drawOval(secondaryColor, Offset(cx, cy - h * 0.40f), Size(w * 0.08f, h * 0.045f))
+                    }
                     else -> {
-                        // SPEC_BEAR: cozy round bear ears + cream snout
+                        // SPEC_BEAR & SPEC_OTTER: cozy round ears + cream snout
                         drawCircle(furColor, w * 0.11f, Offset(cx - w * 0.22f, cy - h * 0.22f))
                         drawCircle(furColor, w * 0.11f, Offset(cx + w * 0.22f, cy - h * 0.22f))
                         drawCircle(accentColor, w * 0.06f, Offset(cx - w * 0.22f, cy - h * 0.22f))
                         drawCircle(accentColor, w * 0.06f, Offset(cx + w * 0.22f, cy - h * 0.22f))
                         drawCircle(furColor, w * 0.28f, Offset(cx, cy))
                         drawOval(accentColor, Offset(cx - w * 0.14f, cy + h * 0.01f), Size(w * 0.28f, h * 0.18f))
+                    }
+                }
+            }
+
+            HeroSpecies.MYTHICAL -> {
+                // Radiant mythical aura behind all fused legendary creatures!
+                drawCircle(accentColor.copy(alpha = 0.26f), w * 0.38f, Offset(cx, cy))
+                when (hero) {
+                    HeroCharacter.MYTH_UNICORN -> {
+                        // Golden spiraling horn + pink mane + pure white head
+                        val horn = Path().apply {
+                            moveTo(cx - w * 0.06f, cy - h * 0.22f)
+                            lineTo(cx, cy - h * 0.48f)
+                            lineTo(cx + w * 0.06f, cy - h * 0.22f)
+                            close()
+                        }
+                        drawPath(horn, secondaryColor)
+                        drawCircle(accentColor, w * 0.10f, Offset(cx - w * 0.14f, cy - h * 0.22f))
+                        drawCircle(Color(0xFF38BDF8), w * 0.09f, Offset(cx + w * 0.14f, cy - h * 0.20f))
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        drawCircle(Color(0xFFCBD5E1), w * 0.28f, Offset(cx, cy), style = Stroke(width = w * 0.02f))
+                    }
+                    HeroCharacter.MYTH_PEGASUS -> {
+                        // Pure sky-white angel wings + star crest
+                        drawOval(secondaryColor, Offset(cx - w * 0.46f, cy - h * 0.18f), Size(w * 0.32f, h * 0.24f))
+                        drawOval(secondaryColor, Offset(cx + w * 0.14f, cy - h * 0.18f), Size(w * 0.32f, h * 0.24f))
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        drawCircle(accentColor, w * 0.06f, Offset(cx, cy - h * 0.24f))
+                    }
+                    HeroCharacter.MYTH_PHOENIX -> {
+                        // Blazing golden-red wings + flame crest
+                        drawOval(accentColor, Offset(cx - w * 0.46f, cy - h * 0.20f), Size(w * 0.92f, h * 0.28f))
+                        val crest = Path().apply {
+                            moveTo(cx - w * 0.10f, cy - h * 0.22f)
+                            lineTo(cx, cy - h * 0.46f)
+                            lineTo(cx + w * 0.10f, cy - h * 0.22f)
+                            close()
+                        }
+                        drawPath(crest, accentColor)
+                        drawCircle(furColor, w * 0.27f, Offset(cx, cy))
+                    }
+                    HeroCharacter.MYTH_DRAGON -> {
+                        // Emerald dragon horns + dragon wings + glowing forehead gem
+                        val hornL = Path().apply {
+                            moveTo(cx - w * 0.16f, cy - h * 0.20f)
+                            lineTo(cx - w * 0.28f, cy - h * 0.44f)
+                            lineTo(cx - w * 0.04f, cy - h * 0.24f)
+                            close()
+                        }
+                        val hornR = Path().apply {
+                            moveTo(cx + w * 0.16f, cy - h * 0.20f)
+                            lineTo(cx + w * 0.28f, cy - h * 0.44f)
+                            lineTo(cx + w * 0.04f, cy - h * 0.24f)
+                            close()
+                        }
+                        drawPath(hornL, accentColor)
+                        drawPath(hornR, accentColor)
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        drawCircle(accentColor, w * 0.055f, Offset(cx, cy - h * 0.15f))
+                    }
+                    HeroCharacter.MYTH_GRIFFIN -> {
+                        // Golden wings + fluffy lion mane + eagle crest
+                        drawOval(accentColor, Offset(cx - w * 0.46f, cy - h * 0.18f), Size(w * 0.92f, h * 0.26f))
+                        for (i in 0 until 8) {
+                            val rad = (i * 45.0) * Math.PI / 180.0
+                            drawCircle(secondaryColor, w * 0.09f, Offset(cx + (cos(rad) * w * 0.26f).toFloat(), cy + (sin(rad) * h * 0.26f).toFloat()))
+                        }
+                        drawCircle(furColor, w * 0.26f, Offset(cx, cy))
+                    }
+                    else -> {
+                        // MYTH_NINETAILS: glowing purple-pink nine-tail fan aura + sleek fox ears
+                        for (i in 0 until 7) {
+                            val rad = (-160.0 + i * 23.0) * Math.PI / 180.0
+                            drawCircle(
+                                if (i % 2 == 0) accentColor.copy(alpha = 0.7f) else secondaryColor.copy(alpha = 0.7f),
+                                w * 0.10f,
+                                Offset(cx + (cos(rad) * w * 0.34f).toFloat(), cy + (sin(rad) * h * 0.34f).toFloat())
+                            )
+                        }
+                        val earL = Path().apply {
+                            moveTo(cx - w * 0.22f, cy - h * 0.08f)
+                            lineTo(cx - w * 0.34f, cy - h * 0.42f)
+                            lineTo(cx - w * 0.04f, cy - h * 0.22f)
+                            close()
+                        }
+                        val earR = Path().apply {
+                            moveTo(cx + w * 0.22f, cy - h * 0.08f)
+                            lineTo(cx + w * 0.34f, cy - h * 0.42f)
+                            lineTo(cx + w * 0.04f, cy - h * 0.22f)
+                            close()
+                        }
+                        drawPath(earL, furColor)
+                        drawPath(earR, furColor)
+                        drawCircle(furColor, w * 0.27f, Offset(cx, cy))
+                        drawCircle(secondaryColor, w * 0.045f, Offset(cx, cy - h * 0.15f))
                     }
                 }
             }

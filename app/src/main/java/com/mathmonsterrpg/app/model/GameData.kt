@@ -1,6 +1,51 @@
 package com.mathmonsterrpg.app.model
 
 object GameData {
+    val heroFusionRecipes: List<HeroFusionRecipe> = listOf(
+        HeroFusionRecipe(
+            result = HeroCharacter.MYTH_UNICORN,
+            parentA = HeroCharacter.RABBIT_WHITE,
+            parentB = HeroCharacter.DOG_SAMOYED,
+            costGold = 120,
+            description = "순백의 하얀 토끼와 사모예드가 합쳐져 별빛 유니콘으로 업그레이드!"
+        ),
+        HeroFusionRecipe(
+            result = HeroCharacter.MYTH_PEGASUS,
+            parentA = HeroCharacter.CAT_WHITE,
+            parentB = HeroCharacter.SPEC_PENGUIN,
+            costGold = 180,
+            description = "하얀 페르시안과 아기 펭귄이 합쳐져 하늘을 나는 페가수스로 업그레이드!"
+        ),
+        HeroFusionRecipe(
+            result = HeroCharacter.MYTH_PHOENIX,
+            parentA = HeroCharacter.SPEC_FOX,
+            parentB = HeroCharacter.SPEC_LION,
+            costGold = 260,
+            description = "사막 여우의 지혜와 아기 사자의 용기가 합쳐져 불꽃 피닉스로 탄생!"
+        ),
+        HeroFusionRecipe(
+            result = HeroCharacter.MYTH_DRAGON,
+            parentA = HeroCharacter.SPEC_TIGER,
+            parentB = HeroCharacter.SPEC_OTTER,
+            costGold = 350,
+            description = "아기 호랑이와 수달이 합쳐져 바다와 숲을 지키는 청룡 드래곤으로 진화!"
+        ),
+        HeroFusionRecipe(
+            result = HeroCharacter.MYTH_GRIFFIN,
+            parentA = HeroCharacter.DOG_GOLDEN,
+            parentB = HeroCharacter.SPEC_LION,
+            costGold = 450,
+            description = "골든 리트리버와 아기 사자가 합쳐져 전설의 황금 그리핀으로 각성!"
+        ),
+        HeroFusionRecipe(
+            result = HeroCharacter.MYTH_NINETAILS,
+            parentA = HeroCharacter.SPEC_RED_PANDA,
+            parentB = HeroCharacter.CAT_SIAMESE,
+            costGold = 600,
+            description = "레서판다와 샴 고양이가 합쳐져 신비로운 아홉 꼬리 구미호로 완성!"
+        )
+    )
+
     val weapons: List<Weapon> = listOf(
         Weapon(
             id = "wood_sword",

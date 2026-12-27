@@ -4,7 +4,8 @@ enum class HeroSpecies(val displayName: String, val emoji: String) {
     CAT("고양이", "🐱"),
     DOG("강아지", "🐶"),
     RABBIT("토끼", "🐰"),
-    SPECIAL("특별 친구", "🐼")
+    SPECIAL("동물 친구", "🐼"),
+    MYTHICAL("상상속 동물", "🦄")
 }
 
 enum class HeroCharacter(
@@ -14,7 +15,9 @@ enum class HeroCharacter(
     val subtitle: String,
     val primaryColorHex: Long,
     val accentColorHex: Long,
-    val secondaryColorHex: Long = 0xFFFFFFFF
+    val secondaryColorHex: Long = 0xFFFFFFFF,
+    val isMythical: Boolean = false,
+    val mythicalBonusAttack: Int = 0
 ) {
     // 고양이 6종
     CAT_CHEESE(
@@ -220,7 +223,7 @@ enum class HeroCharacter(
         secondaryColorHex = 0xFF64748B
     ),
 
-    // 특별 친구 4종
+    // 동물 친구 14종 (기존 4종 + 10종 대폭 확장!)
     SPEC_PANDA(
         id = "spec_panda",
         species = HeroSpecies.SPECIAL,
@@ -256,6 +259,164 @@ enum class HeroCharacter(
         primaryColorHex = 0xFFA16207,
         accentColorHex = 0xFFFEF3C7,
         secondaryColorHex = 0xFF713F12
+    ),
+    SPEC_PENGUIN(
+        id = "spec_penguin",
+        species = HeroSpecies.SPECIAL,
+        displayName = "아기 펭귄",
+        subtitle = "남극 얼음 위를 뒤뚱뒤뚱 씩씩한 펭귄",
+        primaryColorHex = 0xFF1E293B,
+        accentColorHex = 0xFFFFFFFF,
+        secondaryColorHex = 0xFFF59E0B
+    ),
+    SPEC_KOALA(
+        id = "spec_koala",
+        species = HeroSpecies.SPECIAL,
+        displayName = "잠꾸러기 코알라",
+        subtitle = "유칼립투스 잎을 꼭 안은 포근한 코알라",
+        primaryColorHex = 0xFF94A3B8,
+        accentColorHex = 0xFFF1F5F9,
+        secondaryColorHex = 0xFF334155
+    ),
+    SPEC_OTTER(
+        id = "spec_otter",
+        species = HeroSpecies.SPECIAL,
+        displayName = "장난꾸러기 수달",
+        subtitle = "조개를 꼭 쥐고 헤엄치는 귀여운 수달",
+        primaryColorHex = 0xFF8D6E63,
+        accentColorHex = 0xFFFFF3E0,
+        secondaryColorHex = 0xFF4E342E
+    ),
+    SPEC_LION(
+        id = "spec_lion",
+        species = HeroSpecies.SPECIAL,
+        displayName = "아기 사자",
+        subtitle = "복슬복슬 갈기가 멋진 용감한 꼬마 사자",
+        primaryColorHex = 0xFFFBBF24,
+        accentColorHex = 0xFFB45309,
+        secondaryColorHex = 0xFFFEF3C7
+    ),
+    SPEC_TIGER(
+        id = "spec_tiger",
+        species = HeroSpecies.SPECIAL,
+        displayName = "아기 호랑이",
+        subtitle = "주황 줄무늬가 씩씩한 숲속 꼬마 호랑이",
+        primaryColorHex = 0xFFFB923C,
+        accentColorHex = 0xFF1E293B,
+        secondaryColorHex = 0xFFFFF7ED
+    ),
+    SPEC_RED_PANDA(
+        id = "spec_red_panda",
+        species = HeroSpecies.SPECIAL,
+        displayName = "레서판다",
+        subtitle = "두 팔을 번쩍 들어 깜짝 놀래키는 레서판다",
+        primaryColorHex = 0xFFDC2626,
+        accentColorHex = 0xFFFFFBEB,
+        secondaryColorHex = 0xFF451A03
+    ),
+    SPEC_SQUIRREL(
+        id = "spec_squirrel",
+        species = HeroSpecies.SPECIAL,
+        displayName = "도토리 다람쥐",
+        subtitle = "볼주머니에 도토리를 가득 모은 날쌘 다람쥐",
+        primaryColorHex = 0xFFC2410C,
+        accentColorHex = 0xFFFFEDD5,
+        secondaryColorHex = 0xFF7C2D12
+    ),
+    SPEC_HEDGEHOG(
+        id = "spec_hedgehog",
+        species = HeroSpecies.SPECIAL,
+        displayName = "별빛 고슴도치",
+        subtitle = "동글동글 귀여운 가시를 세운 고슴도치",
+        primaryColorHex = 0xFF78350F,
+        accentColorHex = 0xFFFEF3C7,
+        secondaryColorHex = 0xFFD97706
+    ),
+    SPEC_DEER(
+        id = "spec_deer",
+        species = HeroSpecies.SPECIAL,
+        displayName = "꽃사슴 밤비",
+        subtitle = "하얀 별 무늬가 반짝이는 다정한 꽃사슴",
+        primaryColorHex = 0xFFD97706,
+        accentColorHex = 0xFFFFFBEB,
+        secondaryColorHex = 0xFF78350F
+    ),
+    SPEC_CAPYBARA(
+        id = "spec_capybara",
+        species = HeroSpecies.SPECIAL,
+        displayName = "온천 카피바라",
+        subtitle = "머리에 귤을 올리고 느긋하게 웃는 카피바라",
+        primaryColorHex = 0xFFA16207,
+        accentColorHex = 0xFFF97316,
+        secondaryColorHex = 0xFF22C55E
+    ),
+
+    // 상상속 동물 6종 (캐릭터 합치기 업그레이드 전용!)
+    MYTH_UNICORN(
+        id = "myth_unicorn",
+        species = HeroSpecies.MYTHICAL,
+        displayName = "별빛 유니콘",
+        subtitle = "무지개 뿔로 지혜의 빛을 쏘는 전설의 유니콘",
+        primaryColorHex = 0xFFFFFFFF,
+        accentColorHex = 0xFFF472B6,
+        secondaryColorHex = 0xFFFACC15,
+        isMythical = true,
+        mythicalBonusAttack = 15
+    ),
+    MYTH_PEGASUS(
+        id = "myth_pegasus",
+        species = HeroSpecies.MYTHICAL,
+        displayName = "하늘 페가수스",
+        subtitle = "순백의 천사 날개로 구름 위를 나는 페가수스",
+        primaryColorHex = 0xFFE0F2FE,
+        accentColorHex = 0xFF38BDF8,
+        secondaryColorHex = 0xFFFFFFFF,
+        isMythical = true,
+        mythicalBonusAttack = 20
+    ),
+    MYTH_PHOENIX(
+        id = "myth_phoenix",
+        species = HeroSpecies.MYTHICAL,
+        displayName = "불꽃 피닉스",
+        subtitle = "황금 불꽃 날개로 다시 타오르는 불사조",
+        primaryColorHex = 0xFFEF4444,
+        accentColorHex = 0xFFFACC15,
+        secondaryColorHex = 0xFFF97316,
+        isMythical = true,
+        mythicalBonusAttack = 28
+    ),
+    MYTH_DRAGON(
+        id = "myth_dragon",
+        species = HeroSpecies.MYTHICAL,
+        displayName = "청룡 드래곤",
+        subtitle = "비취빛 비늘과 번개를 다루는 신비한 청룡",
+        primaryColorHex = 0xFF10B981,
+        accentColorHex = 0xFFFDE047,
+        secondaryColorHex = 0xFF047857,
+        isMythical = true,
+        mythicalBonusAttack = 36
+    ),
+    MYTH_GRIFFIN(
+        id = "myth_griffin",
+        species = HeroSpecies.MYTHICAL,
+        displayName = "황금 그리핀",
+        subtitle = "사자의 용기와 독수리의 날개를 품은 수호자",
+        primaryColorHex = 0xFFF59E0B,
+        accentColorHex = 0xFFFEF08A,
+        secondaryColorHex = 0xFF92400E,
+        isMythical = true,
+        mythicalBonusAttack = 45
+    ),
+    MYTH_NINETAILS(
+        id = "myth_ninetails",
+        species = HeroSpecies.MYTHICAL,
+        displayName = "신비 구미호",
+        subtitle = "아홉 개의 별빛 꼬리를 펼치는 전설의 구미호",
+        primaryColorHex = 0xFFF5F3FF,
+        accentColorHex = 0xFFA855F7,
+        secondaryColorHex = 0xFFEC4899,
+        isMythical = true,
+        mythicalBonusAttack = 55
     );
 
     companion object {
@@ -266,6 +427,14 @@ enum class HeroCharacter(
             entries.filter { it.species == species }
     }
 }
+
+data class HeroFusionRecipe(
+    val result: HeroCharacter,
+    val parentA: HeroCharacter,
+    val parentB: HeroCharacter,
+    val costGold: Int,
+    val description: String
+)
 
 enum class LearningSubject(val id: String, val displayName: String, val emoji: String) {
     MATH("math", "수학", "📐"),
@@ -555,10 +724,14 @@ data class PlayerProgress(
     val todayPlaySeconds: Int = 0,
     val lastPlayDate: String = "",
     val savedRankings: List<RankingEntry> = emptyList(),
-    val characterProfiles: Map<String, CharacterProfile> = emptyMap()
+    val characterProfiles: Map<String, CharacterProfile> = emptyMap(),
+    val unlockedMythicalHeroIds: Set<String> = emptySet()
 ) {
     val displayHeroName: String
         get() = heroName.trim().ifEmpty { selectedHero.displayName }
+
+    fun isHeroUnlocked(hero: HeroCharacter): Boolean =
+        !hero.isMythical || hero.id in unlockedMythicalHeroIds
 
     val expToNextLevel: Int
         get() = level * 50
@@ -607,6 +780,7 @@ data class PlayerProgress(
     val totalAttack: Int
         get() = baseAttack +
             heroEnhanceAttackBonus +
+            selectedHero.mythicalBonusAttack +
             effectiveWeaponAttack(equippedWeapon) +
             equippedHat.bonusAttack +
             equippedFaceAccessory.bonusAttack
