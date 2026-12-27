@@ -125,7 +125,68 @@ class KoreanProblemGenerator(
         KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_SPELLING, "다음 중 외래어 표기법이 올바른 것은?", "콘텐츠", listOf("컨텐츠", "콘탠츠", "컨탠츠"), "국립국어원 표준 외래어 표기는 '콘텐츠(contents)'예요!"),
         KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_SPELLING, "다음 중 순우리말(고유어)만으로 이루어진 짝은?", "하늘·미리내(은하수)", listOf("학교·도서관", "컴퓨터·라디오", "우주·행성"), "'하늘'과 은하수를 뜻하는 '미리내'는 아름다운 순우리말이에요!"),
         KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_SPELLING, "논설문에서 주장을 뒷받침할 때 '타당한 근거'의 조건으로 가장 알맞은 것은?", "주장과 관련이 깊고 믿을 수 있는 사실·자료에 바탕을 둠", listOf("내 기분과 추측만 적음", "주장과 전혀 상관없는 재미있는 이야기", "어려운 한자만 많이 사용함"), "객관적인 통계·사례·전문가 의견이 설득력을 높여 줘요!"),
-        KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_PROVERB, "관용 표현 '식은 죽 먹기'의 뜻은?", "아주 쉬워서 힘들이지 않고 해낼 수 있는 일", listOf("음식이 식기 전에 빨리 먹어야 함", "아플 때 죽을 먹어야 함", "요리가 매우 어려움"), "뜨거운 죽은 호호 불어야 하지만 식은 죽은 금방 먹을 수 있어요!")
+        KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_PROVERB, "관용 표현 '식은 죽 먹기'의 뜻은?", "아주 쉬워서 힘들이지 않고 해낼 수 있는 일", listOf("음식이 식기 전에 빨리 먹어야 함", "아플 때 죽을 먹어야 함", "요리가 매우 어려움"), "뜨거운 죽은 호호 불어야 하지만 식은 죽은 금방 먹을 수 있어요!"),
+
+        // ===== 1.5배 확장 추가 문제 (1~6학년 +48문제) =====
+        // 1학년 추가 (+8)
+        KoreanQuestionTemplate(1, 1, MathTopic.KOREAN_SPELLING, "고양이가 우는 소리를 흉내 낸 말은?", "야옹", listOf("멍멍", "꿀꿀", "짹짹"), "귀여운 고양이가 반갑게 부를 때 내는 소리예요!"),
+        KoreanQuestionTemplate(1, 1, MathTopic.KOREAN_SPELLING, "아기가 처음 걸음마를 떼는 모양을 흉내 낸 말은?", "아장아장", listOf("성큼성큼", "깡총깡총", "엉금엉금"), "작은 발로 뒤뚱거리며 귀엽게 걷는 모습이에요!"),
+        KoreanQuestionTemplate(1, 1, MathTopic.KOREAN_SPELLING, "'길다'의 반대말은 무엇일까요?", "짧다", listOf("높다", "넓다", "크다"), "기린의 목은 길고, 토끼의 꼬리는 짧아요!"),
+        KoreanQuestionTemplate(1, 1, MathTopic.KOREAN_SPELLING, "'밝다'의 반대말은 무엇일까요?", "어둡다", listOf("맑다", "희다", "깊다"), "낮에는 환하고 밝지만, 밤에는 불을 끄면 어두워요!"),
+        KoreanQuestionTemplate(1, 1, MathTopic.KOREAN_SPELLING, "다음 중 '탈것'을 나타내는 낱말이 아닌 것은?", "책상", listOf("기차", "비행기", "자전거"), "책상은 공부할 때 쓰는 가구예요!"),
+        KoreanQuestionTemplate(1, 1, MathTopic.KOREAN_SPELLING, "다음 중 맞춤법이 올바른 낱말은?", "호랑이", listOf("호량이", "호랑니", "홀랑이"), "어흥! 숲속의 용감한 동물의 바른 표기예요!"),
+        KoreanQuestionTemplate(1, 1, MathTopic.KOREAN_SPELLING, "놀라거나 감동했을 때 문장 끝에 쓰는 문장 부호는?", "느낌표(!)", listOf("물음표(?)", "쉼표(,)", "마침표(.)"), "'와, 정말 멋지다!'처럼 감정을 강하게 나타낼 때 써요!"),
+        KoreanQuestionTemplate(1, 1, MathTopic.KOREAN_SPELLING, "다음 중 쌍자음(ㄲ, ㄸ, ㅃ, ㅆ, ㅉ)이 들어간 낱말은?", "토끼", listOf("사자", "여우", "하마"), "'토끼'의 '끼'에 쌍기역(ㄲ)이 들어 있어요!"),
+
+        // 2학년 추가 (+8)
+        KoreanQuestionTemplate(2, 2, MathTopic.KOREAN_SPELLING, "다음 중 '예쁘다'와 비슷한 뜻을 가진 낱말은?", "곱다", listOf("밉다", "크다", "쓰다"), "고운 한복, 고운 마음처럼 아름답다는 뜻이에요!"),
+        KoreanQuestionTemplate(2, 2, MathTopic.KOREAN_SPELLING, "다음 중 맞춤법이 올바른 문장은?", "친구와 재미있게 놀았어.", listOf("친구와 재밋게 놀았어.", "친구와 재미잇게 놀았어.", "친구와 재미있게 놀앗어."), "'재미 + 있게'와 '놀 + 았어'가 바른 표기예요!"),
+        KoreanQuestionTemplate(2, 2, MathTopic.KOREAN_SPELLING, "다음 중 어른께 드리는 높임말이 바르게 짝지어진 것은?", "나이 → 연세", listOf("밥 → 물", "집 → 방", "이름 → 별명"), "할아버지·할머니의 나이는 '연세'라고 높여 불러요!"),
+        KoreanQuestionTemplate(2, 2, MathTopic.KOREAN_SPELLING, "다음 중 '빠르다'의 반대말은?", "느리다", listOf("높다", "멀다", "가깝다"), "치타는 빠르고, 달팽이는 아주 느려요!"),
+        KoreanQuestionTemplate(2, 2, MathTopic.KOREAN_SPELLING, "다음 중 맞춤법이 올바른 낱말은?", "도깨비", listOf("도께비", "독깨비", "도개비"), "방망이를 들고 나타나는 옛이야기 속 도깨비예요!"),
+        KoreanQuestionTemplate(2, 2, MathTopic.KOREAN_SPELLING, "누군가의 말을 그대로 옮겨 적을 때 앞뒤에 붙이는 문장 부호는?", "큰따옴표(\" \")", listOf("물음표(?)", "가운뎃점(·)", "물결표(~)"), "대화 글에서 소리 내어 한 말을 감싸 줄 때 써요!"),
+        KoreanQuestionTemplate(2, 2, MathTopic.KOREAN_SPELLING, "다음 중 맞춤법이 올바른 표현은?", "꼭꼭 씹어 먹어라", listOf("꼭꼭 십어 먹어라", "꼭꼭 씹어 머거라", "꼭꼭 시버 먹어라"), "음식을 이로 잘게 부수는 동작은 '씹다'예요!"),
+        KoreanQuestionTemplate(2, 2, MathTopic.KOREAN_SPELLING, "동시를 읽을 때 느껴지는 말의 재미있는 가락을 무엇이라 할까요?", "리듬감(운율)", listOf("줄거리", "차례", "설명"), "비슷한 말이 반복되거나 흉내 내는 말이 쓰이면 리듬감이 살아요!"),
+
+        // 3학년 추가 (+8)
+        KoreanQuestionTemplate(3, 3, MathTopic.KOREAN_SPELLING, "다음 중 맞춤법이 올바른 표현은?", "가르쳐 주세요", listOf("가르켜 주세요", "갈켜 주세요", "가르처 주세요"), "'가르치다 + 어'가 줄어 '가르쳐'가 올바른 표기예요!"),
+        KoreanQuestionTemplate(3, 3, MathTopic.KOREAN_SPELLING, "다음 중 맞춤법이 올바른 낱말은?", "바라다", listOf("바래다(소원할 때)", "바라타", "발하다"), "'잘되기를 바라다 → 바래(X), 바라(O)'가 표준어예요!"),
+        KoreanQuestionTemplate(3, 3, MathTopic.KOREAN_SPELLING, "국어사전에서 '다람쥐', '도토리', '두더지', '들꽃' 중 가장 마지막에 나오는 낱말은?", "들꽃", listOf("다람쥐", "도토리", "두더지"), "모음 순서(ㅏ → ㅗ → ㅜ → ㅡ)에서 'ㅡ'가 가장 뒤에 나와요!"),
+        KoreanQuestionTemplate(3, 3, MathTopic.KOREAN_SPELLING, "다음 중 띄어쓰기가 올바른 것은?", "집에 갈 뿐만 아니라", listOf("집에 갈뿐만아니라", "집에갈 뿐 만 아니라", "집에 갈뿐 만 아니라"), "'뿐'은 의존 명사여서 앞말과 띄고 '뿐만'으로 붙여 써요!"),
+        KoreanQuestionTemplate(3, 3, MathTopic.KOREAN_SPELLING, "이야기에서 사건이 일어나는 시간과 장소를 무엇이라 할까요?", "배경", listOf("인물", "사건", "제목"), "언제, 어디에서 일어난 이야기인지 알려 주는 요소예요!"),
+        KoreanQuestionTemplate(3, 3, MathTopic.KOREAN_SPELLING, "다음 중 맞춤법이 올바른 문장은?", "문제가 너무 어렵더라고요.", listOf("문제가 너무 어렵더라구요.", "문제가 너무 어렵드라고요.", "문제가 너무 어렵드라구요."), "과거 경험을 말할 때는 '-더라고요'가 표준어예요!"),
+        KoreanQuestionTemplate(3, 3, MathTopic.KOREAN_SPELLING, "다음 중 '이따가'와 '있다가'가 바르게 쓰인 문장은?", "이따가 저녁에 다시 만나자.", listOf("있다가 저녁에 다시 만나자.", "조금만 이따가 출발하자(머무르다).", "집에 이따가 나갔다."), "'조금 지난 뒤에'는 '이따가', 머물러 있다는 뜻은 '있다가'예요!"),
+        KoreanQuestionTemplate(3, 3, MathTopic.KOREAN_SPELLING, "글의 내용을 한눈에 알기 쉽게 간추려 정리하는 것을 무엇이라 할까요?", "요약하기", listOf("늘여 쓰기", "베껴 쓰기", "상상하기"), "중심 문장을 찾고 중요하지 않은 내용은 빼면 잘 요약할 수 있어요!"),
+
+        // 4학년 추가 (+8)
+        KoreanQuestionTemplate(4, 4, MathTopic.KOREAN_SPELLING, "다음 중 맞춤법이 올바른 표현은?", "며칠 만에 만났다", listOf("몇일 만에 만났다", "며칠만에 만났다", "몇일만에 만났다"), "'며칠'이 맞고, 시간의 경과를 나타내는 '만'은 앞말과 띄어 써요!"),
+        KoreanQuestionTemplate(4, 4, MathTopic.KOREAN_SPELLING, "다음 중 '왠지'와 '웬지'가 바르게 쓰인 문장은?", "오늘은 왠지 기분이 좋다.", listOf("오늘은 웬지 기분이 좋다.", "왠 사람이 문 앞에 서 있다.", "왠 떡이냐!"), "'왜인지'의 줄임말은 '왠지', 나머지는 모두 '웬'을 써요!"),
+        KoreanQuestionTemplate(4, 4, MathTopic.KOREAN_SPELLING, "다음 중 '던지'와 '든지'가 바르게 쓰인 문장은?", "사과든지 배든지 다 좋아해.", listOf("사과던지 배던지 다 좋아해.", "어제 얼마나 춥든지 몰라.", "지난주에 무엇을 먹든지 기억나?"), "선택을 나타낼 때는 '-든지', 과거 회상은 '-던지'를 써요!"),
+        KoreanQuestionTemplate(4, 4, MathTopic.KOREAN_SPELLING, "어떤 대상이나 현상을 알기 쉽게 객관적인 사실로 풀어쓴 글은?", "설명문", listOf("논설문", "동시", "일기"), "독자에게 정확한 정보를 전달하는 것이 목적이에요!"),
+        KoreanQuestionTemplate(4, 4, MathTopic.KOREAN_SPELLING, "다음 중 맞춤법이 올바른 낱말은?", "곰곰이 생각했다", listOf("곰곰히 생각했다", "곰고미 생각했다", "곰곰의 생각했다"), "부사 '곰곰'에 '-이'가 붙어 '곰곰이'가 올바른 표기예요!"),
+        KoreanQuestionTemplate(4, 4, MathTopic.KOREAN_SPELLING, "다음 중 '채'와 '체'가 바르게 쓰인 문장은?", "신발을 신은 채 방에 들어왔다.", listOf("신발을 신은 체 방에 들어왔다.", "모르는 채 지나갔다.", "자는 채 눈을 감았다."), "그 상태 그대로는 '채', 거짓으로 꾸미는 것은 '체'예요!"),
+        KoreanQuestionTemplate(4, 4, MathTopic.KOREAN_SPELLING, "다음 중 높임법이 올바르게 쓰인 문장은?", "할아버지께 선물을 드렸어요.", listOf("할아버지에게 선물을 줬어요.", "할아버지께서 선물을 드렸어요.", "할아버지께 선물을 줬어요."), "받는 어른을 높일 때는 '께'와 '드리다'를 써요!"),
+        KoreanQuestionTemplate(4, 4, MathTopic.KOREAN_SPELLING, "대화에서 상대방의 말을 잘 듣고 있음을 보여 주는 공감적 듣기 태도는?", "고개를 끄덕이며 눈을 맞추고 호응한다", listOf("말을 끊고 내 이야기만 한다", "휴대폰을 보며 대답한다", "다른 곳을 쳐다보며 웃는다"), "상대방의 감정을 이해하고 반응해 주는 것이 공감적 듣기예요!"),
+
+        // 5학년 추가 (+8)
+        KoreanQuestionTemplate(5, 5, MathTopic.KOREAN_SPELLING, "실제보다 훨씬 크게 부풀려 강조하는 문학 표현법은?", "과장법", listOf("의인법", "직유법", "반어법"), "'간이 콩알만 해졌다', '눈물이 강물처럼 흘렀다'가 대표적이에요!"),
+        KoreanQuestionTemplate(5, 5, MathTopic.KOREAN_SPELLING, "문장에서 사람이나 사물의 이름을 나타내는 품사는?", "명사", listOf("동사", "형용사", "부사"), "하늘, 학교, 강아지처럼 대상을 부르는 이름 말이에요!"),
+        KoreanQuestionTemplate(5, 5, MathTopic.KOREAN_SPELLING, "문장에서 사람이나 사물의 움직임을 나타내는 품사는?", "동사", listOf("명사", "형용사", "감탄사"), "달리다, 먹다, 웃다처럼 동작을 나타내는 말이에요!"),
+        KoreanQuestionTemplate(5, 5, MathTopic.KOREAN_SPELLING, "다음 중 맞춤법이 올바른 표현은?", "어이없다 / 어처구니없다", listOf("어의없다 / 어처구니없다", "어이없다 / 어처구이없다", "어의없다 / 어처구니업다"), "'어의(임금의 의사)'가 아니라 '어이없다'가 맞는 표기예요!"),
+        KoreanQuestionTemplate(5, 5, MathTopic.KOREAN_SPELLING, "다음 중 '반드시'와 '반듯이'가 바르게 쓰인 문장은?", "고개를 반듯이 들고 걸었다.", listOf("고개를 반드시 들고 걸었다.", "약속은 반듯이 지켜야 한다.", "내일은 반듯이 비가 올 것이다."), "모양이 비뚤지 않고 바를 때는 '반듯이', 꼭은 '반드시'예요!"),
+        KoreanQuestionTemplate(5, 5, MathTopic.KOREAN_SPELLING, "다음 중 '늘이다'와 '늘리다'가 바르게 쓰인 문장은?", "고무줄을 길게 늘였다.", listOf("고무줄을 길게 늘렸다.", "용돈을 조금 늘여 주세요.", "운동 시간을 늘였다."), "길이를 길게 할 때는 '늘이다', 수나 양·실력을 많게 할 때는 '늘리다'예요!"),
+        KoreanQuestionTemplate(5, 5, MathTopic.KOREAN_SPELLING, "낱말의 짜임 중 '밤낮(밤+낮)'처럼 둘 이상의 어근이 합쳐져 만든 말은?", "합성어", listOf("단일어", "파생어", "외래어"), "뜻을 가진 뿌리(어근)끼리 만나 새로운 낱말이 된 경우예요!"),
+        KoreanQuestionTemplate(5, 5, MathTopic.KOREAN_SPELLING, "낱말 '풋사과(풋+사과)'처럼 접두사나 접미사가 붙어 만들어진 말은?", "파생어", listOf("단일어", "합성어", "한자어"), "'풋-'처럼 홀로 쓰이지 못하는 접사가 붙은 낱말이에요!"),
+
+        // 6학년 추가 (+8)
+        KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_SPELLING, "누구나 다 아는 사실을 의문문 형식으로 물어 의미를 강조하는 표현법은?", "설의법", listOf("반어법", "역설법", "직유법"), "'누가 이 아름다운 자연을 사랑하지 않으랴?'가 대표적이에요!"),
+        KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_SPELLING, "다음 중 '결재'와 '결제'가 바르게 쓰인 문장은?", "카드로 물건 값을 결제했다.", listOf("카드로 물건 값을 결재했다.", "부장님께 서류 결제를 받았다.", "은행에서 세금을 결재했다."), "돈을 지불할 때는 '결제(決濟)', 서류를 승인받을 때는 '결재(決裁)'예요!"),
+        KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_SPELLING, "다음 중 '개발'과 '계발'이 바르게 쓰인 문장은?", "꾸준한 독서로 잠재 능력을 계발했다.", listOf("꾸준한 독서로 잠재 능력을 개발했다(X).", "신도시를 계발했다.", "새 스마트폰 앱을 계발했다."), "재능·정신을 일깨울 때는 '계발', 토지·기술을 만들 때는 '개발'이에요!"),
+        KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_SPELLING, "다음 중 '율'과 '률'의 표기가 올바른 짝은?", "합격률 · 백분율", listOf("합격율 · 백분률", "성공율 · 할인율", "출석율 · 실패률"), "모음이나 'ㄴ' 받침 뒤에는 '율', 그 외 받침 뒤에는 '률'을 써요!"),
+        KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_SPELLING, "다음 중 외래어 표기법이 올바른 것은?", "로봇 · 주스 · 카페", listOf("로보트 · 쥬스 · 까페", "로봇 · 쥬스 · 카페", "로보트 · 주스 · 까페"), "국립국어원 표준 외래어 표기는 '로봇, 주스, 카페'예요!"),
+        KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_SPELLING, "비슷한 문장 구조를 나란히 짝지어 리듬감과 의미를 강조하는 표현법은?", "대구법", listOf("도치법", "반어법", "과장법"), "'콩 심은 데 콩 나고, 팥 심은 데 팥 난다'가 대표적인 대구법이에요!"),
+        KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_SPELLING, "문장의 원래 순서를 의도적으로 바꾸어 여운이나 강조 효과를 주는 표현법은?", "도치법", listOf("대구법", "의인법", "은유법"), "'가야 할 때가 언제인가를 분명히 알고 가는 이의 뒷모습은 얼마나 아름다운가'처럼 어순을 바꿀 때 써요!"),
+        KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_SPELLING, "다음 중 '다르다'와 '틀리다'의 쓰임이 모두 올바른 것은?", "정답이 틀려서 다시 풀었더니 이전과 다른 방법이 떠올랐다.", listOf("정답이 달라서 다시 풀었더니 이전과 틀린 방법이 떠올랐다.", "내 의견과 네 의견은 완전히 틀리다.", "두 쌍둥이는 성격이 서로 틀리다."), "오답일 때는 '틀리다', 서로 같지 않을 때는 '다르다'가 정확해요!")
     )
 
     fun generate(grade: Int): MathProblem {

@@ -10,6 +10,7 @@ import com.mathmonsterrpg.app.engine.CapitalProblemGenerator
 import com.mathmonsterrpg.app.engine.EnglishProblemGenerator
 import com.mathmonsterrpg.app.engine.HanjaProblemGenerator
 import com.mathmonsterrpg.app.engine.HistoryProblemGenerator
+import com.mathmonsterrpg.app.engine.IdiomProverbProblemGenerator
 import com.mathmonsterrpg.app.engine.KoreanProblemGenerator
 import com.mathmonsterrpg.app.engine.MathProblemGenerator
 import com.mathmonsterrpg.app.engine.ScienceProblemGenerator
@@ -57,6 +58,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val capitalGenerator = CapitalProblemGenerator()
     private val historyGenerator = HistoryProblemGenerator()
     private val koreanGenerator = KoreanProblemGenerator()
+    private val idiomProverbGenerator = IdiomProverbProblemGenerator()
     private val soundManager = SoundEffectManager()
 
     private val _currentScreen = MutableStateFlow(AppScreen.HOME)
@@ -184,6 +186,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             LearningSubject.CAPITAL -> capitalGenerator.generate(grade = grade)
             LearningSubject.HISTORY -> historyGenerator.generate(grade = grade)
             LearningSubject.KOREAN -> koreanGenerator.generate(grade = grade)
+            LearningSubject.IDIOM_PROVERB -> idiomProverbGenerator.generate(grade = grade)
         }
 
     fun selectGrade(grade: Int) {
@@ -517,6 +520,16 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     "티끌 모아" to "태산", "가는 말이 고와야" to "오는 말이 곱다", "시작이" to "반이다",
                     "등잔 밑이" to "어둡다", "천 리 길도" to "한 걸음부터", "발이 넓다" to "아는 사람 많음",
                     "입이 무겁다" to "비밀 잘 지킴", "직유법" to "~처럼 비유", "의인법" to "사람처럼 표현"
+                ).shuffled()
+                pairs.addAll(pool.take(6))
+            }
+
+            LearningSubject.IDIOM_PROVERB -> {
+                val pool = listOf(
+                    "일석이조" to "한 일 두 이익", "작심삼일" to "결심 사흘", "유비무환" to "미리 준비",
+                    "역지사지" to "처지 바꿔 생각", "청출어람" to "제자가 뛰어남", "고진감래" to "고생 끝 낙",
+                    "티끌 모아" to "태산", "소 잃고" to "외양간 고침", "등잔 밑이" to "어둡다",
+                    "결초보은" to "은혜 갚음", "화룡점정" to "핵심 마무리", "어부지리" to "제3자 이익"
                 ).shuffled()
                 pairs.addAll(pool.take(6))
             }

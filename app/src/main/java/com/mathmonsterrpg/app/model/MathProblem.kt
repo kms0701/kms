@@ -26,7 +26,9 @@ enum class MathTopic(val displayName: String) {
     KOREAN_PROVERB("국어: 속담·관용구"),
     WORD_PROBLEM("수학: 서술형"),
     CLOCK_TIME("수학: 시계와 시간"),
-    GEOMETRY("수학: 도형")
+    GEOMETRY("수학: 도형"),
+    IDIOM_QUIZ("사자성어"),
+    PROVERB_QUIZ("우리말 속담")
 }
 
 data class MathProblem(

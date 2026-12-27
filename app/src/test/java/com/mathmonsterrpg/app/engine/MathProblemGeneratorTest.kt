@@ -75,7 +75,7 @@ class MathProblemGeneratorTest {
     }
 
     @Test
-    fun allEightSubjectGeneratorsProduceValidProblemsForAllGrades() {
+    fun allNineSubjectGeneratorsProduceValidProblemsForAllGrades() {
         val math = MathProblemGenerator(Random(0))
         val sci = ScienceProblemGenerator(Random(1))
         val eng = EnglishProblemGenerator(Random(2))
@@ -84,6 +84,7 @@ class MathProblemGeneratorTest {
         val cap = CapitalProblemGenerator(Random(5))
         val hist = HistoryProblemGenerator(Random(6))
         val kor = KoreanProblemGenerator(Random(7))
+        val idiom = IdiomProverbProblemGenerator(Random(8))
 
         val seenMathTopics = mutableSetOf<com.mathmonsterrpg.app.model.MathTopic>()
         for (grade in 1..6) {
@@ -107,7 +108,8 @@ class MathProblemGeneratorTest {
                     ani.generate(grade),
                     capProblem,
                     hist.generate(grade),
-                    kor.generate(grade)
+                    kor.generate(grade),
+                    idiom.generate(grade)
                 ).forEach { p ->
                     assertEquals(grade, p.grade)
                     assertEquals(4, p.choices.size)
@@ -121,7 +123,7 @@ class MathProblemGeneratorTest {
         assertTrue(com.mathmonsterrpg.app.model.MathTopic.WORD_PROBLEM in seenMathTopics)
         assertTrue(com.mathmonsterrpg.app.model.MathTopic.CLOCK_TIME in seenMathTopics)
         assertTrue(com.mathmonsterrpg.app.model.MathTopic.GEOMETRY in seenMathTopics)
-        assertEquals(70, GameData.allMonsters.size)
+        assertEquals(77, GameData.allMonsters.size)
     }
 
     @Test

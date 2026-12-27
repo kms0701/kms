@@ -364,7 +364,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "🎯 과목 몬스터 선택 (8개 영역)",
+                        text = "🎯 과목 몬스터 선택 (9개 영역)",
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
                         color = TextDark
@@ -377,7 +377,7 @@ fun HomeScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                val subjectRows = LearningSubject.entries.chunked(4)
+                val subjectRows = LearningSubject.entries.chunked(3)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     subjectRows.forEach { rowItems ->
                         Row(
@@ -751,11 +751,19 @@ private fun gradeCurriculumSummary(subject: LearningSubject, grade: Int): String
         else -> "6학년 역사·인물: 대한제국·독립운동·민주화 운동 + 르네상스·산업·프랑스 혁명"
     }
     LearningSubject.KOREAN -> when (grade) {
-        1 -> "1학년 국어·속담: 낱말·받침·흉내 내는 말·반대말·기초 맞춤법"
-        2 -> "2학년 국어·속담: 비슷한 말·높임말·기초 속담(티끌 모아 태산 등)"
-        3 -> "3학년 국어·속담: 헷갈리는 맞춤법(금세·오랜만에)·띄어쓰기·속담"
-        4 -> "4학년 국어·속담: 관용 표현(발이 넓다·손이 크다)·되/돼·안/않 맞춤법"
-        5 -> "5학년 국어·속담: 직유·은유·의인법, 주어·서술어, 로서/로써, 심화 속담"
-        else -> "6학년 국어·속담: 논설문·반어/역설법, 부치다/붙이다, 고급 속담·관용구"
+        1 -> "1학년 국어: 낱말·받침·흉내 내는 말·반대말·기초 맞춤법"
+        2 -> "2학년 국어: 비슷한 말·높임말·문장 부호·기초 맞춤법"
+        3 -> "3학년 국어: 헷갈리는 맞춤법(금세·오랜만에)·띄어쓰기·요약하기"
+        4 -> "4학년 국어: 관용 표현·되/돼·안/않·왠지/웬지 맞춤법·설명문"
+        5 -> "5학년 국어: 직유·은유·의인·과장법, 품사, 로서/로써, 합성어·파생어"
+        else -> "6학년 국어: 논설문·반어/역설/설의법, 결재/결제, 율/률, 외래어 표기"
+    }
+    LearningSubject.IDIOM_PROVERB -> when (grade) {
+        1 -> "1학년 사자성어·속담: 가는 말이 고와야·티끌 모아 태산·일석이조·작심삼일"
+        2 -> "2학년 사자성어·속담: 세 살 버릇·소 잃고 외양간·십시일반·칠전팔기·유비무환"
+        3 -> "3학년 사자성어·속담: 구슬이 서 말·벼는 익을수록·우공이산·고진감래·삼고초려"
+        4 -> "4학년 사자성어·속담: 역지사지·청출어람·대기만성·새옹지마·화룡점정·결초보은"
+        5 -> "5학년 사자성어·속담: 각주구검·형설지공·사면초가·조삼모사·와신상담·권토중래"
+        else -> "6학년 사자성어·속담: 토사구팽·파죽지세·수주대토·전화위복·타산지석·읍참마속"
     }
 }

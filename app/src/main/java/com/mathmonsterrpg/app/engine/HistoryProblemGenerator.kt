@@ -125,7 +125,68 @@ class HistoryProblemGenerator(
         HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "1789년 '자유·평등·박애'를 외치며 바스티유 감옥을 습격하고 인권 선언을 발표한 사건은?", "프랑스 혁명", listOf("미국 독립 혁명", "산업 혁명", "명예 혁명"), "왕의 절대 권력을 무너뜨리고 현대 민주주의의 토대를 놓았어요!"),
         HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_FIGURE, "'나에게는 꿈이 있습니다' 연설로 미국의 흑인 인권 운동을 이끌어 노벨 평화상을 받은 인물은?", "마틴 루터 킹", listOf("넬슨 만델라", "링컨", "간디"), "피부색이 아닌 인격으로 평가받는 세상을 꿈꾸며 비폭력 운동을 펼쳤어요!"),
         HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_FIGURE, "제2차 세계대전 중 나치의 박해를 피해 숨어 지내며 쓴 일기로 전쟁의 참혹함을 알린 소녀는?", "안네 프랑크", listOf("헬렌 켈러", "잔 다르크", "마리 퀴리"), "'안네의 일기'는 전 세계에서 읽히는 평화의 메시지가 되었어요!"),
-        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "1950년 6월 25일 북한의 남침으로 시작되어 3년간 이어져 남북 분단이 고착된 비극적인 전쟁은?", "6·25 전쟁", listOf("임진왜란", "청일 전쟁", "러일 전쟁"), "1953년 7월 27일 정전 협정으로 현재의 휴전선이 만들어졌어요!")
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "1950년 6월 25일 북한의 남침으로 시작되어 3년간 이어져 남북 분단이 고착된 비극적인 전쟁은?", "6·25 전쟁", listOf("임진왜란", "청일 전쟁", "러일 전쟁"), "1953년 7월 27일 정전 협정으로 현재의 휴전선이 만들어졌어요!"),
+
+        // ===== 1.5배 확장 추가 문제 (1~6학년 +48문제) =====
+        // 1학년 추가 (+8)
+        HistoryQuestionTemplate(1, 1, MathTopic.HISTORY_EVENT, "우리나라의 전통 발효 음식으로 배추와 무를 고춧가루 양념에 버무려 담그는 음식은?", "김치", listOf("초밥", "피자", "파스타"), "유네스코 인류무형문화유산으로 등재된 김장 문화예요!"),
+        HistoryQuestionTemplate(1, 1, MathTopic.HISTORY_EVENT, "우리나라의 전통 가옥으로 바닥에 불을 때서 방을 따뜻하게 하는 난방 방식은?", "온돌", listOf("벽난로", "에어컨", "가스레인지"), "추운 겨울에도 방바닥을 뜨끈뜨끈하게 데워 주는 과학적인 난방이에요!"),
+        HistoryQuestionTemplate(1, 1, MathTopic.HISTORY_EVENT, "우리나라의 국경일로 10월 9일에 한글의 우수성을 기리는 날은?", "한글날", listOf("어린이날", "식목일", "현충일"), "세종대왕이 훈민정음을 반포한 것을 기념하는 날이에요!"),
+        HistoryQuestionTemplate(1, 1, MathTopic.HISTORY_EVENT, "우리나라 전통 놀이로 네 개의 나무 막대를 던져 도·개·걸·윷·모로 말을 옮기는 놀이는?", "윷놀이", listOf("체스", "장기", "볼링"), "설날에 온 가족이 둘러앉아 즐기는 신나는 민속놀이예요!"),
+        HistoryQuestionTemplate(1, 1, MathTopic.HISTORY_FIGURE, "1천 원권 지폐에 그려져 있는 조선 시대의 훌륭한 성리학자는?", "퇴계 이황", listOf("율곡 이이", "정약용", "허준"), "안동 도산서원에서 많은 제자를 길러낸 위대한 학자예요!"),
+        HistoryQuestionTemplate(1, 1, MathTopic.HISTORY_EVENT, "우리나라 서울의 상징이자 조선 시대 한양 도성의 남쪽 정문이었던 국보 1호는?", "숭례문(남대문)", listOf("흥인지문", "광화문", "독립문"), "서울 한복판에 우뚝 서 있는 우리나라의 대표적인 문화재예요!"),
+        HistoryQuestionTemplate(1, 1, MathTopic.HISTORY_EVENT, "명절이나 마을 잔치에서 꽹과리·징·장구·북 네 가지 악기로 신나게 연주하는 음악은?", "사물놀이", listOf("오케스트라", "합창단", "재즈 밴드"), "천둥·바람·비·구름의 소리를 닮은 우리 전통 타악 연주예요!"),
+        HistoryQuestionTemplate(1, 1, MathTopic.HISTORY_EVENT, "우리나라의 전통 무예이자 올림픽 정식 종목으로 흰 도복을 입고 겨루는 스포츠는?", "태권도", listOf("유도", "펜싱", "복싱"), "전 세계 어린이들이 배우는 대한민국의 대표 국기 스포츠예요!"),
+
+        // 2학년 추가 (+8)
+        HistoryQuestionTemplate(2, 2, MathTopic.HISTORY_FIGURE, "우리말과 한글을 지키고 연구하여 '한글'이라는 이름을 널리 퍼뜨린 국어학자는?", "주시경", listOf("장영실", "김정호", "최무선"), "일제 강점기에도 우리말 문법과 사전을 연구한 큰 스승이에요!"),
+        HistoryQuestionTemplate(2, 2, MathTopic.HISTORY_FIGURE, "덴마크의 동화 작가로 '미운 오리 새끼', '인어공주', '성냥팔이 소녀'를 쓴 인물은?", "안데르센", listOf("셰익스피어", "그림 형제", "이솝"), "전 세계 어린이들에게 꿈과 감동을 선물한 동화의 아버지예요!"),
+        HistoryQuestionTemplate(2, 2, MathTopic.HISTORY_FIGURE, "고대 그리스에서 '토끼와 거북이', '여우와 신포도' 등 교훈적인 우화를 남긴 인물은?", "이솝", listOf("소크라테스", "아르키메데스", "호메로스"), "동물을 주인공으로 지혜로운 교훈을 담은 '이솝 우화'의 주인공이에요!"),
+        HistoryQuestionTemplate(2, 2, MathTopic.HISTORY_FIGURE, "인류 최초로 달 표면에 발을 내디뎌 '한 인간에게는 작은 한 걸음'이라 말한 우주비행사는?", "닐 암스트롱", listOf("유리 가가린", "에디슨", "라이트 형제"), "1969년 아폴로 11호를 타고 달에 착륙했어요!"),
+        HistoryQuestionTemplate(2, 2, MathTopic.HISTORY_FIGURE, "목욕탕에서 물이 넘치는 것을 보고 '유레카!'를 외친 고대 그리스의 수학자·과학자는?", "아르키메데스", listOf("피타고라스", "뉴턴", "갈릴레이"), "부력의 원리와 지레의 원리를 발견한 천재 과학자예요!"),
+        HistoryQuestionTemplate(2, 2, MathTopic.HISTORY_EVENT, "경주 불국사 앞뜰에 나란히 서 있는 두 개의 유명한 신라 석탑은?", "석가탑과 다보탑", listOf("첨성대와 석굴암", "미륵사지 석탑과 경천사탑", "에밀레종과 광개토대왕릉비"), "10원짜리 동전에도 새겨져 있는 다보탑과 단정한 석가탑이에요!"),
+        HistoryQuestionTemplate(2, 2, MathTopic.HISTORY_FIGURE, "'별이 빛나는 밤'과 '해바라기' 등 강렬한 붓터치로 유명한 네덜란드 화가는?", "빈센트 반 고흐", listOf("레오나르도 다빈치", "피카소", "모네"), "노란 해바라기와 밤하늘 별빛을 사랑한 위대한 화가예요!"),
+        HistoryQuestionTemplate(2, 2, MathTopic.HISTORY_FIGURE, "전화를 발명하여 멀리 떨어진 사람과 목소리로 대화할 수 있게 만든 발명가는?", "알렉산더 그레이엄 벨", listOf("에디슨", "노벨", "구텐베르크"), "최초로 전화를 통해 조수 왓슨을 불러 통화에 성공했어요!"),
+
+        // 3학년 추가 (+8)
+        HistoryQuestionTemplate(3, 3, MathTopic.HISTORY_FIGURE, "백제의 전성기를 이끌며 일본과 중국까지 활발히 교류한 위대한 임금은?", "근초고왕", listOf("의자왕", "진흥왕", "장수왕"), "4세기 백제의 영토를 크게 넓히고 '칠지도'를 일본에 전해 주었어요!"),
+        HistoryQuestionTemplate(3, 3, MathTopic.HISTORY_FIGURE, "신라의 화랑도를 국가 조직으로 정비하고 한강 유역을 차지한 임금은?", "진흥왕", listOf("선덕여왕", "문무왕", "박혁거세"), "영토를 넓힌 뒤 북한산 순수비 등 네 개의 순수비를 세웠어요!"),
+        HistoryQuestionTemplate(3, 3, MathTopic.HISTORY_FIGURE, "고구려를 세운 시조로 활을 매우 잘 쏘아 이름이 '활 잘 쏘는 사람'을 뜻하는 인물은?", "주몽(동명성왕)", listOf("온조", "박혁거세", "김수로"), "부여에서 내려와 졸본에 고구려를 건국했어요!"),
+        HistoryQuestionTemplate(3, 3, MathTopic.HISTORY_FIGURE, "신라 말기 당나라에서 유학하고 돌아와 뛰어난 문장력을 뽐낸 대학자는?", "최치원", listOf("원효", "김유신", "장보고"), "12살에 유학을 떠나 당나라 과거에 급제한 천재 학자예요!"),
+        HistoryQuestionTemplate(3, 3, MathTopic.HISTORY_FIGURE, "다이너마이트를 발명하고 그 재산으로 인류에 공헌한 이들에게 주는 상을 만든 스웨덴 과학자는?", "알프레드 노벨", listOf("에디슨", "뉴턴", "파스퇴르"), "매년 물리·화학·생리의학·문학·평화·경제학 분야의 노벨상이 수여돼요!"),
+        HistoryQuestionTemplate(3, 3, MathTopic.HISTORY_FIGURE, "영국의 생물학자로 갈라파고스 제도를 탐사하고 '종의 기원'을 발표해 진화론을 세운 인물은?", "찰스 다윈", listOf("멘델", "파스퇴르", "뉴턴"), "자연선택을 통해 생물이 환경에 맞게 진화한다는 이론을 발표했어요!"),
+        HistoryQuestionTemplate(3, 3, MathTopic.HISTORY_FIGURE, "인류 최초로 남극점에 도달한 노르웨이의 극지 탐험가는?", "로알 아문센", listOf("콜럼버스", "마젤란", "마르코 폴로"), "치밀한 준비와 썰매개를 활용해 1911년 남극점 정복에 성공했어요!"),
+        HistoryQuestionTemplate(3, 3, MathTopic.HISTORY_FIGURE, "독일에서 금속활자 인쇄술을 개발해 유럽에 책과 지식을 널리 퍼뜨린 인물은?", "구텐베르크", listOf("다빈치", "갈릴레이", "코페르니쿠스"), "대량 인쇄의 시대를 열어 르네상스와 종교 개혁을 앞당겼어요!"),
+
+        // 4학년 추가 (+8)
+        HistoryQuestionTemplate(4, 4, MathTopic.HISTORY_FIGURE, "조선 후기 '미인도', '단오풍정' 등 양반과 여인들의 생활을 섬세하게 그린 풍속화가는?", "신윤복", listOf("김홍도", "정선", "김정희"), "호는 '혜원'으로 화려한 색채와 세련된 선이 특징이에요!"),
+        HistoryQuestionTemplate(4, 4, MathTopic.HISTORY_FIGURE, "조선 후기 독창적인 글씨체 '추사체'를 완성하고 '세한도'를 그린 서예가·금석학자는?", "김정희", listOf("한석봉", "안평대군", "김홍도"), "제주도 유배 시절에 제자의 의리에 감동해 '세한도'를 그려 주었어요!"),
+        HistoryQuestionTemplate(4, 4, MathTopic.HISTORY_FIGURE, "조선 세종 때 4군 6진을 개척해 오늘날 압록강·두만강 국경선을 확정한 장군은?", "최윤덕·김종서", listOf("이순신·권율", "강감찬·서희", "을지문덕·연개소문"), "북방 여진족을 몰아내고 우리나라 북쪽 영토를 넓혔어요!"),
+        HistoryQuestionTemplate(4, 4, MathTopic.HISTORY_FIGURE, "임진왜란 때 진주성에서 적은 군사로 일본군 대군을 물리친 '진주 대첩'의 명장은?", "김시민 장군", listOf("권율 장군", "신립 장군", "최영 장군"), "한산도 대첩·행주 대첩과 함께 임진왜란 3대 대첩으로 꼽혀요!"),
+        HistoryQuestionTemplate(4, 4, MathTopic.HISTORY_FIGURE, "영국의 세균학자로 푸른곰팡이에서 세계 최초의 항생제 '페니실린'을 발견한 인물은?", "알렉산더 플레밍", listOf("파스퇴르", "제너", "다윈"), "세균 감염으로 죽어가던 수많은 생명을 구한 기적의 약을 발견했어요!"),
+        HistoryQuestionTemplate(4, 4, MathTopic.HISTORY_FIGURE, "프랑스의 소녀 영웅으로 백년전쟁에서 오를레앙을 구하고 나라를 지킨 인물은?", "잔 다르크", listOf("나이팅게일", "마리 퀴리", "클레오파트라"), "17세의 나이에 깃발을 들고 프랑스군에 용기를 불어넣었어요!"),
+        HistoryQuestionTemplate(4, 4, MathTopic.HISTORY_FIGURE, "인도 콜카타에서 평생 가난하고 병든 이들을 돌보아 노벨 평화상을 받은 수녀님은?", "마더 테레사", listOf("나이팅게일", "헬렌 켈러", "안네 프랑크"), "'빈민가의 성녀'로 불리며 사랑과 봉사를 실천했어요!"),
+        HistoryQuestionTemplate(4, 4, MathTopic.HISTORY_FIGURE, "이탈리아의 상인으로 원나라(중국)를 여행하고 돌아와 '동방견문록'을 남긴 인물은?", "마르코 폴로", listOf("콜럼버스", "마젤란", "바스쿠 다 가마"), "유럽 사람들에게 동양의 발전된 문물을 처음 소개했어요!"),
+
+        // 5학년 추가 (+8)
+        HistoryQuestionTemplate(5, 5, MathTopic.HISTORY_EVENT, "고려 시대에 김부식이 왕명을 받아 편찬한 우리나라 현존 최고(最古)의 정사 역사책은?", "삼국사기", listOf("삼국유사", "조선왕조실록", "고려사"), "고구려·백제·신라의 역사를 유교적 합리주의 관점으로 기록했어요!"),
+        HistoryQuestionTemplate(5, 5, MathTopic.HISTORY_EVENT, "고려 후기 일연 스님이 단군 신화와 향가 등 다양한 설화를 담아 쓴 역사책은?", "삼국유사", listOf("삼국사기", "동국통감", "경국대전"), "우리 민족의 시조인 단군 이야기를 전해 준 소중한 기록이에요!"),
+        HistoryQuestionTemplate(5, 5, MathTopic.HISTORY_EVENT, "조선 성종 때 완성되어 조선 500년 통치의 기본 틀이 된 최고 법전은?", "경국대전", listOf("8조법", "대전회통", "훈민정음"), "세조 때 편찬을 시작해 성종 때 반포된 조선의 헌법 같은 법전이에요!"),
+        HistoryQuestionTemplate(5, 5, MathTopic.HISTORY_FIGURE, "조선 숙종 때 일본으로 건너가 울릉도와 독도가 조선 땅임을 확인받고 돌아온 어부는?", "안용복", listOf("장보고", "이사부", "김정호"), "조선의 바다와 독도를 지킨 용감한 민간 외교가예요!"),
+        HistoryQuestionTemplate(5, 5, MathTopic.HISTORY_EVENT, "신라 지증왕 때 이사부 장군이 나무 사자를 앞세워 우산국(울릉도·독도)을 복속시킨 시대는?", "삼국 시대(신라)", listOf("고조선 시대", "고려 시대", "조선 시대"), "삼국사기에 기록된 512년 신라의 우산국 복속 사건이에요!"),
+        HistoryQuestionTemplate(5, 5, MathTopic.HISTORY_EVENT, "1876년 일본의 운요호 사건을 계기로 조선이 외국과 맺은 최초의 근대적 불평등 조약은?", "강화도 조약", listOf("을사늑약", "조미 수호 통상 조약", "한일 병합 조약"), "부산·원산·인천 3개 항구를 개항하게 된 조약이에요!"),
+        HistoryQuestionTemplate(5, 5, MathTopic.HISTORY_FIGURE, "임진왜란 때 붉은 옷을 입고 의병을 일으켜 '홍의장군'이라 불리며 크게 활약한 의병장은?", "곽재우 장군", listOf("권율 장군", "이순신 장군", "유성룡"), "경남 의령에서 최초로 의병을 일으켜 일본군을 물리쳤어요!"),
+        HistoryQuestionTemplate(5, 5, MathTopic.HISTORY_EVENT, "고려 시대에 몽골 침입에 맞서 수도를 강화도로 옮기고 끝까지 항전한 특수 부대는?", "삼별초", listOf("화랑도", "별무반", "훈련도감"), "강화도→진도→제주도로 옮겨 가며 자주정신을 지켜냈어요!"),
+
+        // 6학년 추가 (+8)
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_FIGURE, "1896년 독립신문을 창간하고 독립문을 세워 민중 계몽에 앞장선 독립협회 지도자는?", "서재필", listOf("김옥균", "전봉준", "흥선대원군"), "순한글과 영문으로 된 우리나라 최초의 민간 신문을 만들었어요!"),
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_FIGURE, "일제 강점기 '민족의 실력을 기르자'며 신민회와 흥사단을 세운 독립운동가는?", "도산 안창호", listOf("윤봉길", "홍범도", "김좌진"), "무실역행(참되고 힘써 행함)을 강조하며 교육과 산업을 이끌었어요!"),
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "1929년 광주에서 한국 학생과 일본 학생의 충돌을 계기로 전국으로 퍼진 항일 학생 운동은?", "광주 학생 항일 운동", listOf("3·1 운동", "6·10 만세 운동", "4·19 혁명"), "3·1 운동 이후 일제 강점기 최대 규모의 민족 독립운동이에요!"),
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "1948년 7월 17일 대한민국 최초의 헌법이 제정·공포된 것을 기념하는 국경일은?", "제헌절", listOf("광복절", "개천절", "삼일절"), "민주 공화국 대한민국의 기본 법인 헌법이 탄생한 날이에요!"),
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "1988년 대한민국 서울에서 열려 냉전 시대 동서 진영이 함께 참여한 세계인의 스포츠 축제는?", "서울 올림픽", listOf("평창 동계올림픽", "한일 월드컵", "부산 아시안게임"), "'손에 손잡고' 주제가와 호돌이 마스코트로 세계에 한국을 알렸어요!"),
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "1945년 제2차 세계대전이 끝난 뒤 세계 평화와 국제 협력을 위해 창설된 국제기구는?", "국제 연합(UN)", listOf("유럽 연합(EU)", "아세안(ASEAN)", "국제 올림픽 위원회(IOC)"), "전쟁을 막고 인권과 평화를 지키기 위해 전 세계 나라가 모였어요!"),
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_EVENT, "1989년 동독과 서독을 가로막던 장벽이 무너지며 냉전 종식과 독일 통일의 상징이 된 사건은?", "베를린 장벽 붕괴", listOf("프랑스 혁명", "산업 혁명", "미국 독립 혁명"), "28년간 갈라져 있던 독일 시민들이 평화롭게 하나가 되었어요!"),
+        HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_FIGURE, "대한민국 최초의 여성 비행사이자 독립운동가로 하늘을 날며 독립을 꿈꾼 인물은?", "권기옥", listOf("유관순", "신사임당", "김만덕"), "대한민국 임시정부의 지원으로 비행학교를 졸업해 독립군에 힘썼어요!")
     )
 
     fun generate(grade: Int): MathProblem {

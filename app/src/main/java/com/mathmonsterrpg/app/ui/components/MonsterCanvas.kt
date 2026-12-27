@@ -795,6 +795,89 @@ fun MonsterAvatar(
                 }
             }
 
+            MonsterType.IDIOM_SCROLL_TURTLE -> {
+                // Jade turtle shell + golden scroll strapped on top
+                drawRoundRect(accentColor, Offset(cx - w * 0.32f, cy - h * 0.32f), Size(w * 0.64f, h * 0.16f), CornerRadius(w * 0.08f))
+                drawOval(mainColor, Offset(cx - w * 0.32f, cy - h * 0.16f), Size(w * 0.64f, h * 0.44f))
+            }
+
+            MonsterType.IDIOM_MAGPIE_MESSENGER -> {
+                // Black & white magpie with spread wings + scroll beak
+                drawOval(mainColor, Offset(cx - w * 0.40f, cy - h * 0.10f), Size(w * 0.80f, h * 0.26f))
+                drawCircle(mainColor, w * 0.26f, Offset(cx, cy))
+                if (!isSilhouette) {
+                    drawOval(accentColor, Offset(cx - w * 0.18f, cy + h * 0.05f), Size(w * 0.36f, h * 0.20f))
+                }
+            }
+
+            MonsterType.IDIOM_FAN_CRANE -> {
+                // Scholarly white crane with folding fan halo + red crown spot
+                drawArc(
+                    color = Color(0xFFFDE68A),
+                    startAngle = 200f,
+                    sweepAngle = 140f,
+                    useCenter = true,
+                    topLeft = Offset(cx - w * 0.42f, cy - h * 0.38f),
+                    size = Size(w * 0.84f, h * 0.60f)
+                )
+                drawCircle(mainColor, w * 0.26f, Offset(cx, cy + h * 0.04f))
+                if (!isSilhouette) {
+                    drawCircle(accentColor, w * 0.06f, Offset(cx, cy - h * 0.22f))
+                }
+            }
+
+            MonsterType.IDIOM_BRUSH_SQUIRREL -> {
+                // Fluffy squirrel tail + chubby cheeks + tiny round ears
+                drawOval(mainColor, Offset(cx + w * 0.10f, cy - h * 0.28f), Size(w * 0.30f, h * 0.46f))
+                drawCircle(mainColor, w * 0.09f, Offset(cx - w * 0.20f, cy - h * 0.20f))
+                drawCircle(mainColor, w * 0.09f, Offset(cx + w * 0.14f, cy - h * 0.20f))
+                drawCircle(mainColor, w * 0.26f, Offset(cx - w * 0.02f, cy + h * 0.02f))
+                if (!isSilhouette) {
+                    drawOval(accentColor, Offset(cx - w * 0.20f, cy + h * 0.05f), Size(w * 0.36f, h * 0.18f))
+                }
+            }
+
+            MonsterType.IDIOM_JADE_FOX -> {
+                // Mystical jade fox ears + glowing crescent mark
+                val earL = Path().apply {
+                    moveTo(cx - w * 0.24f, cy - h * 0.08f)
+                    lineTo(cx - w * 0.34f, cy - h * 0.40f)
+                    lineTo(cx - w * 0.06f, cy - h * 0.22f)
+                    close()
+                }
+                val earR = Path().apply {
+                    moveTo(cx + w * 0.24f, cy - h * 0.08f)
+                    lineTo(cx + w * 0.34f, cy - h * 0.40f)
+                    lineTo(cx + w * 0.06f, cy - h * 0.22f)
+                    close()
+                }
+                drawPath(earL, mainColor)
+                drawPath(earR, mainColor)
+                drawCircle(mainColor, w * 0.27f, Offset(cx, cy + h * 0.02f))
+                if (!isSilhouette) {
+                    drawCircle(accentColor, w * 0.055f, Offset(cx, cy - h * 0.14f))
+                }
+            }
+
+            MonsterType.BOSS_PROVERB_TIGER, MonsterType.BOSS_IDIOM_KIRIN -> {
+                // Majestic Boss Tiger / Golden Kirin with radiant aura & royal crown
+                if (!isSilhouette) {
+                    drawCircle(accentColor.copy(alpha = 0.28f), w * 0.40f, Offset(cx, cy))
+                }
+                drawCircle(mainColor, w * 0.11f, Offset(cx - w * 0.24f, cy - h * 0.22f))
+                drawCircle(mainColor, w * 0.11f, Offset(cx + w * 0.24f, cy - h * 0.22f))
+                drawCircle(mainColor, w * 0.30f, Offset(cx, cy + h * 0.02f))
+                val crown = Path().apply {
+                    moveTo(cx - w * 0.20f, cy - h * 0.22f)
+                    lineTo(cx - w * 0.26f, cy - h * 0.42f)
+                    lineTo(cx, cy - h * 0.32f)
+                    lineTo(cx + w * 0.26f, cy - h * 0.42f)
+                    lineTo(cx + w * 0.20f, cy - h * 0.22f)
+                    close()
+                }
+                drawPath(crown, Color(0xFFFACC15))
+            }
+
             else -> {
                 // Goblin, Star Owl, Lava Turtle, Boss Math Lord, Eng Word Owl
                 drawCircle(

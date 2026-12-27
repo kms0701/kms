@@ -275,7 +275,8 @@ enum class LearningSubject(val id: String, val displayName: String, val emoji: S
     ANIMAL("animal", "동물", "🦁"),
     CAPITAL("capital", "수도", "🌍"),
     HISTORY("history", "역사·인물", "🏛️"),
-    KOREAN("korean", "국어·속담", "📖");
+    KOREAN("korean", "국어", "📖"),
+    IDIOM_PROVERB("idiom_proverb", "사자성어·속담", "📜");
 
     companion object {
         fun fromId(id: String): LearningSubject =
@@ -359,14 +360,22 @@ enum class MonsterType {
     HIST_SUNDIAL_BOT,
     BOSS_KING_SEJONG_GUARD,
     BOSS_TIME_CHRONICLE,
-    // 국어·속담 몬스터 7종
+    // 국어 몬스터 7종
     KOR_HANGUL_SLIME,
     KOR_BOOK_FAIRY,
     KOR_PROVERB_OWL,
     KOR_PENCIL_FOX,
     KOR_INK_RABBIT,
     BOSS_STORY_DRAGON,
-    BOSS_HANGUL_PHOENIX
+    BOSS_HANGUL_PHOENIX,
+    // 사자성어·속담 몬스터 7종
+    IDIOM_SCROLL_TURTLE,
+    IDIOM_MAGPIE_MESSENGER,
+    IDIOM_FAN_CRANE,
+    IDIOM_BRUSH_SQUIRREL,
+    IDIOM_JADE_FOX,
+    BOSS_PROVERB_TIGER,
+    BOSS_IDIOM_KIRIN
 }
 
 data class MonsterTemplate(

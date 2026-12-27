@@ -932,6 +932,91 @@ object GameData {
         accentColorHex = 0xFF818CF8
     )
 
+    val idiomProverbNormalMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "idiom_scroll_turtle",
+            name = "두루마리 거북",
+            type = MonsterType.IDIOM_SCROLL_TURTLE,
+            description = "옛 고사성어가 적힌 황금 두루마리를 메고 다니는 거북!",
+            baseHp = 38,
+            expReward = 22,
+            goldReward = 16,
+            primaryColorHex = 0xFF059669,
+            accentColorHex = 0xFFFDE047
+        ),
+        MonsterTemplate(
+            id = "idiom_magpie_messenger",
+            name = "속담 까치",
+            type = MonsterType.IDIOM_MAGPIE_MESSENGER,
+            description = "지혜로운 우리말 속담 소식을 물어다 주는 반가운 까치!",
+            baseHp = 50,
+            expReward = 28,
+            goldReward = 22,
+            primaryColorHex = 0xFF1E293B,
+            accentColorHex = 0xFFFFFFFF
+        ),
+        MonsterTemplate(
+            id = "idiom_fan_crane",
+            name = "부채 두루미",
+            type = MonsterType.IDIOM_FAN_CRANE,
+            description = "사자성어 부채를 활짝 펼치며 퀴즈를 내는 선비 두루미!",
+            baseHp = 62,
+            expReward = 36,
+            goldReward = 28,
+            primaryColorHex = 0xFFF8FAFC,
+            accentColorHex = 0xFFEF4444
+        ),
+        MonsterTemplate(
+            id = "idiom_brush_squirrel",
+            name = "먹물 다람쥐",
+            type = MonsterType.IDIOM_BRUSH_SQUIRREL,
+            description = "도토리 대신 속담을 볼주머니 가득 모아둔 다람쥐!",
+            baseHp = 72,
+            expReward = 42,
+            goldReward = 34,
+            primaryColorHex = 0xFFB45309,
+            accentColorHex = 0xFFFEF3C7
+        ),
+        MonsterTemplate(
+            id = "idiom_jade_fox",
+            name = "고사성어 여우",
+            type = MonsterType.IDIOM_JADE_FOX,
+            description = "오래된 옛이야기 속 지혜를 시험하는 신비한 비취 여우!",
+            baseHp = 84,
+            expReward = 50,
+            goldReward = 40,
+            primaryColorHex = 0xFF0D9488,
+            accentColorHex = 0xFF99F6E4
+        )
+    )
+
+    val idiomProverbBossMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "boss_proverb_tiger",
+            name = "속담 대왕 호랑이",
+            type = MonsterType.BOSS_PROVERB_TIGER,
+            description = "호랑이 담배 피우던 시절 속담을 지키는 산군 대왕 보스!",
+            baseHp = 160,
+            expReward = 130,
+            goldReward = 120,
+            isBoss = true,
+            primaryColorHex = 0xFFEA580C,
+            accentColorHex = 0xFF1E293B
+        ),
+        MonsterTemplate(
+            id = "boss_idiom_kirin",
+            name = "사자성어 황금 기린",
+            type = MonsterType.BOSS_IDIOM_KIRIN,
+            description = "천년의 지혜와 고사성어를 관장하는 전설의 황금 기린 보스!",
+            baseHp = 220,
+            expReward = 180,
+            goldReward = 170,
+            isBoss = true,
+            primaryColorHex = 0xFFEAB308,
+            accentColorHex = 0xFFFEF08A
+        )
+    )
+
     val allMonsters: List<MonsterTemplate> =
         normalMonsters + listOf(bonusMathMonster) + bossMonsters +
             scienceNormalMonsters + listOf(bonusScienceMonster) + scienceBossMonsters +
@@ -940,7 +1025,8 @@ object GameData {
             animalNormalMonsters + listOf(bonusAnimalMonster) + animalBossMonsters +
             capitalNormalMonsters + listOf(bonusCapitalMonster) + capitalBossMonsters +
             historyNormalMonsters + historyBossMonsters +
-            koreanNormalMonsters + koreanBossMonsters
+            koreanNormalMonsters + koreanBossMonsters +
+            idiomProverbNormalMonsters + idiomProverbBossMonsters
 
     fun normalMonstersFor(subject: LearningSubject): List<MonsterTemplate> = when (subject) {
         LearningSubject.MATH -> normalMonsters + bonusMathMonster
@@ -951,6 +1037,7 @@ object GameData {
         LearningSubject.CAPITAL -> capitalNormalMonsters + bonusCapitalMonster
         LearningSubject.HISTORY -> historyNormalMonsters
         LearningSubject.KOREAN -> koreanNormalMonsters
+        LearningSubject.IDIOM_PROVERB -> idiomProverbNormalMonsters
     }
 
     fun bossMonstersFor(subject: LearningSubject): List<MonsterTemplate> = when (subject) {
@@ -962,6 +1049,7 @@ object GameData {
         LearningSubject.CAPITAL -> capitalBossMonsters
         LearningSubject.HISTORY -> historyBossMonsters
         LearningSubject.KOREAN -> koreanBossMonsters
+        LearningSubject.IDIOM_PROVERB -> idiomProverbBossMonsters
     }
 
     fun monsterForStage(stage: Int, subject: LearningSubject = LearningSubject.MATH): MonsterTemplate {
