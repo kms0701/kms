@@ -185,6 +185,17 @@ fun MiniGameScreen(
                         }
                     }
                 )
+                MiniGameType.INSECT_QUIZ -> InsectQuizGame(
+                    nonce = restartNonce,
+                    onCorrect = onCorrectSound,
+                    onWrong = onWrongSound,
+                    onWin = {
+                        if (winInfo == null) {
+                            onWinMiniGame(30, 25)
+                            winInfo = 30 to 25
+                        }
+                    }
+                )
                 MiniGameType.MEMORY_CARD -> Unit
             }
         }
@@ -715,3 +726,192 @@ private fun SpeedNumbersGame(
         }
     }
 }
+
+// =========================================================================
+// 5. 🐞 곤충 맞히기 게임 (18종 곤충 도감 퀴즈 · 5문제 클리어!)
+// =========================================================================
+private data class InsectQuizItem(
+    val emoji: String,
+    val habitat: String,
+    val name: String,
+    val clue: String,
+    val distractors: List<String>,
+    val hint: String
+)
+
+@Composable
+private fun InsectQuizGame(
+    nonce: Int,
+    onCorrect: () -> Unit,
+    onWrong: () -> Unit,
+    onWin: () -> Unit
+) {
+    val bank = remember {
+        listOf(
+            InsectQuizItem("🐞", "🌿 꽃밭·풀숲", "무당벌레", "빨간 둥근 등에 까만 점 7개가 있고, 농작물의 진딧물을 잡아먹는 고마운 곤충은?", listOf("풍뎅이", "반딧불이", "소금쟁이"), "칠성무당벌레라고도 불리며 진딧물 천적이에요!"),
+            InsectQuizItem("🐝", "🌻 꽃밭", "꿀벌", "노랑·검정 줄무늬를 가지고 꽃에서 꿀을 모아 육각형 벌집에 저장하는 곤충은?", listOf("파리", "매미", "잠자리"), "꽃가루를 옮겨 과일이 잘 열리도록 도와줘요!"),
+            InsectQuizItem("🦋", "🌸 들판·산", "호랑나비", "노란 바탕에 호랑이 같은 검은 줄무늬 날개를 펼치고 우아하게 날아다니는 곤충은?", listOf("배추흰나비", "잠자리", "나방"), "애벌레 시절에는 귤나무나 산초나무 잎을 먹고 자라요!"),
+            InsectQuizItem("🪲", "🌳 참나무 숲", "장수풍뎅이", "수컷 머리에 크고 멋진 Y자 뿔이 있어 나무 수액을 놓고 힘겨루기를 하는 곤충은?", listOf("사슴벌레", "무당벌레", "하늘소"), "우리나라 딱정벌레 중 가장 힘이 센 숲속의 장사예요!"),
+            InsectQuizItem("🪲", "🌳 참나무 숲", "사슴벌레", "사슴 뿔처럼 생긴 튼튼한 큰 턱이 양옆으로 뻗어 있어 상대를 집어 올리는 곤충은?", listOf("장수풍뎅이", "소똥구리", "물방개"), "야행성으로 밤에 참나무 수액을 먹으러 나와요!"),
+            InsectQuizItem("🦗", "🌾 풀숲", "사마귀", "초록색 몸에 낫처럼 뾰족하게 접힌 앞다리로 먹이를 순식간에 잡아채는 곤충은?", listOf("메뚜기", "여치", "귀뚜라미"), "삼각형 머리를 좌우로 빙글빙글 돌리며 사냥감을 노려요!"),
+            InsectQuizItem("🪰", "💧 연못·하늘", "잠자리", "투명한 4장의 날개로 공중에 정지 비행도 하고, 커다란 겹눈으로 모기를 잡아먹는 곤충은?", listOf("나비", "매미", "하루살이"), "가을 하늘을 수놓는 고추잠자리가 대표적이에요!"),
+            InsectQuizItem("🦗", "🌾 논·들판", "메뚜기", "아주 길고 튼튼한 뒷다리로 펄쩍펄쩍 멀리 뛰어오르며 벼나 풀잎을 먹는 곤충은?", listOf("사마귀", "개미", "바퀴벌레"), "가을 들판에서 뛰어다니는 방아깨비와 친척이에요!"),
+            InsectQuizItem("🐜", "⛰️ 땅속 개미집", "개미", "여왕·일개미·병정개미가 역할을 나누어 땅속에 거대한 집을 짓고 협동해 사는 곤충은?", listOf("꿀벌", "흰개미", "무당벌레"), "자기 몸무게의 수십 배나 되는 먹이도 번쩍 들어 올려요!"),
+            InsectQuizItem("✨", "🌙 깨끗한 시냇가", "반딧불이", "여름밤 배 끝에서 스스로 노란빛·초록빛을 반짝반짝 내며 짝을 찾는 청정 환경 곤충은?", listOf("매미", "나방", "모기"), "물이 아주 깨끗한 1급수 근처에서만 사는 귀한 곤충이에요!"),
+            InsectQuizItem("🦗", "🍂 가을 풀숲", "귀뚜라미", "가을밤 수컷이 양쪽 앞날개를 비벼 '귀뚤귀뚤' 아름다운 소리를 내는 곤충은?", listOf("메뚜기", "사마귀", "소금쟁이"), "낮에는 돌 밑에 숨어 있다가 밤에 노래를 불러요!"),
+            InsectQuizItem("🪲", "🌲 여름 나무", "매미", "땅속에서 여러 해 애벌레로 지내다 여름에 나무에 올라와 '맴맴' 크게 우는 곤충은?", listOf("귀뚜라미", "풍뎅이", "잠자리"), "수컷만 배에 있는 울음통으로 크게 노래해 짝을 찾아요!"),
+            InsectQuizItem("🦋", "🥬 배추밭", "배추흰나비", "봄에 가장 먼저 흔히 볼 수 있으며, 하얀 날개에 까만 점이 찍힌 귀여운 나비는?", listOf("호랑나비", "제비나비", "잠자리"), "애벌레가 배추·무 같은 채소 잎을 먹고 자라요!"),
+            InsectQuizItem("🪲", "💧 연못 물 위", "소금쟁이", "길고 가는 다리에 기름기가 있어 물 표면장력을 이용해 물 위를 스케이트처럼 미끄러지는 곤충은?", listOf("물방개", "장구애비", "잠자리"), "물 위를 걸으며 물에 빠진 작은 곤충을 사냥해요!"),
+            InsectQuizItem("🪲", "💧 연못 속", "물방개", "유선형 매끈한 검은 몸에 털이 난 뒷다리를 노처럼 저어 물속을 빠르게 헤엄치는 곤충은?", listOf("소금쟁이", "장수풍뎅이", "사슴벌레"), "가끔 수면 위로 배 끝을 내밀어 숨을 쉬고 다시 잠수해요!"),
+            InsectQuizItem("🪲", "🌳 나무줄기", "하늘소", "몸길이보다 훨씬 긴 마디진 더듬이를 가지고 나무껍질이나 속을 갉아먹는 딱정벌레는?", listOf("사슴벌레", "무당벌레", "풍뎅이"), "천연기념물 장수하늘소가 우리나라에서 가장 유명한 하늘소예요!"),
+            InsectQuizItem("🪲", "🌾 초원", "소똥구리", "동물의 배설물을 동그란 공처럼 뭉쳐 뒷다리로 굴려 땅속에 묻어 두는 자연의 청소부 곤충은?", listOf("장수풍뎅이", "개미", "물방개"), "굴린 경단 속에 알을 낳아 애벌레의 먹이로 써요!"),
+            InsectQuizItem("🦟", "💧 고인 물", "모기", "가늘고 뾰족한 주둥이로 피를 빨아먹고, 애벌레(장구벌레) 시절은 물속에서 사는 곤충은?", listOf("파리", "잠자리", "꿀벌"), "암컷 모기만 알을 낳기 위해 동물의 피를 빨아요!")
+        )
+    }
+
+    val questions = remember(nonce) { bank.shuffled().take(5) }
+    var currentIdx by remember(nonce) { mutableIntStateOf(0) }
+    var feedback by remember(nonce) { mutableStateOf("특징을 잘 읽고 알맞은 곤충 이름을 골라보세요!") }
+    var showHint by remember(nonce) { mutableStateOf(false) }
+    var wrongChoice by remember(nonce) { mutableStateOf<String?>(null) }
+
+    val item = questions[currentIdx]
+    val choices = remember(nonce, currentIdx) {
+        (item.distractors + item.name).shuffled()
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Card(
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "🐞 곤충 탐험 ${currentIdx + 1} / ${questions.size}",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = AccentEmerald
+                )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xFFECFDF5))
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = item.habitat,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = AccentEmerald
+                    )
+                }
+            }
+        }
+
+        // Insect clue card
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(item.emoji, fontSize = 54.sp)
+                Text(
+                    text = item.clue,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextDark,
+                    textAlign = TextAlign.Center
+                )
+                if (showHint) {
+                    Text(
+                        text = "💡 힌트: ${item.hint}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFB45309),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color(0xFFFEF3C7))
+                            .padding(8.dp)
+                    )
+                }
+            }
+        }
+
+        Text(
+            text = feedback,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            color = if (showHint) DangerRose else PrimaryIndigo,
+            textAlign = TextAlign.Center
+        )
+
+        // 2x2 Choices
+        val row1 = choices.take(2)
+        val row2 = choices.drop(2).take(2)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            listOf(row1, row2).forEach { row ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    row.forEach { choice ->
+                        val isWrong = wrongChoice == choice
+                        Button(
+                            onClick = {
+                                if (choice == item.name) {
+                                    onCorrect()
+                                    showHint = false
+                                    wrongChoice = null
+                                    if (currentIdx + 1 >= questions.size) {
+                                        feedback = "🎉 5마리 곤충을 모두 맞혔어요!"
+                                        onWin()
+                                    } else {
+                                        currentIdx++
+                                        feedback = "✨ 정답! 다음 곤충을 맞혀 보세요!"
+                                    }
+                                } else {
+                                    onWrong()
+                                    wrongChoice = choice
+                                    showHint = true
+                                    feedback = "😅 아깝다! 아래 힌트를 보고 다시 골라보세요!"
+                                }
+                            },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isWrong) DangerRose else PrimaryIndigo
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(60.dp)
+                        ) {
+                            Text(
+                                text = choice,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

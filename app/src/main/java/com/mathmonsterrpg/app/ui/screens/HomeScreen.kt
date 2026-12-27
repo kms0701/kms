@@ -647,7 +647,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "🎮 미니게임 놀이터 (5종)",
+                        text = "🎮 미니게임 놀이터 (${MiniGameType.entries.size}종)",
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 15.sp,
                         color = Color(0xFF4C1D95)
