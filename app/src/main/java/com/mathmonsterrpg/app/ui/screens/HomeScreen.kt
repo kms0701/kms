@@ -73,7 +73,7 @@ fun HomeScreen(
     onOpenRanking: () -> Unit,
     onToggleSound: () -> Unit,
     onOpenSettings: () -> Unit,
-    onHeroTap: () -> Unit,
+    onHeroTap: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -82,6 +82,7 @@ fun HomeScreen(
     var showNameDialog by remember { mutableStateOf(false) }
     var nameInput by remember { mutableStateOf(progress.heroName) }
     var heroSurpriseTrigger by remember { mutableStateOf(0) }
+    var heroReactionType by remember { mutableStateOf(0) }
     var heroSpeechBubble by remember(progress.selectedHero) { mutableStateOf("") }
 
     val myRank = remember(progress) {
@@ -196,22 +197,23 @@ fun HomeScreen(
                             capeColor = progress.equippedCapeColor,
                             equippedWeaponId = progress.equippedWeaponId,
                             surpriseTrigger = heroSurpriseTrigger,
+                            reactionType = heroReactionType,
                             size = 86.dp,
                             modifier = Modifier.clickable {
+                                val nextReaction = (0 until com.mathmonsterrpg.app.ui.components.HeroReactions.COUNT)
+                                    .filter { it != heroReactionType }
+                                    .random()
+                                heroReactionType = nextReaction
                                 heroSurpriseTrigger++
-                                onHeroTap()
-                                val reaction = when (progress.selectedHero.species) {
-                                    HeroSpecies.CAT -> "야옹! 깜짝이야! 🙀"
-                                    HeroSpecies.DOG -> "멍! 깜짝 놀랐잖아! 😲"
-                                    HeroSpecies.RABBIT -> "앗! 귀가 쫑긋! 깜짝이야! 😮"
-                                    HeroSpecies.SPECIAL -> "와앗! 깜짝이야! ✨"
-                                    HeroSpecies.MYTHICAL -> "✨ 우와! 전설의 빛이 번쩍! 🦄"
-                                }
-                                heroSpeechBubble = "$reaction 나는 '${progress.displayHeroName}'! ${progress.selectedHero.subtitle}!"
+                                onHeroTap(nextReaction)
+                                heroSpeechBubble = com.mathmonsterrpg.app.ui.components.HeroReactions.message(
+                                    nextReaction,
+                                    progress.selectedHero
+                                )
                             }
                         )
                         Text(
-                            text = "눌러봐요!",
+                            text = "눌러봐요! (24종)",
                             color = Color(0xFFC7D2FE),
                             fontSize = 10.sp
                         )

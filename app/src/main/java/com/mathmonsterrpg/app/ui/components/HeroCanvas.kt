@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -33,6 +34,51 @@ import com.mathmonsterrpg.app.model.HeroHat
 import com.mathmonsterrpg.app.model.HeroSpecies
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+object HeroReactions {
+    const val COUNT = 24
+
+    private val reactionLines: List<Pair<String, String>> = listOf(
+        "⚡ 깜짝 점프!" to "앗! 깜짝이야! 방금 엄청 놀랐어!",
+        "🤸 360° 공중제비!" to "빙글~ 공중제비 대성공! 멋지지?",
+        "💃 흥겨운 댄스!" to "둠칫 두둠칫~ 신나게 춤춰 볼까?",
+        "🚀 로켓 발사!" to "3, 2, 1 발사~! 우주 끝까지 날아가자!",
+        "🦸 슈퍼 히어로 팡파레!" to "빠밤! 정의의 용사가 여기 왔다!",
+        "💖 하트 뿅뿅 애교!" to "하트 뿅뿅~ 오늘도 나랑 같이 공부해줘!",
+        "✨ 별빛 마법 쇼!" to "반짝반짝 별빛 마법이 쏟아진다~!",
+        "😳 부끄부끄 모션!" to "에헤헤~ 자꾸 누르면 부끄럽단 말이야!",
+        "🙆 기지개 쭉쭉!" to "으쌰~ 기지개 쭉 피고 힘내자!",
+        "⚡ 번개 대시!" to "슈웅~! 빛보다 빠른 번개 대시!",
+        "😴 하품 꾸벅꾸벅!" to "하암~ 살짝 졸리지만 퀴즈 풀면 잠이 확 깨!",
+        "🦁 용사의 포효!" to "어흥!! 어떤 몬스터든 다 덤벼라!",
+        "😉 윙크 찡긋!" to "찡긋~ 나만의 비밀 응원 윙크야!",
+        "🌪️ 720° 팽이 회전!" to "슈루루룩! 어지러울 만큼 초고속 회전!",
+        "🎆 폭죽 팡팡 축제!" to "팡팡팡! 우리 공부는 매일매일이 축제야!",
+        "🌈 무지개 점프!" to "도레미파솔라시도~ 무지개 다리를 건너자!",
+        "🥷 닌자 분신술!" to "펑! 사라졌다가 짠! 닌자 분신술 성공!",
+        "🌙 달빛 세레나데!" to "은은한 달빛 아래서 우아하게 한 바퀴~",
+        "🔋 파워업 충전!" to "우오오! 공부 에너지 100% 풀충전 완료!",
+        "🎵 재잘재잘 노래!" to "랄랄라~ 기분 좋은 노래가 절로 나와!",
+        "👑 황금 왕관 행진!" to "척척척! 오늘의 공부 챔피언 행진이다!",
+        "🪐 우주 무중력 둥실!" to "둥실둥실~ 우주 유영 기분 최고야!",
+        "🎧 리듬 비트박스!" to "북치기 박치기! 비트에 몸을 맡겨봐!",
+        "💡 천재 유레카!" to "띠링! 엄청난 아이디어가 번뜩 떠올랐어!"
+    )
+
+    fun message(index: Int, hero: HeroCharacter): String {
+        val safeIdx = ((index % COUNT) + COUNT) % COUNT
+        val (title, speech) = reactionLines[safeIdx]
+        return "$title  $speech (${hero.subtitle})"
+    }
+
+    fun shortMessage(index: Int): String {
+        val safeIdx = ((index % COUNT) + COUNT) % COUNT
+        val (title, speech) = reactionLines[safeIdx]
+        return "$title $speech"
+    }
+}
 
 @Composable
 fun HeroAvatar(
@@ -45,6 +91,7 @@ fun HeroAvatar(
     equippedWeaponId: String = "wood_sword",
     equipEffectTrigger: Int = 0,
     surpriseTrigger: Int = 0,
+    reactionType: Int = 0,
     isAttacking: Boolean = false,
     isHit: Boolean = false,
     animate: Boolean = true
@@ -69,7 +116,12 @@ fun HeroAvatar(
     val equipScale = remember { Animatable(1f) }
     val equipJumpY = remember { Animatable(0f) }
     val equipRotation = remember { Animatable(0f) }
+    val reactionOffsetX = remember { Animatable(0f) }
+    val reactionScaleX = remember { Animatable(1f) }
+    val reactionScaleY = remember { Animatable(1f) }
     val sparkleProgress = remember { Animatable(0f) }
+    val reactionFxProgress = remember { Animatable(0f) }
+    var activeReactionType by remember { mutableIntStateOf(0) }
     var isSurprised by remember { mutableStateOf(false) }
 
     LaunchedEffect(equipEffectTrigger) {
@@ -91,21 +143,257 @@ fun HeroAvatar(
         }
     }
 
-    // Startled / surprised jump + shiver gesture when user taps the character!
+    // 24 dynamic randomized character tap reactions with unique motion choreography & visual FX!
     LaunchedEffect(surpriseTrigger) {
         if (surpriseTrigger > 0) {
-            isSurprised = true
-            equipScale.animateTo(1.20f, animationSpec = tween(80))
-            equipJumpY.animateTo(-28f, animationSpec = tween(100))
-            equipRotation.animateTo(-15f, animationSpec = tween(55))
-            equipRotation.animateTo(15f, animationSpec = tween(55))
-            equipRotation.animateTo(-10f, animationSpec = tween(55))
-            equipRotation.animateTo(10f, animationSpec = tween(55))
-            equipJumpY.animateTo(2f, animationSpec = tween(90))
-            equipRotation.animateTo(0f, animationSpec = tween(60))
-            equipScale.animateTo(1.0f, animationSpec = tween(80))
-            equipJumpY.animateTo(0f, animationSpec = tween(60))
-            kotlinx.coroutines.delay(550L)
+            val type = ((reactionType % HeroReactions.COUNT) + HeroReactions.COUNT) % HeroReactions.COUNT
+            activeReactionType = type
+            isSurprised = type in setOf(0, 3, 9, 11, 13, 16, 23)
+
+            // Reset transform before starting new choreography
+            equipRotation.snapTo(0f)
+            reactionOffsetX.snapTo(0f)
+            reactionScaleX.snapTo(1f)
+            reactionScaleY.snapTo(1f)
+            equipScale.snapTo(1f)
+            equipJumpY.snapTo(0f)
+
+            val fxJob = launch {
+                reactionFxProgress.snapTo(0.01f)
+                reactionFxProgress.animateTo(1f, animationSpec = tween(650))
+                reactionFxProgress.snapTo(0f)
+            }
+
+            when (type) {
+                0 -> { // 깜짝 점프 + 부들부들
+                    equipScale.animateTo(1.22f, tween(75))
+                    equipJumpY.animateTo(-30f, tween(95))
+                    equipRotation.animateTo(-16f, tween(50))
+                    equipRotation.animateTo(16f, tween(50))
+                    equipRotation.animateTo(-10f, tween(45))
+                    equipRotation.animateTo(10f, tween(45))
+                    equipJumpY.animateTo(2f, tween(80))
+                }
+                1 -> { // 360° 공중제비 백플립
+                    val j = launch {
+                        equipJumpY.animateTo(-38f, tween(180))
+                        equipJumpY.animateTo(0f, tween(200))
+                    }
+                    equipRotation.animateTo(360f, tween(380, easing = FastOutSlowInEasing))
+                    j.join()
+                    equipRotation.snapTo(0f)
+                }
+                2 -> { // 흥겨운 3박자 댄스
+                    repeat(2) {
+                        launch { reactionOffsetX.animateTo(-16f, tween(85)) }
+                        equipRotation.animateTo(-14f, tween(85))
+                        equipJumpY.animateTo(-14f, tween(65))
+                        equipJumpY.animateTo(0f, tween(65))
+                        launch { reactionOffsetX.animateTo(16f, tween(85)) }
+                        equipRotation.animateTo(14f, tween(85))
+                        equipJumpY.animateTo(-14f, tween(65))
+                        equipJumpY.animateTo(0f, tween(65))
+                    }
+                }
+                3 -> { // 로켓 발사 점프
+                    reactionScaleX.animateTo(1.25f, tween(90))
+                    reactionScaleY.animateTo(0.75f, tween(90))
+                    launch { reactionScaleX.animateTo(0.84f, tween(130)) }
+                    launch { reactionScaleY.animateTo(1.28f, tween(130)) }
+                    equipJumpY.animateTo(-48f, tween(180, easing = FastOutSlowInEasing))
+                    delay(110L)
+                    equipJumpY.animateTo(4f, tween(140))
+                }
+                4 -> { // 슈퍼 히어로 팡파레 포즈
+                    equipScale.animateTo(1.28f, tween(120))
+                    equipJumpY.animateTo(-26f, tween(120))
+                    equipRotation.animateTo(-12f, tween(80))
+                    delay(140L)
+                    equipRotation.animateTo(12f, tween(90))
+                    delay(100L)
+                }
+                5 -> { // 하트 뿅뿅 애교 흔들기
+                    equipScale.animateTo(1.14f, tween(90))
+                    repeat(3) {
+                        equipRotation.animateTo(-18f, tween(80))
+                        equipJumpY.animateTo(-12f, tween(60))
+                        equipRotation.animateTo(18f, tween(80))
+                        equipJumpY.animateTo(0f, tween(60))
+                    }
+                }
+                6 -> { // 별빛 마법 부유 회전
+                    val j = launch {
+                        equipJumpY.animateTo(-30f, tween(220))
+                        equipJumpY.animateTo(-16f, tween(140))
+                        equipJumpY.animateTo(0f, tween(180))
+                    }
+                    equipScale.animateTo(1.18f, tween(200))
+                    equipRotation.animateTo(-360f, tween(520))
+                    j.join()
+                    equipRotation.snapTo(0f)
+                }
+                7 -> { // 부끄부끄 쑥스러움 좌우 까딱
+                    reactionScaleX.animateTo(0.92f, tween(80))
+                    reactionScaleY.animateTo(0.92f, tween(80))
+                    repeat(3) {
+                        reactionOffsetX.animateTo(-8f, tween(70))
+                        equipRotation.animateTo(-10f, tween(60))
+                        reactionOffsetX.animateTo(8f, tween(70))
+                        equipRotation.animateTo(10f, tween(60))
+                    }
+                }
+                8 -> { // 기지개 쭉쭉 스트레칭
+                    launch { reactionScaleX.animateTo(0.82f, tween(200)) }
+                    reactionScaleY.animateTo(1.30f, tween(200))
+                    equipJumpY.animateTo(-14f, tween(160))
+                    delay(120L)
+                    launch { reactionScaleX.animateTo(1.14f, tween(110)) }
+                    reactionScaleY.animateTo(0.88f, tween(110))
+                }
+                9 -> { // 번개 대시 지그재그 질주
+                    equipRotation.animateTo(18f, tween(45))
+                    reactionOffsetX.animateTo(28f, tween(65))
+                    equipRotation.animateTo(-18f, tween(45))
+                    reactionOffsetX.animateTo(-28f, tween(75))
+                    equipRotation.animateTo(15f, tween(45))
+                    reactionOffsetX.animateTo(20f, tween(65))
+                    reactionOffsetX.animateTo(0f, tween(70))
+                }
+                10 -> { // 졸림 하품 꾸벅꾸벅
+                    equipRotation.animateTo(14f, tween(160))
+                    reactionScaleY.animateTo(0.86f, tween(140))
+                    equipJumpY.animateTo(6f, tween(120))
+                    delay(120L)
+                    equipRotation.animateTo(-8f, tween(120))
+                    reactionScaleY.animateTo(1.10f, tween(120))
+                    equipJumpY.animateTo(-10f, tween(100))
+                }
+                11 -> { // 웅장한 용사의 포효 (확대+진동)
+                    equipScale.animateTo(1.34f, tween(130))
+                    equipJumpY.animateTo(-16f, tween(90))
+                    repeat(4) {
+                        reactionOffsetX.animateTo(if (it % 2 == 0) -7f else 7f, tween(40))
+                    }
+                    delay(90L)
+                }
+                12 -> { // 윙크 찡긋 통통 점프
+                    equipRotation.animateTo(16f, tween(80))
+                    equipJumpY.animateTo(-20f, tween(90))
+                    equipScale.animateTo(1.16f, tween(90))
+                    equipJumpY.animateTo(0f, tween(90))
+                    equipRotation.animateTo(-8f, tween(80))
+                }
+                13 -> { // 720° 초고속 팽이 회전
+                    val j = launch {
+                        equipJumpY.animateTo(-28f, tween(180))
+                        delay(160L)
+                        equipJumpY.animateTo(0f, tween(140))
+                    }
+                    equipRotation.animateTo(720f, tween(480, easing = FastOutSlowInEasing))
+                    j.join()
+                    equipRotation.snapTo(0f)
+                }
+                14 -> { // 폭죽 팡팡 3단 점프
+                    repeat(3) { idx ->
+                        equipScale.animateTo(1.15f + idx * 0.04f, tween(65))
+                        equipJumpY.animateTo(-22f - idx * 6f, tween(80))
+                        equipRotation.animateTo(if (idx % 2 == 0) -14f else 14f, tween(60))
+                        equipJumpY.animateTo(0f, tween(75))
+                    }
+                }
+                15 -> { // 무지개 아치 점프
+                    launch {
+                        reactionOffsetX.animateTo(-24f, tween(110))
+                        reactionOffsetX.animateTo(24f, tween(220))
+                        reactionOffsetX.animateTo(0f, tween(120))
+                    }
+                    equipJumpY.animateTo(-36f, tween(180))
+                    equipRotation.animateTo(20f, tween(120))
+                    equipJumpY.animateTo(0f, tween(150))
+                }
+                16 -> { // 닌자 분신술 (순간 축소 -> 순간 이동 등장!)
+                    equipScale.animateTo(0.25f, tween(90))
+                    reactionOffsetX.snapTo(26f)
+                    equipScale.animateTo(1.22f, tween(90))
+                    delay(90L)
+                    equipScale.animateTo(0.25f, tween(80))
+                    reactionOffsetX.snapTo(-26f)
+                    equipScale.animateTo(1.22f, tween(90))
+                    delay(80L)
+                    reactionOffsetX.animateTo(0f, tween(90))
+                }
+                17 -> { // 달빛 세레나데 우아한 스웨이
+                    equipJumpY.animateTo(-18f, tween(160))
+                    equipRotation.animateTo(-20f, tween(150))
+                    equipRotation.animateTo(20f, tween(180))
+                    equipRotation.animateTo(-10f, tween(120))
+                    equipJumpY.animateTo(0f, tween(140))
+                }
+                18 -> { // 파워업 충전 젤리 펄스
+                    repeat(3) {
+                        launch { reactionScaleX.animateTo(1.24f, tween(70)) }
+                        reactionScaleY.animateTo(0.80f, tween(70))
+                        launch { reactionScaleX.animateTo(0.86f, tween(75)) }
+                        reactionScaleY.animateTo(1.24f, tween(75))
+                    }
+                    equipJumpY.animateTo(-26f, tween(110))
+                }
+                19 -> { // 재잘재잘 리듬 홉
+                    repeat(4) { idx ->
+                        equipJumpY.animateTo(-16f, tween(60))
+                        reactionOffsetX.animateTo(if (idx % 2 == 0) -10f else 10f, tween(60))
+                        equipJumpY.animateTo(0f, tween(60))
+                    }
+                }
+                20 -> { // 황금 왕관 행진
+                    repeat(2) {
+                        equipRotation.animateTo(-10f, tween(85))
+                        equipJumpY.animateTo(-16f, tween(75))
+                        equipScale.animateTo(1.16f, tween(75))
+                        equipJumpY.animateTo(0f, tween(75))
+                        equipRotation.animateTo(10f, tween(85))
+                        equipJumpY.animateTo(-16f, tween(75))
+                        equipJumpY.animateTo(0f, tween(75))
+                    }
+                }
+                21 -> { // 우주 무중력 둥실 유영
+                    launch {
+                        reactionOffsetX.animateTo(-14f, tween(180))
+                        reactionOffsetX.animateTo(14f, tween(200))
+                        reactionOffsetX.animateTo(0f, tween(140))
+                    }
+                    equipJumpY.animateTo(-34f, tween(220))
+                    equipRotation.animateTo(-25f, tween(160))
+                    equipRotation.animateTo(22f, tween(160))
+                    equipJumpY.animateTo(0f, tween(160))
+                }
+                22 -> { // 리듬 비트박스 바운스
+                    repeat(3) {
+                        equipScale.animateTo(1.22f, tween(55))
+                        equipJumpY.animateTo(-10f, tween(55))
+                        equipRotation.animateTo(if (it % 2 == 0) -12f else 12f, tween(55))
+                        equipScale.animateTo(0.92f, tween(55))
+                        equipJumpY.animateTo(4f, tween(55))
+                    }
+                }
+                else -> { // 23: 천재 번뜩임 유레카!
+                    equipJumpY.animateTo(-34f, tween(100))
+                    equipScale.animateTo(1.26f, tween(100))
+                    equipRotation.animateTo(-10f, tween(60))
+                    equipRotation.animateTo(10f, tween(60))
+                    equipRotation.animateTo(0f, tween(60))
+                    delay(140L)
+                }
+            }
+
+            // Smoothly settle back to neutral pose
+            launch { equipScale.animateTo(1.0f, tween(90)) }
+            launch { equipJumpY.animateTo(0f, tween(90)) }
+            launch { equipRotation.animateTo(0f, tween(90)) }
+            launch { reactionOffsetX.animateTo(0f, tween(90)) }
+            launch { reactionScaleX.animateTo(1.0f, tween(90)) }
+            launch { reactionScaleY.animateTo(1.0f, tween(90)) }
+            fxJob.join()
             isSurprised = false
         }
     }
@@ -120,12 +408,16 @@ fun HeroAvatar(
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
-        val cx = w / 2f + attackOffsetX + hitOffsetX
+        val cx = w / 2f + attackOffsetX + hitOffsetX + reactionOffsetX.value
         val cy = h * 0.58f + bounce + equipJumpY.value
 
         withTransform({
-            rotate(degrees = equipRotation.value, pivot = Offset(w / 2f, h / 2f))
-            scale(scaleX = equipScale.value, scaleY = equipScale.value, pivot = Offset(w / 2f, h / 2f))
+            rotate(degrees = equipRotation.value, pivot = Offset(cx, h * 0.54f))
+            scale(
+                scaleX = equipScale.value * reactionScaleX.value,
+                scaleY = equipScale.value * reactionScaleY.value,
+                pivot = Offset(cx, h * 0.54f)
+            )
         }) {
 
         // Ground shadow
@@ -1218,6 +1510,149 @@ fun HeroAvatar(
                     radius = w * 0.038f * (1f - sp * 0.4f),
                     center = Offset(sx, sy)
                 )
+            }
+        }
+
+        // Dynamic themed particle FX for each of the 24 tap reactions!
+        val rp = reactionFxProgress.value
+        if (rp > 0f && rp < 1f) {
+            val alpha = (1f - rp).coerceIn(0f, 1f)
+            val center = Offset(w / 2f + reactionOffsetX.value * 0.5f, h * 0.50f)
+            when (activeReactionType) {
+                3 -> { // 로켓 발사 불꽃 & 연기
+                    for (i in 0 until 6) {
+                        val spread = (i - 2.5f) * w * 0.07f
+                        val flameY = h * (0.76f + rp * 0.16f) + (i % 2) * h * 0.04f
+                        drawCircle(
+                            color = (if (i % 2 == 0) Color(0xFFF97316) else Color(0xFFFACC15)).copy(alpha = alpha),
+                            radius = w * (0.06f * (1f - rp * 0.4f)),
+                            center = Offset(w / 2f + spread, flameY)
+                        )
+                    }
+                }
+                5, 7 -> { // 하트 뿅뿅 & 부끄부끄 핑크 파티클
+                    val heartColors = listOf(Color(0xFFEC4899), Color(0xFFF43F5E), Color(0xFFF472B6))
+                    for (i in 0 until 6) {
+                        val angle = (i * 60.0 - 90.0) * Math.PI / 180.0
+                        val dist = w * (0.18f + rp * 0.30f)
+                        val hx = center.x + (cos(angle) * dist).toFloat()
+                        val hy = center.y + (sin(angle) * dist).toFloat() - rp * h * 0.12f
+                        val hc = heartColors[i % heartColors.size].copy(alpha = alpha)
+                        val r = w * 0.034f
+                        drawCircle(hc, r, Offset(hx - r * 0.6f, hy))
+                        drawCircle(hc, r, Offset(hx + r * 0.6f, hy))
+                        drawCircle(hc, r * 0.9f, Offset(hx, hy + r * 0.7f))
+                    }
+                }
+                9, 23 -> { // 번개 대시 & 천재 유레카 번뜩임
+                    val boltColor = if (activeReactionType == 9) Color(0xFF38BDF8) else Color(0xFFFACC15)
+                    for (i in 0 until 8) {
+                        val angle = (i * 45.0) * Math.PI / 180.0
+                        val r1 = w * (0.18f + rp * 0.12f)
+                        val r2 = w * (0.30f + rp * 0.22f)
+                        drawLine(
+                            color = boltColor.copy(alpha = alpha),
+                            start = Offset(center.x + (cos(angle) * r1).toFloat(), center.y + (sin(angle) * r1).toFloat()),
+                            end = Offset(center.x + (cos(angle) * r2).toFloat(), center.y + (sin(angle) * r2).toFloat()),
+                            strokeWidth = w * 0.032f,
+                            cap = StrokeCap.Round
+                        )
+                    }
+                }
+                15 -> { // 무지개 아치!
+                    val rainbow = listOf(
+                        Color(0xFFEF4444), Color(0xFFF97316), Color(0xFFFACC15),
+                        Color(0xFF22C55E), Color(0xFF38BDF8), Color(0xFF6366F1), Color(0xFFA855F7)
+                    )
+                    rainbow.forEachIndexed { idx, col ->
+                        val inset = w * (0.04f + idx * 0.032f)
+                        drawArc(
+                            color = col.copy(alpha = alpha * 0.85f),
+                            startAngle = 180f,
+                            sweepAngle = 180f * (0.4f + rp * 0.6f).coerceAtMost(1f),
+                            useCenter = false,
+                            topLeft = Offset(inset, h * 0.14f + inset * 0.5f),
+                            size = Size((w - inset * 2f).coerceAtLeast(8f), (h * 0.72f - inset).coerceAtLeast(8f)),
+                            style = Stroke(width = w * 0.026f, cap = StrokeCap.Round)
+                        )
+                    }
+                }
+                14, 2, 19, 20 -> { // 폭죽/댄스/노래/황금행진 컬러풀 콘페티
+                    val confetti = listOf(
+                        Color(0xFFEF4444), Color(0xFFFACC15), Color(0xFF22C55E),
+                        Color(0xFF38BDF8), Color(0xFFA855F7), Color(0xFFEC4899)
+                    )
+                    for (i in 0 until 12) {
+                        val angle = (i * 30.0 + rp * 45.0) * Math.PI / 180.0
+                        val dist = w * (0.14f + rp * 0.36f)
+                        val px = center.x + (cos(angle) * dist).toFloat()
+                        val py = center.y + (sin(angle) * dist).toFloat()
+                        drawCircle(
+                            color = confetti[i % confetti.size].copy(alpha = alpha),
+                            radius = w * (0.038f * (1f - rp * 0.35f)),
+                            center = Offset(px, py)
+                        )
+                    }
+                }
+                11, 18, 22 -> { // 용사 포효 / 파워업 / 비트박스 파동 링
+                    val ringColor = when (activeReactionType) {
+                        11 -> Color(0xFFEF4444)
+                        18 -> Color(0xFF10B981)
+                        else -> Color(0xFF8B5CF6)
+                    }
+                    repeat(2) { ringIdx ->
+                        val offset = (rp + ringIdx * 0.25f).coerceAtMost(1f)
+                        drawCircle(
+                            color = ringColor.copy(alpha = (1f - offset) * 0.8f),
+                            radius = w * (0.18f + offset * 0.34f),
+                            center = center,
+                            style = Stroke(width = w * 0.035f)
+                        )
+                    }
+                }
+                10, 17, 21 -> { // 졸림/달빛/우주 몽환 버블
+                    val bubbleColor = when (activeReactionType) {
+                        10 -> Color(0xFF93C5FD)
+                        17 -> Color(0xFFE0E7FF)
+                        else -> Color(0xFFC084FC)
+                    }
+                    for (i in 0 until 5) {
+                        val bx = w * (0.28f + i * 0.12f)
+                        val by = h * (0.52f - rp * 0.34f - (i % 3) * 0.06f)
+                        drawCircle(
+                            color = bubbleColor.copy(alpha = alpha * 0.85f),
+                            radius = w * (0.025f + (i % 3) * 0.012f),
+                            center = Offset(bx, by),
+                            style = Stroke(width = w * 0.018f)
+                        )
+                    }
+                }
+                else -> { // 깜짝/공중제비/별빛/닌자/팽이/윙크 스타버스트 링
+                    val accentFx = when (activeReactionType) {
+                        1, 13 -> Color(0xFF38BDF8)
+                        6 -> Color(0xFFA855F7)
+                        16 -> Color(0xFF475569)
+                        else -> Color(0xFFFACC15)
+                    }
+                    drawCircle(
+                        color = accentFx.copy(alpha = alpha * 0.75f),
+                        radius = w * (0.22f + rp * 0.28f),
+                        center = center,
+                        style = Stroke(width = w * 0.032f)
+                    )
+                    for (i in 0 until 8) {
+                        val angle = (i * 45.0 + rp * 60.0) * Math.PI / 180.0
+                        val dist = w * (0.18f + rp * 0.32f)
+                        drawCircle(
+                            color = (if (i % 2 == 0) accentFx else Color.White).copy(alpha = alpha),
+                            radius = w * 0.034f * (1f - rp * 0.35f),
+                            center = Offset(
+                                center.x + (cos(angle) * dist).toFloat(),
+                                center.y + (sin(angle) * dist).toFloat()
+                            )
+                        )
+                    }
+                }
             }
         }
     }

@@ -59,7 +59,7 @@ import com.mathmonsterrpg.app.ui.theme.TextMuted
 fun ShopScreen(
     progress: PlayerProgress,
     onSelectHero: (HeroCharacter) -> Unit,
-    onHeroTap: () -> Unit,
+    onHeroTap: (Int) -> Unit,
     onEnhanceHero: () -> String,
     onFuseMythicalHero: (HeroFusionRecipe) -> String,
     onBuyPotion: () -> String,
@@ -74,13 +74,14 @@ fun ShopScreen(
     var message by remember { mutableStateOf("") }
     var equipTrigger by remember { mutableIntStateOf(0) }
     var surpriseTrigger by remember { mutableIntStateOf(0) }
+    var reactionType by remember { mutableIntStateOf(0) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        // Header summary card with live Hero preview + Equip Sparkle & Startle Tap Effect
+        // Header summary card with live Hero preview + Equip Sparkle & 24 Random Dynamic Tap Reactions
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = PrimaryIndigo),
@@ -101,11 +102,16 @@ fun ShopScreen(
                     equippedWeaponId = progress.equippedWeaponId,
                     equipEffectTrigger = equipTrigger,
                     surpriseTrigger = surpriseTrigger,
+                    reactionType = reactionType,
                     size = 76.dp,
                     modifier = Modifier.clickable {
+                        val nextReaction = (0 until com.mathmonsterrpg.app.ui.components.HeroReactions.COUNT)
+                            .filter { it != reactionType }
+                            .random()
+                        reactionType = nextReaction
                         surpriseTrigger++
-                        onHeroTap()
-                        message = "😲 깜짝이야! ${progress.displayHeroName}: ${progress.selectedHero.subtitle}!"
+                        onHeroTap(nextReaction)
+                        message = com.mathmonsterrpg.app.ui.components.HeroReactions.shortMessage(nextReaction)
                     }
                 )
                 Spacer(modifier = Modifier.width(10.dp))

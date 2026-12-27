@@ -161,6 +161,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         soundManager.playSurprise()
     }
 
+    fun playHeroReactionSound(reactionIndex: Int) {
+        soundManager.playHeroReaction(reactionIndex)
+    }
+
     fun updateHeroName(name: String) {
         val trimmed = name.trim().take(10)
         _progress.update {

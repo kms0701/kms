@@ -268,13 +268,13 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 onOpenRanking = { viewModel.navigateTo(AppScreen.RANKING) },
                 onToggleSound = { viewModel.toggleSound() },
                 onOpenSettings = { viewModel.navigateTo(AppScreen.SETTINGS) },
-                onHeroTap = { viewModel.playHeroSurpriseSound() },
+                onHeroTap = { viewModel.playHeroReactionSound(it) },
                 modifier = Modifier.padding(innerPadding)
             )
             AppScreen.SHOP -> ShopScreen(
                 progress = progress,
                 onSelectHero = { viewModel.selectHero(it) },
-                onHeroTap = { viewModel.playHeroSurpriseSound() },
+                onHeroTap = { viewModel.playHeroReactionSound(it) },
                 onEnhanceHero = { viewModel.enhanceActiveHero() },
                 onFuseMythicalHero = { viewModel.fuseToMythicalHero(it) },
                 onBuyPotion = { viewModel.buyHeartPotion() },
