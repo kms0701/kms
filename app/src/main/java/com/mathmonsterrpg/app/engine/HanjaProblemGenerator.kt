@@ -135,10 +135,13 @@ class HanjaProblemGenerator(
         HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'사면초가(四面楚歌)'의 뜻은?", "사방이 적에게 둘러싸여 도움을 받을 곳이 없음", listOf("사방에서 즐거운 노랫소리가 들림", "네 방향의 바람이 시원함", "모든 사람이 나를 응원함"), "초나라 항우가 사방에서 들리는 초나라 노래에 절망한 고사예요!")
     )
 
+    private val byGrade: Map<Int, List<HanjaQuestionTemplate>> = (1..6).associateWith { g ->
+        questionBank.filter { g in it.minGrade..it.maxGrade }.ifEmpty { questionBank }
+    }
+
     fun generate(grade: Int): MathProblem {
         val safeGrade = grade.coerceIn(1, 6)
-        val exact = questionBank.filter { safeGrade in it.minGrade..it.maxGrade }
-        val pool = if (exact.isNotEmpty()) exact else questionBank
+        val pool = byGrade[safeGrade] ?: questionBank
         val picked = pool[random.nextInt(pool.size)]
         val choices = (picked.distractors + picked.correct).shuffled(random)
         return MathProblem(

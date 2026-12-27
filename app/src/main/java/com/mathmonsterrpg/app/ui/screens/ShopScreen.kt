@@ -570,9 +570,24 @@ fun ShopScreen(
 
             else -> {
                 // TAB 2: 🎒 개인 창고 (캐릭터별 성장 현황 + 보유 아이템 빠른 장착 창고)
-                val ownedWeapons = GameData.weapons.filter { it.id in progress.ownedWeaponIds }
-                val ownedHats = HeroHat.entries.filter { it.id in progress.ownedHatIds }
-                val ownedFaces = HeroFaceAccessory.entries.filter { it.id in progress.ownedFaceAccessoryIds }
+                val ownedWeapons = remember(progress.ownedWeaponIds) {
+                    GameData.weapons.filter { it.id in progress.ownedWeaponIds }
+                }
+                val ownedHats = remember(progress.ownedHatIds) {
+                    HeroHat.entries.filter { it.id in progress.ownedHatIds }
+                }
+                val ownedFaces = remember(progress.ownedFaceAccessoryIds) {
+                    HeroFaceAccessory.entries.filter { it.id in progress.ownedFaceAccessoryIds }
+                }
+                val roster = remember(progress.selectedHero, progress.characterProfiles, progress.unlockedMythicalHeroIds) {
+                    HeroCharacter.entries
+                        .filter { progress.isHeroUnlocked(it) }
+                        .sortedWith(
+                            compareByDescending<HeroCharacter> { it == progress.selectedHero }
+                                .thenByDescending { progress.characterProfiles[it.id]?.level ?: 1 }
+                                .thenByDescending { progress.characterProfiles[it.id]?.exp ?: 0 }
+                        )
+                }
 
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -628,11 +643,11 @@ fun ShopScreen(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                                 ) {
-                                                    HeroAvatar(hero = recipe.parentA, size = 34.dp)
+                                                    HeroAvatar(hero = recipe.parentA, size = 34.dp, animate = false)
                                                     Text("+", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Color(0xFF9333EA))
-                                                    HeroAvatar(hero = recipe.parentB, size = 34.dp)
+                                                    HeroAvatar(hero = recipe.parentB, size = 34.dp, animate = false)
                                                     Text("→", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Color(0xFF9333EA))
-                                                    HeroAvatar(hero = recipe.result, size = 40.dp)
+                                                    HeroAvatar(hero = recipe.result, size = 40.dp, animate = false)
                                                 }
                                                 Button(
                                                     onClick = {
@@ -755,13 +770,6 @@ fun ShopScreen(
                         )
                     }
 
-                    // Sort roster so currently selected and highest-level heroes appear first
-                    val roster = HeroCharacter.entries.sortedWith(
-                        compareByDescending<HeroCharacter> { it == progress.selectedHero }
-                            .thenByDescending { progress.characterProfiles[it.id]?.level ?: 1 }
-                            .thenByDescending { progress.characterProfiles[it.id]?.exp ?: 0 }
-                    )
-
                     items(roster, key = { "roster_${it.id}" }) { hero ->
                         val isSelected = hero == progress.selectedHero
                         val profile = if (isSelected) {
@@ -777,7 +785,7 @@ fun ShopScreen(
                         } else {
                             progress.characterProfiles[hero.id] ?: CharacterProfile()
                         }
-                        val weaponObj = GameData.weapons.find { it.id == profile.equippedWeaponId } ?: GameData.weapons.first()
+                        val weaponObj = GameData.weaponById(profile.equippedWeaponId)
                         val displayName = profile.customName.ifBlank { hero.displayName }
                         val expTarget = profile.level * 50
 
@@ -801,7 +809,8 @@ fun ShopScreen(
                                     faceAccessory = profile.equippedFaceAccessory,
                                     capeColor = profile.equippedCapeColor,
                                     equippedWeaponId = profile.equippedWeaponId,
-                                    size = 56.dp
+                                    size = 56.dp,
+                                    animate = false
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column(modifier = Modifier.weight(1f)) {

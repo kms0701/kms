@@ -189,10 +189,13 @@ class KoreanProblemGenerator(
         KoreanQuestionTemplate(6, 6, MathTopic.KOREAN_SPELLING, "다음 중 '다르다'와 '틀리다'의 쓰임이 모두 올바른 것은?", "정답이 틀려서 다시 풀었더니 이전과 다른 방법이 떠올랐다.", listOf("정답이 달라서 다시 풀었더니 이전과 틀린 방법이 떠올랐다.", "내 의견과 네 의견은 완전히 틀리다.", "두 쌍둥이는 성격이 서로 틀리다."), "오답일 때는 '틀리다', 서로 같지 않을 때는 '다르다'가 정확해요!")
     )
 
+    private val byGrade: Map<Int, List<KoreanQuestionTemplate>> = (1..6).associateWith { g ->
+        questionBank.filter { g in it.minGrade..it.maxGrade }.ifEmpty { questionBank }
+    }
+
     fun generate(grade: Int): MathProblem {
         val safeGrade = grade.coerceIn(1, 6)
-        val exact = questionBank.filter { safeGrade in it.minGrade..it.maxGrade }
-        val pool = if (exact.isNotEmpty()) exact else questionBank
+        val pool = byGrade[safeGrade] ?: questionBank
         val picked = pool[random.nextInt(pool.size)]
         val choices = (picked.distractors + picked.correct).shuffled(random)
         return MathProblem(

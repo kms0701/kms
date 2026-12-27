@@ -128,10 +128,13 @@ class CapitalProblemGenerator(
         CapitalQuestionTemplate(6, 6, "🇲🇺", "모리셔스", "포트루이스", listOf("쿠레피페", "바코아", "마에부르"), "인도양의 보석 같은 섬나라 모리셔스의 항구 수도예요!")
     )
 
+    private val byGrade: Map<Int, List<CapitalQuestionTemplate>> = (1..6).associateWith { g ->
+        questionBank.filter { g in it.minGrade..it.maxGrade }.ifEmpty { questionBank }
+    }
+
     fun generate(grade: Int): MathProblem {
         val safeGrade = grade.coerceIn(1, 6)
-        val exact = questionBank.filter { safeGrade in it.minGrade..it.maxGrade }
-        val pool = if (exact.isNotEmpty()) exact else questionBank
+        val pool = byGrade[safeGrade] ?: questionBank
         val picked = pool[random.nextInt(pool.size)]
         val choices = (picked.distractors + picked.capital).shuffled(random)
         return MathProblem(

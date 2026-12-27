@@ -140,10 +140,13 @@ class EnglishProblemGenerator(
         EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Success'의 뜻은?", "성공", listOf("실패", "도전", "비밀"), "열심히 노력해 목표를 이룬 '성공'을 뜻해요!")
     )
 
+    private val byGrade: Map<Int, List<EnglishQuestionTemplate>> = (1..6).associateWith { g ->
+        questionBank.filter { g in it.minGrade..it.maxGrade }.ifEmpty { questionBank }
+    }
+
     fun generate(grade: Int): MathProblem {
         val safeGrade = grade.coerceIn(1, 6)
-        val exact = questionBank.filter { safeGrade in it.minGrade..it.maxGrade }
-        val pool = if (exact.isNotEmpty()) exact else questionBank
+        val pool = byGrade[safeGrade] ?: questionBank
         val picked = pool[random.nextInt(pool.size)]
         val choices = (picked.distractors + picked.correct).shuffled(random)
         return MathProblem(

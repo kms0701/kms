@@ -1073,29 +1073,39 @@ object GameData {
             koreanNormalMonsters + koreanBossMonsters +
             idiomProverbNormalMonsters + idiomProverbBossMonsters
 
-    fun normalMonstersFor(subject: LearningSubject): List<MonsterTemplate> = when (subject) {
-        LearningSubject.MATH -> normalMonsters + bonusMathMonster
-        LearningSubject.SCIENCE -> scienceNormalMonsters + bonusScienceMonster
-        LearningSubject.ENGLISH -> englishNormalMonsters + bonusEnglishMonster
-        LearningSubject.HANJA -> hanjaNormalMonsters + bonusHanjaMonster
-        LearningSubject.ANIMAL -> animalNormalMonsters + bonusAnimalMonster
-        LearningSubject.CAPITAL -> capitalNormalMonsters + bonusCapitalMonster
-        LearningSubject.HISTORY -> historyNormalMonsters
-        LearningSubject.KOREAN -> koreanNormalMonsters
-        LearningSubject.IDIOM_PROVERB -> idiomProverbNormalMonsters
-    }
+    private val weaponsById: Map<String, Weapon> = weapons.associateBy { it.id }
 
-    fun bossMonstersFor(subject: LearningSubject): List<MonsterTemplate> = when (subject) {
-        LearningSubject.MATH -> bossMonsters
-        LearningSubject.SCIENCE -> scienceBossMonsters
-        LearningSubject.ENGLISH -> englishBossMonsters
-        LearningSubject.HANJA -> hanjaBossMonsters
-        LearningSubject.ANIMAL -> animalBossMonsters
-        LearningSubject.CAPITAL -> capitalBossMonsters
-        LearningSubject.HISTORY -> historyBossMonsters
-        LearningSubject.KOREAN -> koreanBossMonsters
-        LearningSubject.IDIOM_PROVERB -> idiomProverbBossMonsters
-    }
+    fun weaponById(id: String): Weapon = weaponsById[id] ?: weapons.first()
+
+    private val normalMonstersBySubject: Map<LearningSubject, List<MonsterTemplate>> = mapOf(
+        LearningSubject.MATH to (normalMonsters + bonusMathMonster),
+        LearningSubject.SCIENCE to (scienceNormalMonsters + bonusScienceMonster),
+        LearningSubject.ENGLISH to (englishNormalMonsters + bonusEnglishMonster),
+        LearningSubject.HANJA to (hanjaNormalMonsters + bonusHanjaMonster),
+        LearningSubject.ANIMAL to (animalNormalMonsters + bonusAnimalMonster),
+        LearningSubject.CAPITAL to (capitalNormalMonsters + bonusCapitalMonster),
+        LearningSubject.HISTORY to historyNormalMonsters,
+        LearningSubject.KOREAN to koreanNormalMonsters,
+        LearningSubject.IDIOM_PROVERB to idiomProverbNormalMonsters
+    )
+
+    private val bossMonstersBySubject: Map<LearningSubject, List<MonsterTemplate>> = mapOf(
+        LearningSubject.MATH to bossMonsters,
+        LearningSubject.SCIENCE to scienceBossMonsters,
+        LearningSubject.ENGLISH to englishBossMonsters,
+        LearningSubject.HANJA to hanjaBossMonsters,
+        LearningSubject.ANIMAL to animalBossMonsters,
+        LearningSubject.CAPITAL to capitalBossMonsters,
+        LearningSubject.HISTORY to historyBossMonsters,
+        LearningSubject.KOREAN to koreanBossMonsters,
+        LearningSubject.IDIOM_PROVERB to idiomProverbBossMonsters
+    )
+
+    fun normalMonstersFor(subject: LearningSubject): List<MonsterTemplate> =
+        normalMonstersBySubject[subject] ?: normalMonsters
+
+    fun bossMonstersFor(subject: LearningSubject): List<MonsterTemplate> =
+        bossMonstersBySubject[subject] ?: bossMonsters
 
     fun monsterForStage(stage: Int, subject: LearningSubject = LearningSubject.MATH): MonsterTemplate {
         val normals = normalMonstersFor(subject)

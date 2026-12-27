@@ -81,23 +81,29 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun startPlayTimeTracker() {
         viewModelScope.launch {
+            var tickCount = 0
             while (true) {
-                delay(5000L)
+                delay(15_000L)
+                tickCount++
                 val today = LocalDate.now().toString()
+                var latest: PlayerProgress? = null
                 _progress.update { current ->
                     val synced = if (current.lastPlayDate != today) {
                         current.copy(
                             lastPlayDate = today,
-                            todayPlaySeconds = 5,
+                            todayPlaySeconds = 15,
                             dailySolvedDate = today,
                             dailySolvedCount = 0,
                             dailyCompletedToday = false
                         )
                     } else {
-                        current.copy(todayPlaySeconds = current.todayPlaySeconds + 5)
+                        current.copy(todayPlaySeconds = current.todayPlaySeconds + 15)
                     }
-                    repository.saveProgress(synced)
+                    latest = synced
                     synced
+                }
+                if (tickCount % 2 == 0) {
+                    latest?.let { repository.saveProgress(it) }
                 }
             }
         }
@@ -996,5 +1002,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         soundManager.enabled = fresh.soundEnabled
         _progress.value = fresh
         repository.saveProgress(fresh)
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        repository.saveProgress(_progress.value)
+        soundManager.release()
     }
 }

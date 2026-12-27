@@ -194,7 +194,8 @@ fun RankingScreen(
                             hat = entry.hat,
                             faceAccessory = entry.faceAccessory,
                             capeColor = entry.capeColor,
-                            size = 48.dp
+                            size = 48.dp,
+                            animate = false
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {

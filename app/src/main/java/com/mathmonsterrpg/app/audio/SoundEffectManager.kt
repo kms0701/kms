@@ -6,83 +6,98 @@ import android.media.AudioTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.PI
 import kotlin.math.sin
 
 /**
  * 100% offline procedural retro RPG sound effects synthesizer (no external audio assets required).
+ * Synthesized PCM buffers are cached in memory for zero-CPU replay.
  */
 class SoundEffectManager {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val pcmCache = ConcurrentHashMap<String, ShortArray>()
 
     @Volatile
     var enabled: Boolean = true
 
     fun playCorrect() {
-        playSequence(listOf(523.25 to 70, 659.25 to 90))
+        playCached("correct", listOf(523.25 to 70, 659.25 to 90))
     }
 
     fun playCritical() {
-        playSequence(listOf(523.25 to 60, 659.25 to 60, 783.99 to 70, 1046.50 to 120))
+        playCached("critical", listOf(523.25 to 60, 659.25 to 60, 783.99 to 70, 1046.50 to 120))
     }
 
     fun playWrong() {
-        playSequence(listOf(240.0 to 110, 185.0 to 150))
+        playCached("wrong", listOf(240.0 to 110, 185.0 to 150))
     }
 
     fun playVictory() {
-        playSequence(listOf(523.25 to 80, 659.25 to 80, 783.99 to 80, 1046.50 to 200))
+        playCached("victory", listOf(523.25 to 80, 659.25 to 80, 783.99 to 80, 1046.50 to 200))
     }
 
     fun playPurchase() {
-        playSequence(listOf(659.25 to 60, 880.0 to 110))
+        playCached("purchase", listOf(659.25 to 60, 880.0 to 110))
     }
 
     fun playEquip() {
-        playSequence(listOf(587.33 to 55, 783.99 to 65, 1174.66 to 110))
+        playCached("equip", listOf(587.33 to 55, 783.99 to 65, 1174.66 to 110))
     }
 
     fun playSurprise() {
-        playSequence(listOf(392.0 to 40, 659.25 to 50, 987.77 to 90))
+        playCached("surprise", listOf(392.0 to 40, 659.25 to 50, 987.77 to 90))
     }
 
     fun playCardFlip() {
-        playSequence(listOf(440.0 to 45))
+        playCached("card_flip", listOf(440.0 to 45))
     }
 
     fun playCardMatch() {
-        playSequence(listOf(587.33 to 65, 880.0 to 100))
+        playCached("card_match", listOf(587.33 to 65, 880.0 to 100))
     }
 
-    private fun playSequence(notes: List<Pair<Double, Int>>) {
+    fun release() {
+        scope.cancel()
+        pcmCache.clear()
+    }
+
+    private fun synthesize(notes: List<Pair<Double, Int>>): ShortArray {
+        val sampleRate = 22050
+        val totalSamples = notes.sumOf { (sampleRate * it.second) / 1000 }
+        if (totalSamples <= 0) return ShortArray(0)
+        val pcm = ShortArray(totalSamples)
+        var offset = 0
+        for ((freq, durationMs) in notes) {
+            val count = (sampleRate * durationMs) / 1000
+            for (i in 0 until count) {
+                val t = i.toDouble() / sampleRate
+                val env = when {
+                    i < 80 -> i / 80.0
+                    i > count - 120 -> ((count - i).coerceAtLeast(0)) / 120.0
+                    else -> 1.0
+                }
+                val wave = sin(2.0 * PI * freq * t) * 0.35 + sin(4.0 * PI * freq * t) * 0.12
+                pcm[offset + i] = (wave * env * Short.MAX_VALUE * 0.6).toInt()
+                    .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+            }
+            offset += count
+        }
+        return pcm
+    }
+
+    private fun playCached(key: String, notes: List<Pair<Double, Int>>) {
         if (!enabled) return
         scope.launch {
+            var track: AudioTrack? = null
             try {
                 val sampleRate = 22050
-                val totalSamples = notes.sumOf { (sampleRate * it.second) / 1000 }
-                if (totalSamples <= 0) return@launch
+                val pcm = pcmCache.getOrPut(key) { synthesize(notes) }
+                if (pcm.isEmpty()) return@launch
 
-                val pcm = ShortArray(totalSamples)
-                var offset = 0
-                for ((freq, durationMs) in notes) {
-                    val count = (sampleRate * durationMs) / 1000
-                    for (i in 0 until count) {
-                        val t = i.toDouble() / sampleRate
-                        // Smooth fade-in/fade-out envelope to avoid clicks
-                        val env = when {
-                            i < 80 -> i / 80.0
-                            i > count - 120 -> ((count - i).coerceAtLeast(0)) / 120.0
-                            else -> 1.0
-                        }
-                        val wave = sin(2.0 * PI * freq * t) * 0.35 + sin(4.0 * PI * freq * t) * 0.12
-                        pcm[offset + i] = (wave * env * Short.MAX_VALUE * 0.6).toInt()
-                            .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
-                    }
-                    offset += count
-                }
-
-                val track = AudioTrack.Builder()
+                track = AudioTrack.Builder()
                     .setAudioAttributes(
                         AudioAttributes.Builder()
                             .setUsage(AudioAttributes.USAGE_GAME)
@@ -105,9 +120,13 @@ class SoundEffectManager {
                 val totalMs = notes.sumOf { it.second }.toLong()
                 kotlinx.coroutines.delay(totalMs + 60L)
                 track.stop()
-                track.release()
             } catch (_: Exception) {
                 // Ignore audio errors on headless/muted devices
+            } finally {
+                try {
+                    track?.release()
+                } catch (_: Exception) {
+                }
             }
         }
     }

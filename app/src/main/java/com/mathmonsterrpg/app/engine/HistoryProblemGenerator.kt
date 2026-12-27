@@ -189,10 +189,13 @@ class HistoryProblemGenerator(
         HistoryQuestionTemplate(6, 6, MathTopic.HISTORY_FIGURE, "대한민국 최초의 여성 비행사이자 독립운동가로 하늘을 날며 독립을 꿈꾼 인물은?", "권기옥", listOf("유관순", "신사임당", "김만덕"), "대한민국 임시정부의 지원으로 비행학교를 졸업해 독립군에 힘썼어요!")
     )
 
+    private val byGrade: Map<Int, List<HistoryQuestionTemplate>> = (1..6).associateWith { g ->
+        questionBank.filter { g in it.minGrade..it.maxGrade }.ifEmpty { questionBank }
+    }
+
     fun generate(grade: Int): MathProblem {
         val safeGrade = grade.coerceIn(1, 6)
-        val exact = questionBank.filter { safeGrade in it.minGrade..it.maxGrade }
-        val pool = if (exact.isNotEmpty()) exact else questionBank
+        val pool = byGrade[safeGrade] ?: questionBank
         val picked = pool[random.nextInt(pool.size)]
         val choices = (picked.distractors + picked.correct).shuffled(random)
         return MathProblem(

@@ -152,10 +152,13 @@ class IdiomProverbProblemGenerator(
         IdiomProverbTemplate(6, 6, MathTopic.IDIOM_QUIZ, "사자성어 '읍참마속(泣斬馬謖)'의 뜻은?", "큰 목적과 공정한 원칙을 위해 아끼는 사람이라도 엄격히 벌함", listOf("친한 사람에게만 특혜를 줌", "눈물을 흘리며 용서해 줌", "말을 타고 빠르게 달림"), "제갈량이 명령을 어긴 아끼는 장수 마속을 눈물을 머금고 처벌한 고사예요!")
     )
 
+    private val byGrade: Map<Int, List<IdiomProverbTemplate>> = (1..6).associateWith { g ->
+        questionBank.filter { g in it.minGrade..it.maxGrade }.ifEmpty { questionBank }
+    }
+
     fun generate(grade: Int): MathProblem {
         val safeGrade = grade.coerceIn(1, 6)
-        val exact = questionBank.filter { safeGrade in it.minGrade..it.maxGrade }
-        val pool = if (exact.isNotEmpty()) exact else questionBank
+        val pool = byGrade[safeGrade] ?: questionBank
         val picked = pool[random.nextInt(pool.size)]
         val choices = (picked.distractors + picked.correct).shuffled(random)
         return MathProblem(

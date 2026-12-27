@@ -135,7 +135,8 @@ fun DexScreen(
                         MonsterAvatar(
                             monster = monster,
                             size = 84.dp,
-                            isSilhouette = !discovered
+                            isSilhouette = !discovered,
+                            animate = false
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(

@@ -46,18 +46,24 @@ fun HeroAvatar(
     equipEffectTrigger: Int = 0,
     surpriseTrigger: Int = 0,
     isAttacking: Boolean = false,
-    isHit: Boolean = false
+    isHit: Boolean = false,
+    animate: Boolean = true
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "hero_idle")
-    val bounce by infiniteTransition.animateFloat(
-        initialValue = -4f,
-        targetValue = 4f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 750, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "hero_bounce"
-    )
+    val bounce = if (animate) {
+        val infiniteTransition = rememberInfiniteTransition(label = "hero_idle")
+        val animated by infiniteTransition.animateFloat(
+            initialValue = -4f,
+            targetValue = 4f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 750, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "hero_bounce"
+        )
+        animated
+    } else {
+        0f
+    }
 
     // Pop + happy jump + wiggle dance + sparkle burst whenever a new item is equipped
     val equipScale = remember { Animatable(1f) }

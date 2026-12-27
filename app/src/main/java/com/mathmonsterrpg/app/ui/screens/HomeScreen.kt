@@ -328,7 +328,8 @@ fun HomeScreen(
                                 hat = progress.equippedHat,
                                 faceAccessory = progress.equippedFaceAccessory,
                                 capeColor = progress.equippedCapeColor,
-                                size = 56.dp
+                                size = 56.dp,
+                                animate = false
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(

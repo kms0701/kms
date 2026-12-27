@@ -120,10 +120,13 @@ class AnimalProblemGenerator(
         AnimalQuestionTemplate(6, 6, "오랜 진화를 거쳐 날개가 있는 곤충과 달리, 다리가 10개이고 딱딱한 껍질을 가진 바다 무척추동물은?", "갑각류(게·새우·바닷가재)", listOf("연체동물(문어·조개)", "극피동물(불가사리·성게)", "자포동물(해파리·산호)"), "몸이 키틴질 외골격으로 덮여 있고 성장할 때 허물을 벗어요!")
     )
 
+    private val byGrade: Map<Int, List<AnimalQuestionTemplate>> = (1..6).associateWith { g ->
+        questionBank.filter { g in it.minGrade..it.maxGrade }.ifEmpty { questionBank }
+    }
+
     fun generate(grade: Int): MathProblem {
         val safeGrade = grade.coerceIn(1, 6)
-        val exact = questionBank.filter { safeGrade in it.minGrade..it.maxGrade }
-        val pool = if (exact.isNotEmpty()) exact else questionBank
+        val pool = byGrade[safeGrade] ?: questionBank
         val picked = pool[random.nextInt(pool.size)]
         val choices = (picked.distractors + picked.correct).shuffled(random)
         return MathProblem(

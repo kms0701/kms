@@ -420,11 +420,14 @@ enum class HeroCharacter(
     );
 
     companion object {
+        private val byId: Map<String, HeroCharacter> = entries.associateBy { it.id }
+        private val bySpeciesMap: Map<HeroSpecies, List<HeroCharacter>> = entries.groupBy { it.species }
+
         fun fromId(id: String): HeroCharacter =
-            entries.find { it.id == id } ?: CAT_CHEESE
+            byId[id] ?: CAT_CHEESE
 
         fun bySpecies(species: HeroSpecies): List<HeroCharacter> =
-            entries.filter { it.species == species }
+            bySpeciesMap[species].orEmpty()
     }
 }
 
@@ -766,7 +769,7 @@ data class PlayerProgress(
         }
 
     val equippedWeapon: Weapon
-        get() = GameData.weapons.find { it.id == equippedWeaponId } ?: GameData.weapons.first()
+        get() = GameData.weaponById(equippedWeaponId)
 
     fun weaponEnhanceLevel(weaponId: String): Int =
         (weaponEnhancements[weaponId] ?: 0).coerceAtLeast(0)

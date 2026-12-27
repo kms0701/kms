@@ -134,10 +134,13 @@ class ScienceProblemGenerator(
         ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_MATTER, "초가 탈 때 생기는 물질을 확인하기 위해 염화코발트 종이를 대면 푸른색이 어떻게 변할까요?", "붉은색(분홍색)", listOf("초록색", "검은색", "변하지 않는다"), "연소 시 물(수증기)이 생기기 때문에 염화코발트 종이가 붉게 변해요!")
     )
 
+    private val byGrade: Map<Int, List<ScienceQuestionTemplate>> = (1..6).associateWith { g ->
+        questionBank.filter { g in it.minGrade..it.maxGrade }.ifEmpty { questionBank }
+    }
+
     fun generate(grade: Int): MathProblem {
         val safeGrade = grade.coerceIn(1, 6)
-        val exactMatches = questionBank.filter { safeGrade in it.minGrade..it.maxGrade }
-        val pool = if (exactMatches.isNotEmpty()) exactMatches else questionBank
+        val pool = byGrade[safeGrade] ?: questionBank
         val picked = pool[random.nextInt(pool.size)]
         val choices = (picked.distractors + picked.correct).shuffled(random)
         return MathProblem(

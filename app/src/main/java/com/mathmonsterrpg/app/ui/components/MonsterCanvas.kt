@@ -29,18 +29,24 @@ fun MonsterAvatar(
     modifier: Modifier = Modifier,
     size: Dp = 150.dp,
     isHit: Boolean = false,
-    isSilhouette: Boolean = false
+    isSilhouette: Boolean = false,
+    animate: Boolean = true
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "monster_idle")
-    val bounceOffset by infiniteTransition.animateFloat(
-        initialValue = -6f,
-        targetValue = 6f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "bounce"
-    )
+    val bounceOffset = if (animate) {
+        val infiniteTransition = rememberInfiniteTransition(label = "monster_idle")
+        val animated by infiniteTransition.animateFloat(
+            initialValue = -6f,
+            targetValue = 6f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 900, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "bounce"
+        )
+        animated
+    } else {
+        0f
+    }
 
     val mainColor = when {
         isSilhouette -> Color(0xFF94A3B8)
