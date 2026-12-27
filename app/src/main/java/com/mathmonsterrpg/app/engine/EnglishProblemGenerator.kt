@@ -137,7 +137,32 @@ class EnglishProblemGenerator(
         EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Recycle'의 뜻은?", "재활용하다", listOf("버리다", "오염시키다", "만들다"), "플라스틱과 종이를 분리배출해 다시 쓰는 것을 말해요!"),
         EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Culture'의 뜻은?", "문화", listOf("역사", "기후", "경제"), "Korean culture(한국 문화)처럼 한 나라의 생활 양식을 뜻해요!"),
         EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_EXPR, "'You must wear a seatbelt.'에서 'must'의 뜻은?", "반드시 ~해야 한다", listOf("~할지도 모른다", "~할 수 없다", "~하지 마라"), "강한 의무나 규칙을 나타낼 때 쓰는 조동사예요!"),
-        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Success'의 뜻은?", "성공", listOf("실패", "도전", "비밀"), "열심히 노력해 목표를 이룬 '성공'을 뜻해요!")
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Success'의 뜻은?", "성공", listOf("실패", "도전", "비밀"), "열심히 노력해 목표를 이룬 '성공'을 뜻해요!"),
+
+        // 추가 커리큘럼 영어 문제 (+18)
+        EnglishQuestionTemplate(1, 1, MathTopic.ENGLISH_VOCAB, "'Star'의 뜻은 무엇일까요?", "별", listOf("구름", "비", "바람"), "밤하늘에 반짝이는 '별(Star)'이에요!"),
+        EnglishQuestionTemplate(1, 1, MathTopic.ENGLISH_VOCAB, "'Milk'의 뜻은 무엇일까요?", "우유", listOf("주스", "물", "빵"), "키가 쑥쑥 크는 하얀 '우유(Milk)'예요!"),
+        EnglishQuestionTemplate(1, 1, MathTopic.ENGLISH_EXPR, "아침에 만났을 때 하는 영어 인사는?", "Good morning!", listOf("Good night!", "See you!", "Thank you!"), "Morning은 '아침'을 뜻해요!"),
+
+        EnglishQuestionTemplate(2, 2, MathTopic.ENGLISH_VOCAB, "'Rainbow'의 뜻은?", "무지개", listOf("번개", "눈송이", "태풍"), "Rain(비) + Bow(활) = 비 온 뒤 뜨는 무지개예요!"),
+        EnglishQuestionTemplate(2, 2, MathTopic.ENGLISH_VOCAB, "'Library'의 뜻은?", "도서관", listOf("병원", "공원", "식당"), "책을 빌려 읽는 조용한 '도서관'이에요!"),
+        EnglishQuestionTemplate(2, 2, MathTopic.ENGLISH_EXPR, "'How old are you?'는 무엇을 묻는 말일까요?", "몇 살인가요?", listOf("이름이 무엇인가요?", "어디에 사나요?", "기분이 어떤가요?"), "I'm nine years old처럼 나이를 대답해요!"),
+
+        EnglishQuestionTemplate(3, 3, MathTopic.ENGLISH_VOCAB, "'Wednesday'는 무슨 요일일까요?", "수요일", listOf("월요일", "화요일", "목요일"), "Mon(월)-Tue(화)-Wed(수)-Thu(목)-Fri(금) 순서예요!"),
+        EnglishQuestionTemplate(3, 3, MathTopic.ENGLISH_VOCAB, "'Autumn(Fall)'은 어느 계절일까요?", "가을", listOf("봄", "여름", "겨울"), "단풍이 떨어지는(Fall) 계절 '가을'이에요!"),
+        EnglishQuestionTemplate(3, 3, MathTopic.ENGLISH_EXPR, "'Can you swim?'에 '응, 할 수 있어'라고 답하려면?", "Yes, I can.", listOf("No, I can.", "Yes, I do.", "Yes, I am."), "Can으로 물으면 can으로 대답해요!"),
+
+        EnglishQuestionTemplate(4, 4, MathTopic.ENGLISH_VOCAB, "'Breakfast'의 뜻은?", "아침 식사", listOf("점심 식사", "저녁 식사", "간식"), "아침(Breakfast), 점심(Lunch), 저녁(Dinner)이에요!"),
+        EnglishQuestionTemplate(4, 4, MathTopic.ENGLISH_VOCAB, "'Dangerous'의 뜻은?", "위험한", listOf("안전한", "재미있는", "친절한"), "반대말은 '안전한(Safe)'이에요!"),
+        EnglishQuestionTemplate(4, 4, MathTopic.ENGLISH_EXPR, "'What time is it?'의 뜻은?", "지금 몇 시인가요?", listOf("오늘 무슨 요일인가요?", "날씨가 어떤가요?", "얼마인가요?"), "It's three o'clock처럼 시간을 알려줘요!"),
+
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_VOCAB, "'Environment'의 뜻은?", "환경", listOf("발명", "우주", "역사"), "We should protect the environment(우리는 환경을 보호해야 해요)!"),
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_VOCAB, "'Delicious'의 뜻은?", "맛있는", listOf("매운", "차가운", "배고픈"), "This pizza is delicious(이 피자는 정말 맛있어요)!"),
+        EnglishQuestionTemplate(5, 5, MathTopic.ENGLISH_EXPR, "'Where is the subway station?'은 무엇을 묻는 말일까요?", "지하철역이 어디에 있나요?", listOf("지하철이 몇 시에 오나요?", "표를 어디서 사나요?", "누가 기차를 타나요?"), "Where는 장소를 물을 때 쓰는 의문사예요!"),
+
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Go(가다)'의 불규칙 과거형은?", "went", listOf("goed", "gone", "going"), "I went to Jeju Island last summer처럼 써요!"),
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_VOCAB, "'Experience'의 뜻은?", "경험", listOf("약속", "비밀", "규칙"), "It was a great experience(정말 멋진 경험이었어요)!"),
+        EnglishQuestionTemplate(6, 6, MathTopic.ENGLISH_EXPR, "빈칸에 알맞은 말: 'She is the ___ student in our class.'", "tallest", listOf("taller", "tall", "more tall"), "정관사 the 뒤에는 가장 ~한을 뜻하는 최상급(-est)을 써요!")
     )
 
     private val byGrade: Map<Int, List<EnglishQuestionTemplate>> = (1..6).associateWith { g ->

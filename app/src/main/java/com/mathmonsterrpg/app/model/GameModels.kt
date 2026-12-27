@@ -448,7 +448,10 @@ enum class LearningSubject(val id: String, val displayName: String, val emoji: S
     CAPITAL("capital", "수도", "🌍"),
     HISTORY("history", "역사·인물", "🏛️"),
     KOREAN("korean", "국어", "📖"),
-    IDIOM_PROVERB("idiom_proverb", "사자성어·속담", "📜");
+    IDIOM_PROVERB("idiom_proverb", "사자성어·속담", "📜"),
+    SOCIAL("social", "사회·경제", "🗺️"),
+    ARTS("arts", "음악·미술", "🎨"),
+    ETHICS_TECH("ethics_tech", "도덕·실과·코딩", "🤖");
 
     companion object {
         fun fromId(id: String): LearningSubject =
@@ -547,7 +550,28 @@ enum class MonsterType {
     IDIOM_BRUSH_SQUIRREL,
     IDIOM_JADE_FOX,
     BOSS_PROVERB_TIGER,
-    BOSS_IDIOM_KIRIN
+    BOSS_IDIOM_KIRIN,
+    // 사회·경제 몬스터 6종
+    SOC_COMPASS_SLIME,
+    SOC_MAP_FOX,
+    SOC_COIN_GOLEM,
+    SOC_SCALE_OWL,
+    BOSS_GLOBE_GOVERNOR,
+    BOSS_ECONOMY_DRAGON,
+    // 음악·미술 몬스터 6종
+    ART_PALETTE_SLIME,
+    ART_NOTE_SPRITE,
+    ART_BRUSH_CAT,
+    ART_JANGGU_BEAR,
+    BOSS_SYMPHONY_OWL,
+    BOSS_MASTERPIECE_PHOENIX,
+    // 도덕·실과·코딩 몬스터 6종
+    TECH_CODE_BOT,
+    TECH_HEART_FAIRY,
+    TECH_TRAFFIC_TURTLE,
+    TECH_SPROUT_BUNNY,
+    BOSS_AI_TITAN,
+    BOSS_CITIZEN_DRAGON
 }
 
 data class MonsterTemplate(
@@ -597,11 +621,16 @@ enum class HeroHat(
     RIBBON("ribbon", "핑크 리본", "🎀", 30, 1, 1),
     FLOWER("flower", "봄꽃 핀", "🌸", 45, 1, 1),
     BASEBALL_CAP("baseball_cap", "빨간 야구모자", "🧢", 60, 2, 2),
+    BERET("beret", "화가 베레모", "🎨", 65, 2, 2),
     STAR_BAND("star_band", "별빛 머리띠", "⭐", 70, 3, 3),
+    HEADPHONES("headphones", "리듬 헤드폰", "🎧", 85, 3, 3),
     EXPLORER_HELMET("explorer_helmet", "탐험가 헬멧", "⛑️", 90, 4, 4),
+    CHEF_HAT("chef_hat", "꼬마 셰프 모자", "👨‍🍳", 100, 4, 4),
     WIZARD_HAT("wizard_hat", "마법사 모자", "🎩", 110, 5, 5),
+    GRADUATION_CAP("graduation_cap", "박사 학사모", "🎓", 125, 6, 6),
     ANGEL_HALO("angel_halo", "천사 링", "😇", 140, 7, 7),
-    CROWN("crown", "황금 왕관", "👑", 160, 9, 10);
+    CROWN("crown", "황금 왕관", "👑", 160, 9, 10),
+    ASTRONAUT_HELMET("astronaut_helmet", "우주비행사 헬멧", "👩‍🚀", 200, 10, 12);
 
     companion object {
         fun fromId(id: String): HeroHat = entries.find { it.id == id } ?: NONE
@@ -620,7 +649,11 @@ enum class HeroFaceAccessory(
     ROUND_GLASSES("round_glasses", "동그리 안경", "👓", 35, 1, 1),
     HEART_CHEEK("heart_cheek", "하트 볼터치", "💖", 50, 2, 2),
     SUNGLASSES("sunglasses", "멋쟁이 선글라스", "🕶️", 55, 3, 3),
-    STAR_STICKER("star_sticker", "반짝 별 스티커", "✨", 65, 5, 4);
+    RAINBOW_PAINT("rainbow_paint", "무지개 페이스 페인트", "🌈", 65, 3, 3),
+    MONOCLE("monocle", "탐정 외알안경", "🧐", 75, 4, 4),
+    STAR_STICKER("star_sticker", "반짝 별 스티커", "✨", 85, 5, 5),
+    CYBER_VISOR("cyber_visor", "AI 사이버 바이저", "🤖", 110, 6, 6),
+    ROYAL_GEM("royal_gem", "빛나는 이마 보석", "💎", 145, 8, 8);
 
     companion object {
         fun fromId(id: String): HeroFaceAccessory = entries.find { it.id == id } ?: NONE
@@ -638,7 +671,10 @@ enum class HeroCapeColor(
     AMBER("amber", "햇살 골드", 0xFFF59E0B),
     SKY("sky", "하늘 블루", 0xFF0EA5E9),
     PURPLE("purple", "보라 매직", 0xFF8B5CF6),
-    RED("red", "히어로 레드", 0xFFEF4444);
+    RED("red", "히어로 레드", 0xFFEF4444),
+    TEAL("teal", "바다 민트", 0xFF14B8A6),
+    CORAL("coral", "노을 코랄", 0xFFF97316),
+    MIDNIGHT("midnight", "우주 미드나잇", 0xFF1E1B4B);
 
     companion object {
         fun fromId(id: String): HeroCapeColor = entries.find { it.id == id } ?: INDIGO
@@ -830,4 +866,26 @@ data class BattleState(
     val leveledUp: Boolean = false,
     val dailyProgressCount: Int = 0,
     val dailyTargetCount: Int = 10
+)
+
+enum class FeedbackCategory(val id: String, val displayName: String, val emoji: String) {
+    FEATURE("feature", "기능 제안", "💡"),
+    BUG("bug", "오류 제보", "🐛"),
+    CURRICULUM("curriculum", "문제·과목 문의", "📚"),
+    OTHER("other", "기타 의견", "💬");
+
+    companion object {
+        fun fromId(id: String): FeedbackCategory =
+            entries.find { it.id == id } ?: OTHER
+    }
+}
+
+data class FeedbackPost(
+    val id: String,
+    val category: FeedbackCategory,
+    val author: String,
+    val title: String,
+    val content: String,
+    val createdDate: String,
+    val isResolved: Boolean = false
 )

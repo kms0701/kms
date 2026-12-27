@@ -255,8 +255,53 @@ class GameRepository(context: Context) {
         prefs.edit().remove(KEY_PROGRESS).apply()
     }
 
+    fun loadFeedbackPosts(): List<com.mathmonsterrpg.app.model.FeedbackPost> {
+        val raw = prefs.getString(KEY_FEEDBACK_POSTS, null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    add(
+                        com.mathmonsterrpg.app.model.FeedbackPost(
+                            id = obj.optString("id", "post_$i"),
+                            category = com.mathmonsterrpg.app.model.FeedbackCategory.fromId(
+                                obj.optString("category", "other")
+                            ),
+                            author = obj.optString("author", "익명"),
+                            title = obj.optString("title", ""),
+                            content = obj.optString("content", ""),
+                            createdDate = obj.optString("createdDate", ""),
+                            isResolved = obj.optBoolean("isResolved", false)
+                        )
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveFeedbackPosts(posts: List<com.mathmonsterrpg.app.model.FeedbackPost>) {
+        val arr = JSONArray().apply {
+            posts.forEach { post ->
+                put(JSONObject().apply {
+                    put("id", post.id)
+                    put("category", post.category.id)
+                    put("author", post.author)
+                    put("title", post.title)
+                    put("content", post.content)
+                    put("createdDate", post.createdDate)
+                    put("isResolved", post.isResolved)
+                })
+            }
+        }
+        prefs.edit().putString(KEY_FEEDBACK_POSTS, arr.toString()).apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "math_monster_rpg_prefs"
         private const val KEY_PROGRESS = "player_progress_v1"
+        private const val KEY_FEEDBACK_POSTS = "feedback_posts_v1"
     }
 }

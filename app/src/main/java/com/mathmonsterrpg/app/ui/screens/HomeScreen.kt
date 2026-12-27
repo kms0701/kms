@@ -70,6 +70,7 @@ fun HomeScreen(
     onStartMemoryGame: () -> Unit,
     onOpenRanking: () -> Unit,
     onToggleSound: () -> Unit,
+    onOpenSettings: () -> Unit,
     onHeroTap: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -130,6 +131,18 @@ fun HomeScreen(
                             ) {
                                 Text(
                                     text = if (progress.soundEnabled) "🔊" else "🔇",
+                                    fontSize = 14.sp
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(Color.White.copy(alpha = 0.16f))
+                                    .clickable { onOpenSettings() }
+                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                            ) {
+                                Text(
+                                    text = "⚙️",
                                     fontSize = 14.sp
                                 )
                             }
@@ -797,5 +810,29 @@ private fun gradeCurriculumSummary(subject: LearningSubject, grade: Int): String
         4 -> "4학년 사자성어·속담: 역지사지·청출어람·대기만성·새옹지마·화룡점정·결초보은"
         5 -> "5학년 사자성어·속담: 각주구검·형설지공·사면초가·조삼모사·와신상담·권토중래"
         else -> "6학년 사자성어·속담: 토사구팽·파죽지세·수주대토·전화위복·타산지석·읍참마속"
+    }
+    LearningSubject.SOCIAL -> when (grade) {
+        1 -> "1학년 사회·경제: 우리 동네 기관(우체국·소방서), 명절, 교통수단, 기초 저축"
+        2 -> "2학년 사회·경제: 동네 지도·방위, 직업과 생산, 태극기·무궁화, 알뜰 소비"
+        3 -> "3학년 사회·경제: 지도 기호·범례, 봉수·파발, 온돌·대청마루, 우리 고장 산업"
+        4 -> "4학년 사회·경제: 축척·등고선, 도시와 촌락, 지방자치·주민투표, 희소성·기회비용"
+        5 -> "5학년 사회·경제: 독도·동고서저·리아스식 해안, 인권·헌법·기본권과 4대 의무"
+        else -> "6학년 사회·경제: 민주주의·삼권분립·선거 4원칙, 수요와 공급·무역·환율·세계화"
+    }
+    LearningSubject.ARTS -> when (grade) {
+        1 -> "1학년 음악·미술: 물감 색 혼합, 계이름, 리듬 타악기, 데칼코마니·배틱"
+        2 -> "2학년 음악·미술: 프로타주·콜라주, 난색·한색, 3원색, 4분/2분음표·높은음자리표"
+        3 -> "3학년 음악·미술: 온음표·8분음표·도돌이표, 색상·명도·채도, 가야금·장구·원근법"
+        4 -> "4학년 음악·미술: 사물놀이·해금·거문고, 보색·오방색·사군자, 김홍도·신윤복 민화"
+        5 -> "5학년 음악·미술: 알레그로·안단테·오케스트라, 판소리·추임새, 고려청자·점묘법"
+        else -> "6학년 음악·미술: 베토벤·모차르트·비발디·쇼팽, 다빈치·고흐·모네·피카소·백남준"
+    }
+    LearningSubject.ETHICS_TECH -> when (grade) {
+        1 -> "1학년 도덕·실과·코딩: 횡단보도·119·112 안전, 손 씻기, 화재 대피, 인사·정직 예절"
+        2 -> "2학년 도덕·실과·코딩: 지진 대피·자전거 헬멧, 분리배출, 경청·약속·생명 존중"
+        3 -> "3학년 도덕·실과·코딩: 정직·인내·공정, 나 전달법, 네티켓·개인정보·비밀번호 안전"
+        4 -> "4학년 도덕·실과·코딩: 저작권·팩트체크, 다문화 존중, 심폐소생술(CPR)·업사이클링"
+        5 -> "5학년 도덕·실과·코딩: 알고리즘(순차·반복·조건), 6대 영양소·식물 재배·발명"
+        else -> "6학년 도덕·실과·코딩: 코딩 변수·함수·디버깅·이진수·AI 윤리, 탄소중립·세계시민"
     }
 }

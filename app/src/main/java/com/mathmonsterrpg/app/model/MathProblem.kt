@@ -28,7 +28,14 @@ enum class MathTopic(val displayName: String) {
     CLOCK_TIME("수학: 시계와 시간"),
     GEOMETRY("수학: 도형"),
     IDIOM_QUIZ("사자성어"),
-    PROVERB_QUIZ("우리말 속담")
+    PROVERB_QUIZ("우리말 속담"),
+    SOCIAL_GEOGRAPHY("사회: 지리·지도"),
+    SOCIAL_CIVICS("사회: 민주주의·법"),
+    SOCIAL_ECONOMY("사회: 경제·생활"),
+    MUSIC_QUIZ("음악: 리듬·악기·국악"),
+    ART_QUIZ("미술: 색채·명화·조형"),
+    ETHICS_QUIZ("도덕: 예절·인권·시민"),
+    TECH_CODING("실과: 코딩·AI·생활안전")
 }
 
 data class MathProblem(

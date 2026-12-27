@@ -884,6 +884,136 @@ fun MonsterAvatar(
                 drawPath(crown, Color(0xFFFACC15))
             }
 
+            // 사회·경제 몬스터 6종
+            MonsterType.SOC_COMPASS_SLIME -> {
+                drawCircle(mainColor, w * 0.30f, Offset(cx, cy + h * 0.03f))
+                drawCircle(accentColor, w * 0.22f, Offset(cx, cy + h * 0.03f), style = Stroke(width = w * 0.03f))
+                drawLine(Color(0xFFEF4444), Offset(cx, cy - h * 0.25f), Offset(cx, cy - h * 0.07f), strokeWidth = w * 0.04f, cap = StrokeCap.Round)
+            }
+
+            MonsterType.SOC_MAP_FOX -> {
+                drawCircle(mainColor, w * 0.28f, Offset(cx, cy + h * 0.03f))
+                val earL = Path().apply { moveTo(cx - w * 0.24f, cy - h * 0.08f); lineTo(cx - w * 0.28f, cy - h * 0.34f); lineTo(cx - w * 0.06f, cy - h * 0.20f); close() }
+                val earR = Path().apply { moveTo(cx + w * 0.24f, cy - h * 0.08f); lineTo(cx + w * 0.28f, cy - h * 0.34f); lineTo(cx + w * 0.06f, cy - h * 0.20f); close() }
+                drawPath(earL, mainColor); drawPath(earR, mainColor)
+                drawRoundRect(accentColor, Offset(cx - w * 0.16f, cy + h * 0.18f), Size(w * 0.32f, h * 0.12f), CornerRadius(w * 0.03f))
+            }
+
+            MonsterType.SOC_COIN_GOLEM -> {
+                drawCircle(mainColor, w * 0.31f, Offset(cx, cy + h * 0.02f))
+                drawCircle(accentColor, w * 0.24f, Offset(cx, cy + h * 0.02f), style = Stroke(width = w * 0.04f))
+                drawRoundRect(mainColor, Offset(cx - w * 0.38f, cy - h * 0.04f), Size(w * 0.10f, h * 0.18f), CornerRadius(w * 0.04f))
+                drawRoundRect(mainColor, Offset(cx + w * 0.28f, cy - h * 0.04f), Size(w * 0.10f, h * 0.18f), CornerRadius(w * 0.04f))
+            }
+
+            MonsterType.SOC_SCALE_OWL -> {
+                drawCircle(mainColor, w * 0.28f, Offset(cx, cy + h * 0.04f))
+                drawLine(Color(0xFFFACC15), Offset(cx - w * 0.30f, cy - h * 0.22f), Offset(cx + w * 0.30f, cy - h * 0.22f), strokeWidth = w * 0.035f, cap = StrokeCap.Round)
+                drawCircle(Color(0xFFFACC15), w * 0.06f, Offset(cx - w * 0.28f, cy - h * 0.14f))
+                drawCircle(Color(0xFFFACC15), w * 0.06f, Offset(cx + w * 0.28f, cy - h * 0.14f))
+            }
+
+            MonsterType.BOSS_GLOBE_GOVERNOR, MonsterType.BOSS_ECONOMY_DRAGON -> {
+                if (!isSilhouette) {
+                    drawCircle(accentColor.copy(alpha = 0.28f), w * 0.42f, Offset(cx, cy))
+                }
+                drawCircle(mainColor, w * 0.32f, Offset(cx, cy + h * 0.03f))
+                drawOval(accentColor, Offset(cx - w * 0.22f, cy - h * 0.10f), Size(w * 0.16f, h * 0.12f))
+                drawOval(accentColor, Offset(cx + w * 0.08f, cy + h * 0.06f), Size(w * 0.14f, h * 0.10f))
+                val crown = Path().apply {
+                    moveTo(cx - w * 0.20f, cy - h * 0.24f); lineTo(cx - w * 0.26f, cy - h * 0.42f); lineTo(cx, cy - h * 0.32f); lineTo(cx + w * 0.26f, cy - h * 0.42f); lineTo(cx + w * 0.20f, cy - h * 0.24f); close()
+                }
+                drawPath(crown, Color(0xFFFACC15))
+            }
+
+            // 음악·미술 몬스터 6종
+            MonsterType.ART_PALETTE_SLIME -> {
+                drawOval(mainColor, Offset(cx - w * 0.34f, cy - h * 0.22f), Size(w * 0.68f, h * 0.52f))
+                if (!isSilhouette) {
+                    drawCircle(Color(0xFFEF4444), w * 0.055f, Offset(cx - w * 0.18f, cy - h * 0.10f))
+                    drawCircle(Color(0xFFFACC15), w * 0.055f, Offset(cx, cy - h * 0.14f))
+                    drawCircle(Color(0xFF38BDF8), w * 0.055f, Offset(cx + w * 0.18f, cy - h * 0.10f))
+                }
+            }
+
+            MonsterType.ART_NOTE_SPRITE -> {
+                drawCircle(mainColor, w * 0.26f, Offset(cx - w * 0.04f, cy + h * 0.06f))
+                drawLine(mainColor, Offset(cx + w * 0.18f, cy + h * 0.04f), Offset(cx + w * 0.18f, cy - h * 0.34f), strokeWidth = w * 0.055f, cap = StrokeCap.Round)
+                drawLine(accentColor, Offset(cx + w * 0.18f, cy - h * 0.34f), Offset(cx + w * 0.34f, cy - h * 0.24f), strokeWidth = w * 0.055f, cap = StrokeCap.Round)
+            }
+
+            MonsterType.ART_BRUSH_CAT -> {
+                drawCircle(mainColor, w * 0.27f, Offset(cx, cy + h * 0.04f))
+                drawOval(Color(0xFFBE123C), Offset(cx - w * 0.24f, cy - h * 0.30f), Size(w * 0.48f, h * 0.16f))
+                drawLine(Color(0xFF78350F), Offset(cx + w * 0.26f, cy + h * 0.22f), Offset(cx + w * 0.36f, cy - h * 0.16f), strokeWidth = w * 0.045f, cap = StrokeCap.Round)
+            }
+
+            MonsterType.ART_JANGGU_BEAR -> {
+                drawCircle(mainColor, w * 0.10f, Offset(cx - w * 0.22f, cy - h * 0.22f))
+                drawCircle(mainColor, w * 0.10f, Offset(cx + w * 0.22f, cy - h * 0.22f))
+                drawCircle(mainColor, w * 0.28f, Offset(cx, cy + h * 0.02f))
+                drawRoundRect(Color(0xFFDC2626), Offset(cx - w * 0.22f, cy + h * 0.20f), Size(w * 0.44f, h * 0.12f), CornerRadius(w * 0.04f))
+            }
+
+            MonsterType.BOSS_SYMPHONY_OWL, MonsterType.BOSS_MASTERPIECE_PHOENIX -> {
+                if (!isSilhouette) {
+                    drawCircle(accentColor.copy(alpha = 0.30f), w * 0.42f, Offset(cx, cy))
+                }
+                val wingL = Path().apply { moveTo(cx - w * 0.22f, cy); lineTo(cx - w * 0.44f, cy - h * 0.22f); lineTo(cx - w * 0.36f, cy + h * 0.16f); close() }
+                val wingR = Path().apply { moveTo(cx + w * 0.22f, cy); lineTo(cx + w * 0.44f, cy - h * 0.22f); lineTo(cx + w * 0.36f, cy + h * 0.16f); close() }
+                drawPath(wingL, accentColor); drawPath(wingR, accentColor)
+                drawCircle(mainColor, w * 0.29f, Offset(cx, cy + h * 0.02f))
+                drawCircle(Color(0xFFFACC15), w * 0.07f, Offset(cx, cy - h * 0.30f))
+            }
+
+            // 도덕·실과·코딩 몬스터 6종
+            MonsterType.TECH_CODE_BOT -> {
+                drawRoundRect(mainColor, Offset(cx - w * 0.28f, cy - h * 0.22f), Size(w * 0.56f, h * 0.50f), CornerRadius(w * 0.10f))
+                drawLine(accentColor, Offset(cx, cy - h * 0.22f), Offset(cx, cy - h * 0.36f), strokeWidth = w * 0.04f, cap = StrokeCap.Round)
+                drawCircle(Color(0xFFFACC15), w * 0.055f, Offset(cx, cy - h * 0.38f))
+            }
+
+            MonsterType.TECH_HEART_FAIRY -> {
+                drawCircle(mainColor, w * 0.20f, Offset(cx - w * 0.12f, cy - h * 0.04f))
+                drawCircle(mainColor, w * 0.20f, Offset(cx + w * 0.12f, cy - h * 0.04f))
+                val heartTip = Path().apply {
+                    moveTo(cx - w * 0.30f, cy + h * 0.04f)
+                    lineTo(cx, cy + h * 0.32f)
+                    lineTo(cx + w * 0.30f, cy + h * 0.04f)
+                    close()
+                }
+                drawPath(heartTip, mainColor)
+            }
+
+            MonsterType.TECH_TRAFFIC_TURTLE -> {
+                drawArc(mainColor, 180f, 180f, true, Offset(cx - w * 0.34f, cy - h * 0.24f), Size(w * 0.68f, h * 0.54f))
+                if (!isSilhouette) {
+                    drawCircle(Color(0xFFEF4444), w * 0.045f, Offset(cx - w * 0.14f, cy - h * 0.12f))
+                    drawCircle(Color(0xFFFACC15), w * 0.045f, Offset(cx, cy - h * 0.15f))
+                    drawCircle(Color(0xFF22C55E), w * 0.045f, Offset(cx + w * 0.14f, cy - h * 0.12f))
+                }
+                drawRoundRect(accentColor, Offset(cx - w * 0.36f, cy + h * 0.02f), Size(w * 0.72f, h * 0.16f), CornerRadius(w * 0.06f))
+            }
+
+            MonsterType.TECH_SPROUT_BUNNY -> {
+                drawOval(mainColor, Offset(cx - w * 0.22f, cy - h * 0.38f), Size(w * 0.14f, h * 0.28f))
+                drawOval(mainColor, Offset(cx + w * 0.08f, cy - h * 0.38f), Size(w * 0.14f, h * 0.28f))
+                drawCircle(mainColor, w * 0.28f, Offset(cx, cy + h * 0.04f))
+                drawCircle(Color(0xFF22C55E), w * 0.07f, Offset(cx, cy - h * 0.26f))
+            }
+
+            MonsterType.BOSS_AI_TITAN, MonsterType.BOSS_CITIZEN_DRAGON -> {
+                if (!isSilhouette) {
+                    drawCircle(accentColor.copy(alpha = 0.30f), w * 0.42f, Offset(cx, cy))
+                }
+                drawRoundRect(mainColor, Offset(cx - w * 0.32f, cy - h * 0.24f), Size(w * 0.64f, h * 0.54f), CornerRadius(w * 0.14f))
+                drawRoundRect(accentColor, Offset(cx - w * 0.22f, cy - h * 0.06f), Size(w * 0.44f, h * 0.14f), CornerRadius(w * 0.05f))
+                val crown = Path().apply {
+                    moveTo(cx - w * 0.20f, cy - h * 0.24f); lineTo(cx - w * 0.26f, cy - h * 0.42f); lineTo(cx, cy - h * 0.32f); lineTo(cx + w * 0.26f, cy - h * 0.42f); lineTo(cx + w * 0.20f, cy - h * 0.24f); close()
+                }
+                drawPath(crown, Color(0xFFFACC15))
+            }
+
             else -> {
                 // Goblin, Star Owl, Lava Turtle, Boss Math Lord, Eng Word Owl
                 drawCircle(

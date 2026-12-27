@@ -132,7 +132,30 @@ class HanjaProblemGenerator(
         HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'백문이불여일견(百聞不如一見)'의 뜻은?", "백 번 듣는 것보다 한 번 직접 보는 것이 낫다", listOf("백 권의 책을 모두 읽음", "눈을 감고 깊이 생각함", "소문을 빠르게 퍼뜨림"), "직접 경험하고 확인하는 것이 가장 확실하다는 뜻이에요!"),
         HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'각주구검(刻舟求劍)'의 뜻은?", "시대가 변했는데도 옛 방식만 고집하는 어리석음", listOf("배를 정성껏 조각함", "보물 지도를 찾아 떠남", "검술을 열심히 연마함"), "움직이는 배에 칼 빠진 자리를 표시해 놓고 찾으려 한 고사예요!"),
         HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'형설지공(螢雪之功)'의 뜻은?", "어려운 환경에서도 열심히 공부해 이룬 공적", listOf("눈사람을 정교하게 만듦", "여름밤 반딧불이를 구경함", "친구의 숙제를 대신 해줌"), "반딧불(螢)과 눈빛(雪) 아래에서 공부한 옛 학자 이야기예요!"),
-        HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'사면초가(四面楚歌)'의 뜻은?", "사방이 적에게 둘러싸여 도움을 받을 곳이 없음", listOf("사방에서 즐거운 노랫소리가 들림", "네 방향의 바람이 시원함", "모든 사람이 나를 응원함"), "초나라 항우가 사방에서 들리는 초나라 노래에 절망한 고사예요!")
+        HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'사면초가(四面楚歌)'의 뜻은?", "사방이 적에게 둘러싸여 도움을 받을 곳이 없음", listOf("사방에서 즐거운 노랫소리가 들림", "네 방향의 바람이 시원함", "모든 사람이 나를 응원함"), "초나라 항우가 사방에서 들리는 초나라 노래에 절망한 고사예요!"),
+
+        // 추가 커리큘럼 한자 문제 (+16)
+        HanjaQuestionTemplate(1, 1, MathTopic.HANJA_READING, "한자 '花'의 훈과 음은?", "꽃 화", listOf("나무 목", "풀 초", "열매 과"), "화분(花盆), 무궁화(無窮花)에 쓰이는 '꽃 화'예요!"),
+        HanjaQuestionTemplate(1, 1, MathTopic.HANJA_READING, "한자 '雨'의 훈과 음은?", "비 우", listOf("눈 설", "구름 운", "바람 풍"), "우산(雨傘), 우비(雨備)에 쓰이는 '비 우'예요!"),
+        HanjaQuestionTemplate(1, 1, MathTopic.HANJA_READING, "한자 '川'의 훈과 음은?", "내 천", listOf("산 산", "바다 해", "들 야"), "하천(河川), 청계천(淸溪川)에 쓰이는 시냇물 모양 한자예요!"),
+
+        HanjaQuestionTemplate(2, 2, MathTopic.HANJA_READING, "한자 '春'의 훈과 음은?", "봄 춘", listOf("여름 하", "가을 추", "겨울 동"), "춘분(春分), 청춘(靑春)에 쓰이는 '봄 춘'이에요!"),
+        HanjaQuestionTemplate(2, 2, MathTopic.HANJA_READING, "한자 '秋'의 훈과 음은?", "가을 추", listOf("봄 춘", "겨울 동", "여름 하"), "추석(秋夕), 추수(秋收)에 쓰이는 '가을 추'예요!"),
+        HanjaQuestionTemplate(2, 2, MathTopic.HANJA_READING, "한자 '海'의 훈과 음은?", "바다 해", listOf("강 강", "호수 호", "섬 도"), "동해(東海), 해수욕장(海水浴場)에 쓰이는 한자예요!"),
+
+        HanjaQuestionTemplate(3, 3, MathTopic.HANJA_READING, "한자 '友'의 훈과 음은?", "벗 우", listOf("스승 사", "아우 제", "형 형"), "우정(友情), 친구(親舊)처럼 소중한 친구를 뜻해요!"),
+        HanjaQuestionTemplate(3, 3, MathTopic.HANJA_READING, "한자 '愛'의 훈과 음은?", "사랑 애", listOf("믿을 신", "바랄 망", "기쁠 희"), "애국(愛國), 애완(愛玩)에 쓰이는 '사랑 애'예요!"),
+        HanjaQuestionTemplate(3, 3, MathTopic.HANJA_READING, "한자 '勇'의 훈과 음은?", "날랠(용감할) 용", listOf("착할 선", "지혜 지", "힘 력"), "용기(勇氣), 용사(勇士)에 쓰이는 한자예요!"),
+
+        HanjaQuestionTemplate(4, 4, MathTopic.HANJA_READING, "한자 '和'의 훈과 음은?", "화목할 화", listOf("다툴 쟁", "싸울 전", "나눌 분"), "평화(平和), 조화(調和)에 쓰이는 따뜻한 한자예요!"),
+        HanjaQuestionTemplate(4, 4, MathTopic.HANJA_READING, "한자 '信'의 훈과 음은?", "믿을 신", listOf("의심 의", "거짓 위", "숨길 은"), "신뢰(信賴), 자신감(自信感)에 쓰이며 사람(亻)의 말(言)을 믿는다는 뜻이에요!"),
+        HanjaQuestionTemplate(4, 4, MathTopic.HANJA_READING, "한자 '義'의 훈과 음은?", "옳을 의", listOf("이로울 리", "부끄러울 치", "게으를 태"), "정의(正義), 의병(義兵)에 쓰이는 '옳을 의'예요!"),
+
+        HanjaQuestionTemplate(5, 5, MathTopic.HANJA_READING, "한자 '創'의 훈과 음은?", "비롯할(만들) 창", listOf("따를 종", "없앨 멸", "고칠 개"), "창의(創意), 창조(創造)에 쓰이는 '새로 만들 창'이에요!"),
+        HanjaQuestionTemplate(5, 5, MathTopic.HANJA_READING, "한자 '環'의 훈과 음은?", "고리 환", listOf("끝 말", "모서리 각", "줄 선"), "환경(環境), 순환(循環)에 쓰이는 둥근 고리 한자예요!"),
+
+        HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'청출어람(靑出於藍)'의 뜻은?", "제자가 스승보다 더 뛰어남", listOf("푸른 바다가 매우 깊음", "옛 친구와 다시 만남", "서로 양보하며 지냄"), "쪽풀에서 나온 푸른빛이 쪽풀보다 더 푸르다는 뜻이에요!"),
+        HanjaQuestionTemplate(6, 6, MathTopic.HANJA_IDIOM, "'수주대토(守株待兔)'의 뜻은?", "변화를 모르고 요행만 바라며 한곳만 지키는 어리석음", listOf("토끼를 정성껏 기름", "나무를 많이 심어 숲을 가꿈", "부지런히 밭을 갈아 풍년이 듦"), "그루터기만 지키며 토끼가 또 부딪혀 오기를 기다린 농부 이야기예요!")
     )
 
     private val byGrade: Map<Int, List<HanjaQuestionTemplate>> = (1..6).associateWith { g ->

@@ -871,6 +871,46 @@ fun HeroAvatar(
                 drawCircle(Color(0xFFFACC15), w * 0.042f, Offset(sx, sy))
                 drawCircle(Color.White, w * 0.018f, Offset(sx, sy))
             }
+
+            HeroFaceAccessory.RAINBOW_PAINT -> {
+                val rx = cx + w * 0.14f
+                val ry = cy + h * 0.04f
+                drawLine(Color(0xFFEF4444), Offset(rx, ry - h * 0.02f), Offset(rx + w * 0.08f, ry - h * 0.02f), strokeWidth = w * 0.022f, cap = StrokeCap.Round)
+                drawLine(Color(0xFFFACC15), Offset(rx, ry + h * 0.005f), Offset(rx + w * 0.08f, ry + h * 0.005f), strokeWidth = w * 0.022f, cap = StrokeCap.Round)
+                drawLine(Color(0xFF38BDF8), Offset(rx, ry + h * 0.03f), Offset(rx + w * 0.08f, ry + h * 0.03f), strokeWidth = w * 0.022f, cap = StrokeCap.Round)
+            }
+
+            HeroFaceAccessory.MONOCLE -> {
+                val mx = cx + eyeSpread
+                drawCircle(Color(0xFFF59E0B), w * 0.09f, Offset(mx, eyeY), style = Stroke(width = w * 0.025f))
+                drawCircle(Color(0xFFBAE6FD).copy(alpha = 0.25f), w * 0.08f, Offset(mx, eyeY))
+                drawLine(Color(0xFFF59E0B), Offset(mx + w * 0.085f, eyeY + h * 0.02f), Offset(mx + w * 0.11f, eyeY + h * 0.14f), strokeWidth = w * 0.016f, cap = StrokeCap.Round)
+            }
+
+            HeroFaceAccessory.CYBER_VISOR -> {
+                drawRoundRect(
+                    color = Color(0xFF06B6D4).copy(alpha = 0.85f),
+                    topLeft = Offset(cx - w * 0.23f, eyeY - h * 0.055f),
+                    size = Size(w * 0.46f, h * 0.11f),
+                    cornerRadius = CornerRadius(w * 0.05f)
+                )
+                drawLine(Color(0xFFECFEFF), Offset(cx - w * 0.18f, eyeY - h * 0.015f), Offset(cx + w * 0.14f, eyeY - h * 0.015f), strokeWidth = w * 0.022f, cap = StrokeCap.Round)
+            }
+
+            HeroFaceAccessory.ROYAL_GEM -> {
+                val gx = cx
+                val gy = eyeY - h * 0.10f
+                val diamond = Path().apply {
+                    moveTo(gx, gy - h * 0.055f)
+                    lineTo(gx + w * 0.045f, gy)
+                    lineTo(gx, gy + h * 0.055f)
+                    lineTo(gx - w * 0.045f, gy)
+                    close()
+                }
+                drawPath(diamond, Color(0xFF38BDF8))
+                drawPath(diamond, Color(0xFFFACC15), style = Stroke(width = w * 0.018f))
+                drawCircle(Color.White, w * 0.016f, Offset(gx - w * 0.01f, gy - h * 0.015f))
+            }
         }
 
         // Hat / Head Accessory overlay!
@@ -934,6 +974,15 @@ fun HeroAvatar(
                 drawCircle(Color.White, w * 0.03f, Offset(cx, topY - h * 0.07f))
             }
 
+            HeroHat.BERET -> {
+                drawOval(
+                    color = Color(0xFFBE123C),
+                    topLeft = Offset(cx - w * 0.24f, topY - h * 0.13f),
+                    size = Size(w * 0.48f, h * 0.16f)
+                )
+                drawLine(Color(0xFF881337), Offset(cx, topY - h * 0.13f), Offset(cx + w * 0.04f, topY - h * 0.18f), strokeWidth = w * 0.025f, cap = StrokeCap.Round)
+            }
+
             HeroHat.STAR_BAND -> {
                 drawArc(
                     color = Color(0xFF6366F1),
@@ -946,6 +995,20 @@ fun HeroAvatar(
                 )
                 drawCircle(Color(0xFFFACC15), w * 0.07f, Offset(cx, topY - h * 0.03f))
                 drawCircle(Color.White.copy(alpha = 0.7f), w * 0.025f, Offset(cx - w * 0.02f, topY - h * 0.05f))
+            }
+
+            HeroHat.HEADPHONES -> {
+                drawArc(
+                    color = Color(0xFF7C3AED),
+                    startAngle = 185f,
+                    sweepAngle = 170f,
+                    useCenter = false,
+                    topLeft = Offset(cx - w * 0.30f, topY - h * 0.06f),
+                    size = Size(w * 0.60f, h * 0.42f),
+                    style = Stroke(width = w * 0.04f, cap = StrokeCap.Round)
+                )
+                drawRoundRect(Color(0xFF06B6D4), Offset(cx - w * 0.33f, cy - h * 0.10f), Size(w * 0.08f, h * 0.16f), CornerRadius(w * 0.04f))
+                drawRoundRect(Color(0xFF06B6D4), Offset(cx + w * 0.25f, cy - h * 0.10f), Size(w * 0.08f, h * 0.16f), CornerRadius(w * 0.04f))
             }
 
             HeroHat.EXPLORER_HELMET -> {
@@ -966,6 +1029,14 @@ fun HeroAvatar(
                 drawCircle(Color(0xFFFDE047), w * 0.045f, Offset(cx, topY - h * 0.07f))
             }
 
+            HeroHat.CHEF_HAT -> {
+                drawCircle(Color.White, w * 0.11f, Offset(cx - w * 0.10f, topY - h * 0.11f))
+                drawCircle(Color.White, w * 0.13f, Offset(cx, topY - h * 0.14f))
+                drawCircle(Color.White, w * 0.11f, Offset(cx + w * 0.10f, topY - h * 0.11f))
+                drawRoundRect(Color(0xFFF1F5F9), Offset(cx - w * 0.17f, topY - h * 0.06f), Size(w * 0.34f, h * 0.09f), CornerRadius(w * 0.02f))
+                drawLine(Color(0xFFCBD5E1), Offset(cx - w * 0.17f, topY - h * 0.01f), Offset(cx + w * 0.17f, topY - h * 0.01f), strokeWidth = w * 0.018f)
+            }
+
             HeroHat.WIZARD_HAT -> {
                 drawOval(
                     color = Color(0xFF4338CA),
@@ -980,6 +1051,20 @@ fun HeroAvatar(
                 }
                 drawPath(cone, Color(0xFF4F46E5))
                 drawCircle(Color(0xFFFACC15), w * 0.035f, Offset(cx, topY - h * 0.10f))
+            }
+
+            HeroHat.GRADUATION_CAP -> {
+                val board = Path().apply {
+                    moveTo(cx, topY - h * 0.18f)
+                    lineTo(cx + w * 0.24f, topY - h * 0.09f)
+                    lineTo(cx, topY)
+                    lineTo(cx - w * 0.24f, topY - h * 0.09f)
+                    close()
+                }
+                drawPath(board, Color(0xFF1E293B))
+                drawRoundRect(Color(0xFF334155), Offset(cx - w * 0.13f, topY - h * 0.05f), Size(w * 0.26f, h * 0.07f), CornerRadius(w * 0.02f))
+                drawLine(Color(0xFFFACC15), Offset(cx + w * 0.20f, topY - h * 0.09f), Offset(cx + w * 0.23f, topY + h * 0.06f), strokeWidth = w * 0.022f, cap = StrokeCap.Round)
+                drawCircle(Color(0xFFFACC15), w * 0.026f, Offset(cx + w * 0.23f, topY + h * 0.07f))
             }
 
             HeroHat.ANGEL_HALO -> {
@@ -1007,6 +1092,29 @@ fun HeroAvatar(
                 drawCircle(Color(0xFF38BDF8), w * 0.022f, Offset(cx - w * 0.09f, topY - h * 0.04f))
                 drawCircle(Color(0xFF38BDF8), w * 0.022f, Offset(cx + w * 0.09f, topY - h * 0.04f))
             }
+
+            HeroHat.ASTRONAUT_HELMET -> {
+                drawCircle(
+                    color = Color(0xFFBAE6FD).copy(alpha = 0.24f),
+                    radius = w * 0.36f,
+                    center = Offset(cx, cy - h * 0.02f)
+                )
+                drawCircle(
+                    color = Color(0xFFE2E8F0),
+                    radius = w * 0.36f,
+                    center = Offset(cx, cy - h * 0.02f),
+                    style = Stroke(width = w * 0.035f)
+                )
+                drawArc(
+                    color = Color.White.copy(alpha = 0.7f),
+                    startAngle = 210f,
+                    sweepAngle = 55f,
+                    useCenter = false,
+                    topLeft = Offset(cx - w * 0.28f, cy - h * 0.30f),
+                    size = Size(w * 0.56f, h * 0.56f),
+                    style = Stroke(width = w * 0.028f, cap = StrokeCap.Round)
+                )
+            }
         }
 
         // Equipped Weapon rendered on the right side (swings forward when attacking!)
@@ -1025,10 +1133,20 @@ fun HeroAvatar(
                 drawLine(Color(0xFFE2E8F0), Offset(wx, wy + h * 0.12f), Offset(wx + w * 0.07f, wy - h * 0.24f), strokeWidth = w * 0.06f, cap = StrokeCap.Round)
                 drawLine(Color(0xFF3B82F6), Offset(wx - w * 0.06f, wy + h * 0.05f), Offset(wx + w * 0.08f, wy + h * 0.07f), strokeWidth = w * 0.04f, cap = StrokeCap.Round)
             }
+            "brush_sword" -> {
+                drawLine(Color(0xFF92400E), Offset(wx, wy + h * 0.14f), Offset(wx + w * 0.06f, wy - h * 0.16f), strokeWidth = w * 0.045f, cap = StrokeCap.Round)
+                drawOval(Color(0xFFEC4899), Offset(wx + w * 0.01f, wy - h * 0.27f), Size(w * 0.11f, h * 0.13f))
+                drawCircle(Color(0xFF38BDF8), w * 0.035f, Offset(wx + w * 0.07f, wy - h * 0.24f))
+            }
             "star_wand" -> {
                 drawLine(Color(0xFF7C3AED), Offset(wx, wy + h * 0.14f), Offset(wx + w * 0.06f, wy - h * 0.18f), strokeWidth = w * 0.04f, cap = StrokeCap.Round)
                 drawCircle(Color(0xFFFACC15), w * 0.075f, Offset(wx + w * 0.07f, wy - h * 0.20f))
                 drawCircle(Color.White, w * 0.03f, Offset(wx + w * 0.06f, wy - h * 0.22f))
+            }
+            "melody_flute" -> {
+                drawLine(Color(0xFFCBD5E1), Offset(wx - w * 0.02f, wy + h * 0.12f), Offset(wx + w * 0.10f, wy - h * 0.20f), strokeWidth = w * 0.042f, cap = StrokeCap.Round)
+                drawCircle(Color(0xFF8B5CF6), w * 0.04f, Offset(wx + w * 0.10f, wy - h * 0.26f))
+                drawLine(Color(0xFF8B5CF6), Offset(wx + w * 0.13f, wy - h * 0.26f), Offset(wx + w * 0.13f, wy - h * 0.34f), strokeWidth = w * 0.022f)
             }
             "golden_axe" -> {
                 drawLine(Color(0xFF78350F), Offset(wx, wy + h * 0.14f), Offset(wx + w * 0.05f, wy - h * 0.22f), strokeWidth = w * 0.042f, cap = StrokeCap.Round)
@@ -1041,12 +1159,24 @@ fun HeroAvatar(
                     size = Size(w * 0.18f, h * 0.18f)
                 )
             }
+            "compass_spear" -> {
+                drawLine(Color(0xFF0284C7), Offset(wx, wy + h * 0.15f), Offset(wx + w * 0.07f, wy - h * 0.24f), strokeWidth = w * 0.042f, cap = StrokeCap.Round)
+                drawCircle(Color(0xFFFACC15), w * 0.075f, Offset(wx + w * 0.07f, wy - h * 0.24f))
+                drawCircle(Color(0xFF0EA5E9), w * 0.048f, Offset(wx + w * 0.07f, wy - h * 0.24f))
+                drawLine(Color(0xFFEF4444), Offset(wx + w * 0.07f, wy - h * 0.29f), Offset(wx + w * 0.07f, wy - h * 0.19f), strokeWidth = w * 0.022f)
+            }
             "legend_math_blade" -> {
                 // Glowing legendary blade aura + cyan/gold blade
                 drawLine(Color(0xFF38BDF8).copy(alpha = 0.45f), Offset(wx, wy + h * 0.12f), Offset(wx + w * 0.08f, wy - h * 0.28f), strokeWidth = w * 0.11f, cap = StrokeCap.Round)
                 drawLine(Color(0xFF67E8F9), Offset(wx, wy + h * 0.12f), Offset(wx + w * 0.08f, wy - h * 0.28f), strokeWidth = w * 0.06f, cap = StrokeCap.Round)
                 drawLine(Color(0xFFFACC15), Offset(wx - w * 0.07f, wy + h * 0.05f), Offset(wx + w * 0.09f, wy + h * 0.07f), strokeWidth = w * 0.045f, cap = StrokeCap.Round)
                 drawCircle(Color(0xFFFDE047), w * 0.035f, Offset(wx + w * 0.08f, wy - h * 0.29f))
+            }
+            "cyber_code_blade" -> {
+                drawLine(Color(0xFF22D3EE).copy(alpha = 0.50f), Offset(wx, wy + h * 0.13f), Offset(wx + w * 0.09f, wy - h * 0.30f), strokeWidth = w * 0.12f, cap = StrokeCap.Round)
+                drawLine(Color(0xFF34D399), Offset(wx, wy + h * 0.13f), Offset(wx + w * 0.09f, wy - h * 0.30f), strokeWidth = w * 0.06f, cap = StrokeCap.Round)
+                drawLine(Color(0xFF0F172A), Offset(wx - w * 0.07f, wy + h * 0.05f), Offset(wx + w * 0.09f, wy + h * 0.07f), strokeWidth = w * 0.048f, cap = StrokeCap.Round)
+                drawCircle(Color(0xFF67E8F9), w * 0.035f, Offset(wx + w * 0.09f, wy - h * 0.30f))
             }
             "mythic_galaxy_sword" -> {
                 // Cosmic purple-gold aura + starry mythic blade
@@ -1055,6 +1185,13 @@ fun HeroAvatar(
                 drawLine(Color(0xFFFDE047), Offset(wx - w * 0.08f, wy + h * 0.05f), Offset(wx + w * 0.10f, wy + h * 0.07f), strokeWidth = w * 0.05f, cap = StrokeCap.Round)
                 drawCircle(Color.White, w * 0.04f, Offset(wx + w * 0.09f, wy - h * 0.31f))
                 drawCircle(Color(0xFFFDE047), w * 0.025f, Offset(wx + w * 0.03f, wy - h * 0.14f))
+            }
+            "rainbow_prism_staff" -> {
+                drawLine(Color(0xFFEC4899).copy(alpha = 0.45f), Offset(wx, wy + h * 0.14f), Offset(wx + w * 0.08f, wy - h * 0.30f), strokeWidth = w * 0.13f, cap = StrokeCap.Round)
+                drawLine(Color(0xFFFACC15), Offset(wx, wy + h * 0.14f), Offset(wx + w * 0.08f, wy - h * 0.24f), strokeWidth = w * 0.05f, cap = StrokeCap.Round)
+                drawCircle(Color(0xFF38BDF8), w * 0.085f, Offset(wx + w * 0.08f, wy - h * 0.28f))
+                drawCircle(Color(0xFFEC4899), w * 0.055f, Offset(wx + w * 0.08f, wy - h * 0.28f))
+                drawCircle(Color.White, w * 0.028f, Offset(wx + w * 0.07f, wy - h * 0.30f))
             }
         }
 

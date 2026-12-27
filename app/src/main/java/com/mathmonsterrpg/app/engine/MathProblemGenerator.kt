@@ -11,12 +11,15 @@ class MathProblemGenerator(
 ) {
     fun generate(grade: Int, isBoss: Boolean = false): MathProblem {
         val safeGrade = grade.coerceIn(1, 6)
-        if (random.nextInt(100) < 45) {
-            return when (random.nextInt(3)) {
-                0 -> generateWordProblem(safeGrade, isBoss)
-                1 -> generateClockProblem(safeGrade)
-                else -> generateGeometryProblem(safeGrade)
-            }
+        val roll = random.nextInt(100)
+        if (roll < 45) {
+            return generateWordProblem(safeGrade, isBoss)
+        }
+        if (roll < 57) {
+            return generateClockProblem(safeGrade)
+        }
+        if (roll < 70) {
+            return generateGeometryProblem(safeGrade)
         }
         return when (safeGrade) {
             1 -> generateGrade1(isBoss)
@@ -499,10 +502,10 @@ class MathProblemGenerator(
         return x
     }
 
-    // ===== 서술형 문장제 (1~6학년) =====
+    // ===== 서술형 문장제 (1~6학년, 학년별 6유형 · 총 36개 서술형 엔진) =====
     private fun generateWordProblem(grade: Int, isBoss: Boolean): MathProblem = when (grade) {
-        1 -> {
-            if (random.nextBoolean()) {
+        1 -> when (random.nextInt(6)) {
+            0 -> {
                 val a = random.nextInt(3, 10)
                 val b = random.nextInt(2, 9)
                 buildIntProblem(
@@ -513,7 +516,8 @@ class MathProblemGenerator(
                     hint = "더 받았으니 덧셈이에요! $a + $b 를 계산해 보세요.",
                     spread = 3
                 )
-            } else {
+            }
+            1 -> {
                 val b = random.nextInt(2, 8)
                 val ans = random.nextInt(2, 9)
                 val a = b + ans
@@ -526,50 +530,138 @@ class MathProblemGenerator(
                     spread = 3
                 )
             }
-        }
-        2 -> {
-            when (random.nextInt(3)) {
-                0 -> {
-                    val boxes = random.nextInt(3, 9)
-                    val perBox = random.nextInt(3, 9)
-                    buildIntProblem(
-                        grade = 2,
-                        topic = MathTopic.WORD_PROBLEM,
-                        question = "한 상자에 귤이 ${perBox}개씩 들어 있습니다. ${boxes}상자에는 귤이 모두 몇 개 있을까요?",
-                        answer = boxes * perBox,
-                        hint = "${perBox}개씩 ${boxes}묶음이므로 곱셈($perBox × $boxes)으로 풀어요!",
-                        spread = 5
-                    )
-                }
-                1 -> {
-                    val a = random.nextInt(18, 48)
-                    val b = random.nextInt(12, 35)
-                    buildIntProblem(
-                        grade = 2,
-                        topic = MathTopic.WORD_PROBLEM,
-                        question = "버스에 ${a}명이 타고 있었습니다. 다음 정류장에서 ${b}명이 더 탔다면 모두 몇 명일까요?",
-                        answer = a + b,
-                        hint = "처음 사람 수($a)와 새로 탄 사람 수($b)를 더해 보세요!",
-                        spread = 6
-                    )
-                }
-                else -> {
-                    val b = random.nextInt(14, 34)
-                    val ans = random.nextInt(12, 38)
-                    val a = b + ans
-                    buildIntProblem(
-                        grade = 2,
-                        topic = MathTopic.WORD_PROBLEM,
-                        question = "색종이가 ${a}장 있었는데 종이접기를 하며 ${b}장을 썼습니다. 남은 색종이는 몇 장일까요?",
-                        answer = ans,
-                        hint = "전체 $a 장에서 사용한 $b 장을 빼면 돼요!",
-                        spread = 6
-                    )
-                }
+            2 -> {
+                val a = random.nextInt(2, 6)
+                val b = random.nextInt(2, 6)
+                val c = random.nextInt(2, 6)
+                buildIntProblem(
+                    grade = 1,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "지우는 딸기 사탕 ${a}개, 포도 사탕 ${b}개, 사과 사탕 ${c}개를 모았습니다. 사탕은 모두 몇 개일까요?",
+                    answer = a + b + c,
+                    hint = "세 수를 차례대로 더해요! ($a + $b) + $c",
+                    spread = 3
+                )
+            }
+            3 -> {
+                val small = random.nextInt(3, 9)
+                val diff = random.nextInt(2, 7)
+                val big = small + diff
+                buildIntProblem(
+                    grade = 1,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "하늘이는 구슬 ${big}개, 바다이는 구슬 ${small}개를 가지고 있습니다. 하늘이가 바다이보다 몇 개 더 많이 가지고 있을까요?",
+                    answer = diff,
+                    hint = "얼마나 더 많은지 비교할 때는 큰 수에서 작은 수를 빼요! $big - $small",
+                    spread = 3
+                )
+            }
+            4 -> {
+                val front = random.nextInt(2, 7)
+                val back = random.nextInt(2, 7)
+                val total = front + 1 + back
+                buildIntProblem(
+                    grade = 1,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "줄넘기 줄을 섰는데 서준이 앞에 ${front}명, 서준이 뒤에 ${back}명이 서 있습니다. 서준이를 포함해 모두 몇 명일까요?",
+                    answer = total,
+                    hint = "서준이 자신(1명)도 꼭 포함해야 해요! $front + 1 + $back",
+                    spread = 3
+                )
+            }
+            else -> {
+                val start = random.nextInt(10, 16)
+                val used = random.nextInt(3, 7)
+                val got = random.nextInt(2, 6)
+                buildIntProblem(
+                    grade = 1,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "책상 위에 연필이 ${start}자루 있었는데 ${used}자루를 친구에게 빌려주고 ${got}자루를 새로 샀습니다. 지금 연필은 몇 자루일까요?",
+                    answer = start - used + got,
+                    hint = "빌려준 만큼 빼고 새로 산 만큼 더해요! ($start - $used) + $got",
+                    spread = 3
+                )
             }
         }
-        3 -> {
-            if (random.nextBoolean()) {
+        2 -> when (random.nextInt(6)) {
+            0 -> {
+                val boxes = random.nextInt(3, 9)
+                val perBox = random.nextInt(3, 9)
+                buildIntProblem(
+                    grade = 2,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "한 상자에 귤이 ${perBox}개씩 들어 있습니다. ${boxes}상자에는 귤이 모두 몇 개 있을까요?",
+                    answer = boxes * perBox,
+                    hint = "${perBox}개씩 ${boxes}묶음이므로 곱셈($perBox × $boxes)으로 풀어요!",
+                    spread = 5
+                )
+            }
+            1 -> {
+                val a = random.nextInt(18, 48)
+                val b = random.nextInt(12, 35)
+                buildIntProblem(
+                    grade = 2,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "버스에 ${a}명이 타고 있었습니다. 다음 정류장에서 ${b}명이 더 탔다면 모두 몇 명일까요?",
+                    answer = a + b,
+                    hint = "처음 사람 수($a)와 새로 탄 사람 수($b)를 더해 보세요!",
+                    spread = 6
+                )
+            }
+            2 -> {
+                val b = random.nextInt(14, 34)
+                val ans = random.nextInt(12, 38)
+                val a = b + ans
+                buildIntProblem(
+                    grade = 2,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "색종이가 ${a}장 있었는데 종이접기를 하며 ${b}장을 썼습니다. 남은 색종이는 몇 장일까요?",
+                    answer = ans,
+                    hint = "전체 $a 장에서 사용한 $b 장을 빼면 돼요!",
+                    spread = 6
+                )
+            }
+            3 -> {
+                val lenA = random.nextInt(15, 45)
+                val lenB = random.nextInt(12, 38)
+                val overlap = random.nextInt(3, 8)
+                buildIntProblem(
+                    grade = 2,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "길이가 ${lenA}cm인 색테이프와 ${lenB}cm인 색테이프를 ${overlap}cm 겹쳐서 길게 이어 붙였습니다. 전체 길이는 몇 cm일까요?",
+                    answer = lenA + lenB - overlap,
+                    hint = "두 테이프 길이를 더한 뒤 겹친 부분을 한 번 빼요! ($lenA + $lenB) - $overlap",
+                    spread = 6
+                )
+            }
+            4 -> {
+                val packs = random.nextInt(3, 8)
+                val each = random.nextInt(4, 9)
+                val eaten = random.nextInt(3, 10)
+                buildIntProblem(
+                    grade = 2,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "쿠키가 한 봉지에 ${each}개씩 들어 있는 것을 ${packs}봉지 샀습니다. 그중 ${eaten}개를 먹었다면 남은 쿠키는 몇 개일까요?",
+                    answer = packs * each - eaten,
+                    hint = "먼저 전체 쿠키 수($each × $packs)를 구한 뒤 먹은 ${eaten}개를 빼세요!",
+                    spread = 6
+                )
+            }
+            else -> {
+                val base = random.nextInt(4, 10)
+                val mult = random.nextInt(3, 8)
+                buildIntProblem(
+                    grade = 2,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "수진이는 스티커를 ${base}장 가지고 있고, 언니는 수진이의 ${mult}배만큼 가지고 있습니다. 언니가 가진 스티커는 몇 장일까요?",
+                    answer = base * mult,
+                    hint = "'몇 배'는 곱셈이에요! $base × $mult 를 계산해 보세요.",
+                    spread = 5
+                )
+            }
+        }
+        3 -> when (random.nextInt(6)) {
+            0 -> {
                 val kids = random.nextInt(4, 10)
                 val each = random.nextInt(5, 14)
                 val total = kids * each
@@ -581,7 +673,8 @@ class MathProblemGenerator(
                     hint = "똑같이 나누어 주므로 나눗셈($total ÷ $kids)으로 구해요!",
                     spread = 4
                 )
-            } else {
+            }
+            1 -> {
                 val price = random.nextInt(12, 35) * 10
                 val count = random.nextInt(3, 8)
                 buildIntProblem(
@@ -593,9 +686,65 @@ class MathProblemGenerator(
                     spread = 50
                 )
             }
+            2 -> {
+                val denom = listOf(4, 5, 6, 8)[random.nextInt(4)]
+                val unit = random.nextInt(3, 8)
+                val total = denom * unit
+                val numer = random.nextInt(2, denom)
+                buildIntProblem(
+                    grade = 3,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "구슬 ${total}개 중에서 전체의 ${numer}/${denom}만큼을 동생에게 주었습니다. 동생에게 준 구슬은 몇 개일까요?",
+                    answer = unit * numer,
+                    hint = "$total 개를 $denom 묶음으로 나누면 한 묶음이 $unit 개예요. 그중 $numer 묶음을 구해요!",
+                    spread = 5
+                )
+            }
+            3 -> {
+                val perBox = random.nextInt(5, 9)
+                val fullBoxes = random.nextInt(4, 9)
+                val rem = random.nextInt(1, perBox)
+                val total = perBox * fullBoxes + rem
+                buildIntProblem(
+                    grade = 3,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "빵 ${total}개를 한 상자에 ${perBox}개씩 모두 담으려고 합니다. 빵을 남기지 않고 다 담으려면 상자는 최소 몇 개 필요할까요?",
+                    answer = fullBoxes + 1,
+                    hint = "$total ÷ $perBox = 몫 $fullBoxes, 나머지 $rem 이에요! 남은 ${rem}개를 담을 상자 1개가 더 필요해요!",
+                    spread = 3
+                )
+            }
+            4 -> {
+                val price = random.nextInt(4, 9) * 100
+                val count = random.nextInt(3, 6)
+                val paid = 5000
+                val ans = paid - price * count
+                buildIntProblem(
+                    grade = 3,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "한 권에 ${price}원인 공책을 ${count}권 사고 5000원을 냈습니다. 거스름돈은 얼마일까요? (원)",
+                    answer = ans,
+                    hint = "먼저 공책 값(${price} × ${count} = ${price * count}원)을 구한 뒤 5000원에서 빼요!",
+                    spread = 200
+                )
+            }
+            else -> {
+                val meters = random.nextInt(2, 6)
+                val extraCm = random.nextInt(15, 85)
+                val cutCm = random.nextInt(40, 120)
+                val totalCm = meters * 100 + extraCm
+                buildIntProblem(
+                    grade = 3,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "길이가 ${meters}m ${extraCm}cm인 끈에서 ${cutCm}cm를 잘라 썼습니다. 남은 끈의 길이는 몇 cm일까요?",
+                    answer = totalCm - cutCm,
+                    hint = "1m = 100cm이므로 ${meters}m ${extraCm}cm = ${totalCm}cm예요! 여기서 ${cutCm}cm를 빼세요.",
+                    spread = 25
+                )
+            }
         }
-        4 -> {
-            if (random.nextBoolean()) {
+        4 -> when (random.nextInt(6)) {
+            0 -> {
                 val start = random.nextInt(40, 85)
                 val off = random.nextInt(12, 28)
                 val on = random.nextInt(10, 25)
@@ -608,7 +757,8 @@ class MathProblemGenerator(
                     hint = "차례대로 계산해요! ($start - $off) + $on",
                     spread = 6
                 )
-            } else {
+            }
+            1 -> {
                 val rows = random.nextInt(12, 24)
                 val cols = random.nextInt(11, 19)
                 buildIntProblem(
@@ -620,9 +770,62 @@ class MathProblemGenerator(
                     spread = 15
                 )
             }
+            2 -> {
+                val aH = random.nextInt(145, 365)
+                val bH = random.nextInt(125, 285)
+                buildHundredthsProblem(
+                    grade = 4,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "물통 A에 물이 ${formatHundredths(aH)}L, 물통 B에 물이 ${formatHundredths(bH)}L 들어 있습니다. 두 물통의 물을 합하면 모두 몇 L일까요?",
+                    answerHundredths = aH + bH,
+                    hint = "소수점 자리를 나란히 맞추고 ${formatHundredths(aH)} + ${formatHundredths(bH)} 를 계산해요!"
+                )
+            }
+            3 -> {
+                val penPrice = random.nextInt(5, 9) * 100
+                val penCnt = random.nextInt(2, 5)
+                val bookPrice = random.nextInt(12, 20) * 100
+                val bookCnt = random.nextInt(2, 4)
+                val paid = 10000
+                val cost = penPrice * penCnt + bookPrice * bookCnt
+                buildIntProblem(
+                    grade = 4,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "${penPrice}원짜리 볼펜 ${penCnt}자루와 ${bookPrice}원짜리 공책 ${bookCnt}권을 사고 10000원을 냈습니다. 거스름돈은 얼마일까요? (원)",
+                    answer = paid - cost,
+                    hint = "볼펜 값(${penPrice * penCnt}원) + 공책 값(${bookPrice * bookCnt}원)을 더한 뒤 10000원에서 빼세요!",
+                    spread = 300
+                )
+            }
+            4 -> {
+                val total = random.nextInt(14, 24) * 12
+                val perBox = 12
+                buildIntProblem(
+                    grade = 4,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "사과 ${total}개를 한 상자에 ${perBox}개씩 포장해 팔려고 합니다. 모두 몇 상자를 만들 수 있을까요?",
+                    answer = total / perBox,
+                    hint = "전체 사과 수($total) ÷ 한 상자 개수($perBox)를 계산해 보세요!",
+                    spread = 5
+                )
+            }
+            else -> {
+                val first = random.nextInt(4, 10)
+                val step = random.nextInt(3, 8)
+                val n = random.nextInt(6, 10)
+                val ans = first + step * (n - 1)
+                buildIntProblem(
+                    grade = 4,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "민호는 첫째 날에 책을 ${first}쪽 읽고, 둘째 날부터는 매일 전날보다 ${step}쪽씩 더 읽었습니다. ${n}째 날에는 몇 쪽을 읽었을까요?",
+                    answer = ans,
+                    hint = "${step}쪽씩 ${n - 1}번 늘어나므로 $first + ($step × ${n - 1}) 을 계산해요!",
+                    spread = 6
+                )
+            }
         }
-        5 -> {
-            if (random.nextBoolean()) {
+        5 -> when (random.nextInt(6)) {
+            0 -> {
                 val a = random.nextInt(3, 9)
                 val b = random.nextInt(4, 12)
                 val extra = random.nextInt(5, 25)
@@ -635,7 +838,8 @@ class MathProblemGenerator(
                     hint = "곱셈을 먼저 계산한 뒤 낱개를 더해요! ($a × $b) + $extra",
                     spread = 6
                 )
-            } else {
+            }
+            1 -> {
                 val avg = random.nextInt(80, 95)
                 val s1 = avg - 4
                 val s2 = avg + 2
@@ -649,9 +853,61 @@ class MathProblemGenerator(
                     spread = 3
                 )
             }
+            2 -> {
+                val g = listOf(4, 6, 8, 9, 12)[random.nextInt(5)]
+                val a = g * 2
+                val b = g * 3
+                buildIntProblem(
+                    grade = 5,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "연필 ${a}자루와 지우개 ${b}개를 남김없이 최대한 많은 학생들에게 똑같이 나누어 주려고 합니다. 최대 몇 명에게 나누어 줄 수 있을까요?",
+                    answer = g,
+                    hint = "$a 와 $b 의 최대공약수를 구하면 나누어 줄 수 있는 최대 학생 수가 나와요!",
+                    spread = 4
+                )
+            }
+            3 -> {
+                val pair = listOf(4 to 6, 6 to 8, 6 to 9, 8 to 12, 9 to 12, 10 to 15)[random.nextInt(6)]
+                val lcm = (pair.first * pair.second) / gcd(pair.first, pair.second)
+                buildIntProblem(
+                    grade = 5,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "A 버스는 ${pair.first}분마다, B 버스는 ${pair.second}분마다 출발합니다. 오전 9시에 두 버스가 동시에 출발했다면 몇 분 뒤에 다시 동시에 출발할까요?",
+                    answer = lcm,
+                    hint = "${pair.first}과 ${pair.second}의 최소공배수를 구하면 다시 만나는 시간이 나와요!",
+                    spread = 6
+                )
+            }
+            4 -> {
+                val base = random.nextInt(8, 20)
+                val height = random.nextInt(6, 16) * 2
+                val area = (base * height) / 2
+                buildIntProblem(
+                    grade = 5,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "밑변이 ${base}m이고 높이가 ${height}m인 삼각형 모양의 꽃밭을 만들었습니다. 이 꽃밭의 넓이는 몇 m²일까요?",
+                    answer = area,
+                    hint = "삼각형의 넓이 = (밑변 × 높이) ÷ 2 = ($base × $height) ÷ 2 예요!",
+                    spread = 15
+                )
+            }
+            else -> {
+                val w = random.nextInt(4, 10)
+                val d = random.nextInt(3, 8)
+                val h = random.nextInt(3, 8)
+                val edgeSum = (w + d + h) * 4
+                buildIntProblem(
+                    grade = 5,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "가로 ${w}cm, 세로 ${d}cm, 높이 ${h}cm인 직육면체 모양의 선물 상자가 있습니다. 이 상자의 모든 모서리 길이의 합은 몇 cm일까요?",
+                    answer = edgeSum,
+                    hint = "직육면체는 가로·세로·높이가 각각 4개씩 있으므로 ($w + $d + $h) × 4 를 계산해요!",
+                    spread = 12
+                )
+            }
         }
-        else -> {
-            if (random.nextBoolean()) {
+        else -> when (random.nextInt(6)) {
+            0 -> {
                 val speed = if (isBoss) random.nextInt(60, 90) else random.nextInt(40, 75)
                 val hours = random.nextInt(2, 6)
                 buildIntProblem(
@@ -662,7 +918,8 @@ class MathProblemGenerator(
                     hint = "거리 = 속력 × 시간이에요! $speed × $hours 를 계산해 보세요.",
                     spread = 20
                 )
-            } else {
+            }
+            1 -> {
                 val price = listOf(1000, 2000, 3000, 4000, 5000)[random.nextInt(5)]
                 val discount = listOf(10, 20, 25, 30)[random.nextInt(4)]
                 val ans = price - (price * discount / 100)
@@ -673,6 +930,60 @@ class MathProblemGenerator(
                     answer = ans,
                     hint = "할인 금액(${price * discount / 100}원)을 정가에서 빼거나, 정가 × ${100 - discount}%를 계산해요!",
                     spread = 100
+                )
+            }
+            2 -> {
+                val ratioA = random.nextInt(2, 6)
+                val ratioB = random.nextInt(2, 6)
+                val unit = random.nextInt(4, 12)
+                val total = (ratioA + ratioB) * unit
+                val ans = ratioA * unit
+                buildIntProblem(
+                    grade = 6,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "사탕 ${total}개를 형과 동생이 ${ratioA} : ${ratioB}의 비로 나누어 가지려고 합니다. 형이 받게 될 사탕은 몇 개일까요?",
+                    answer = ans,
+                    hint = "비례배분이에요! 전체 ${total}개 × ${ratioA}/(${ratioA} + ${ratioB}) 를 계산해 보세요.",
+                    spread = 8
+                )
+            }
+            3 -> {
+                val x = random.nextInt(6, 22)
+                val mult = random.nextInt(2, 5)
+                val add = random.nextInt(4, 18)
+                val result = x * mult + add
+                buildIntProblem(
+                    grade = 6,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "어떤 수에 ${mult}를 곱한 뒤 ${add}을(를) 더했더니 ${result}이(가) 되었습니다. 어떤 수는 얼마일까요?",
+                    answer = x,
+                    hint = "거꾸로 계산해 보세요! ($result - $add) ÷ $mult",
+                    spread = 5
+                )
+            }
+            4 -> {
+                val r = random.nextInt(3, 10)
+                val area = r * r * 3
+                buildIntProblem(
+                    grade = 6,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "반지름이 ${r}m인 원 모양의 호수 공원이 있습니다. 원주율을 3으로 계산할 때 이 공원의 넓이는 몇 m²일까요?",
+                    answer = area,
+                    hint = "원의 넓이 = 반지름 × 반지름 × 원주율 = $r × $r × 3 이에요!",
+                    spread = 18
+                )
+            }
+            else -> {
+                val totalShots = listOf(20, 25, 40, 50)[random.nextInt(4)]
+                val rate = listOf(40, 60, 75, 80)[random.nextInt(4)]
+                val made = (totalShots * rate) / 100
+                buildIntProblem(
+                    grade = 6,
+                    topic = MathTopic.WORD_PROBLEM,
+                    question = "농구 선수가 자유투 ${totalShots}번 중 ${made}번을 성공했습니다. 이 선수의 자유투 성공률은 몇 %일까요?",
+                    answer = rate,
+                    hint = "백분율 = (성공 횟수 ÷ 전체 횟수) × 100 = ($made ÷ $totalShots) × 100 이에요!",
+                    spread = 10
                 )
             }
         }

@@ -86,7 +86,7 @@ class MathProblemGeneratorTest {
     }
 
     @Test
-    fun allNineSubjectGeneratorsProduceValidProblemsForAllGrades() {
+    fun allTwelveSubjectGeneratorsProduceValidProblemsForAllGrades() {
         val math = MathProblemGenerator(Random(0))
         val sci = ScienceProblemGenerator(Random(1))
         val eng = EnglishProblemGenerator(Random(2))
@@ -96,6 +96,9 @@ class MathProblemGeneratorTest {
         val hist = HistoryProblemGenerator(Random(6))
         val kor = KoreanProblemGenerator(Random(7))
         val idiom = IdiomProverbProblemGenerator(Random(8))
+        val social = SocialProblemGenerator(Random(9))
+        val arts = ArtsProblemGenerator(Random(10))
+        val ethicsTech = EthicsTechProblemGenerator(Random(11))
 
         val seenMathTopics = mutableSetOf<com.mathmonsterrpg.app.model.MathTopic>()
         for (grade in 1..6) {
@@ -120,7 +123,10 @@ class MathProblemGeneratorTest {
                     capProblem,
                     hist.generate(grade),
                     kor.generate(grade),
-                    idiom.generate(grade)
+                    idiom.generate(grade),
+                    social.generate(grade),
+                    arts.generate(grade),
+                    ethicsTech.generate(grade)
                 ).forEach { p ->
                     assertEquals(grade, p.grade)
                     assertEquals(4, p.choices.size)
@@ -134,7 +140,11 @@ class MathProblemGeneratorTest {
         assertTrue(com.mathmonsterrpg.app.model.MathTopic.WORD_PROBLEM in seenMathTopics)
         assertTrue(com.mathmonsterrpg.app.model.MathTopic.CLOCK_TIME in seenMathTopics)
         assertTrue(com.mathmonsterrpg.app.model.MathTopic.GEOMETRY in seenMathTopics)
-        assertEquals(77, GameData.allMonsters.size)
+        assertEquals(95, GameData.allMonsters.size)
+        assertEquals(12, GameData.weapons.size)
+        assertEquals(14, HeroHat.entries.size)
+        assertEquals(9, HeroFaceAccessory.entries.size)
+        assertEquals(10, HeroCapeColor.entries.size)
     }
 
     @Test
@@ -142,12 +152,14 @@ class MathProblemGeneratorTest {
         val wood = GameData.weapons.first { it.id == "wood_sword" }
         val wand = GameData.weapons.first { it.id == "star_wand" }
         val mythic = GameData.weapons.first { it.id == "mythic_galaxy_sword" }
+        val prism = GameData.weapons.first { it.id == "rainbow_prism_staff" }
 
         assertEquals(1, wood.requiredLevel)
         assertEquals(3, wand.requiredLevel)
         assertEquals(10, mythic.requiredLevel)
+        assertEquals(12, prism.requiredLevel)
         assertTrue(mythic.maxEnhanceLevel > wand.maxEnhanceLevel)
-        assertTrue(mythic.attackPerEnhance > wood.attackPerEnhance)
+        assertTrue(prism.attackPerEnhance > mythic.attackPerEnhance)
 
         val base = PlayerProgress(
             level = 3,

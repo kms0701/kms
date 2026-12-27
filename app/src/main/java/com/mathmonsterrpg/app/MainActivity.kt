@@ -28,6 +28,7 @@ import com.mathmonsterrpg.app.ui.screens.HomeScreen
 import com.mathmonsterrpg.app.ui.screens.MemoryGameScreen
 import com.mathmonsterrpg.app.ui.screens.ParentScreen
 import com.mathmonsterrpg.app.ui.screens.RankingScreen
+import com.mathmonsterrpg.app.ui.screens.SettingsScreen
 import com.mathmonsterrpg.app.ui.screens.ShopScreen
 import com.mathmonsterrpg.app.ui.theme.MathMonsterTheme
 import com.mathmonsterrpg.app.ui.theme.SurfaceBg
@@ -56,6 +57,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
     val progress by viewModel.progress.collectAsState()
     val battle by viewModel.battle.collectAsState()
     val memoryGame by viewModel.memoryGame.collectAsState()
+    val feedbackPosts by viewModel.feedbackPosts.collectAsState()
 
     if (currentScreen == AppScreen.BATTLE) {
         BattleScreen(
@@ -137,6 +139,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 onStartMemoryGame = { viewModel.startMemoryGame() },
                 onOpenRanking = { viewModel.navigateTo(AppScreen.RANKING) },
                 onToggleSound = { viewModel.toggleSound() },
+                onOpenSettings = { viewModel.navigateTo(AppScreen.SETTINGS) },
                 onHeroTap = { viewModel.playHeroSurpriseSound() },
                 modifier = Modifier.padding(innerPadding)
             )
@@ -167,6 +170,22 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 progress = progress,
                 onUpdateTimeLimit = { viewModel.updateTimeLimitMinutes(it) },
                 onResetProgress = { viewModel.resetAllProgress() },
+                modifier = Modifier.padding(innerPadding)
+            )
+            AppScreen.SETTINGS -> SettingsScreen(
+                progress = progress,
+                feedbackPosts = feedbackPosts,
+                onToggleSound = { viewModel.toggleSound() },
+                onSelectGrade = { viewModel.selectGrade(it) },
+                onUpdateHeroName = { viewModel.updateHeroName(it) },
+                onUpdateTimeLimit = { viewModel.updateTimeLimitMinutes(it) },
+                onResetProgress = { viewModel.resetAllProgress() },
+                onAddFeedback = { cat, author, title, content ->
+                    viewModel.addFeedbackPost(cat, author, title, content)
+                },
+                onToggleFeedbackResolved = { viewModel.toggleFeedbackResolved(it) },
+                onDeleteFeedback = { viewModel.deleteFeedbackPost(it) },
+                onBack = { viewModel.navigateTo(AppScreen.HOME) },
                 modifier = Modifier.padding(innerPadding)
             )
             AppScreen.BATTLE, AppScreen.MEMORY_GAME -> Unit

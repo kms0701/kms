@@ -6,14 +6,17 @@ import androidx.lifecycle.viewModelScope
 import com.mathmonsterrpg.app.audio.SoundEffectManager
 import com.mathmonsterrpg.app.data.GameRepository
 import com.mathmonsterrpg.app.engine.AnimalProblemGenerator
+import com.mathmonsterrpg.app.engine.ArtsProblemGenerator
 import com.mathmonsterrpg.app.engine.CapitalProblemGenerator
 import com.mathmonsterrpg.app.engine.EnglishProblemGenerator
+import com.mathmonsterrpg.app.engine.EthicsTechProblemGenerator
 import com.mathmonsterrpg.app.engine.HanjaProblemGenerator
 import com.mathmonsterrpg.app.engine.HistoryProblemGenerator
 import com.mathmonsterrpg.app.engine.IdiomProverbProblemGenerator
 import com.mathmonsterrpg.app.engine.KoreanProblemGenerator
 import com.mathmonsterrpg.app.engine.MathProblemGenerator
 import com.mathmonsterrpg.app.engine.ScienceProblemGenerator
+import com.mathmonsterrpg.app.engine.SocialProblemGenerator
 import com.mathmonsterrpg.app.model.BattleResult
 import com.mathmonsterrpg.app.model.BattleState
 import com.mathmonsterrpg.app.model.GameData
@@ -45,7 +48,8 @@ enum class AppScreen {
     SHOP,
     DEX,
     RANKING,
-    PARENT
+    PARENT,
+    SETTINGS
 }
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
@@ -59,6 +63,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val historyGenerator = HistoryProblemGenerator()
     private val koreanGenerator = KoreanProblemGenerator()
     private val idiomProverbGenerator = IdiomProverbProblemGenerator()
+    private val socialGenerator = SocialProblemGenerator()
+    private val artsGenerator = ArtsProblemGenerator()
+    private val ethicsTechGenerator = EthicsTechProblemGenerator()
     private val soundManager = SoundEffectManager()
 
     private val _currentScreen = MutableStateFlow(AppScreen.HOME)
@@ -72,6 +79,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _memoryGame = MutableStateFlow(MemoryGameState())
     val memoryGame: StateFlow<MemoryGameState> = _memoryGame.asStateFlow()
+
+    private val _feedbackPosts = MutableStateFlow(repository.loadFeedbackPosts())
+    val feedbackPosts: StateFlow<List<com.mathmonsterrpg.app.model.FeedbackPost>> = _feedbackPosts.asStateFlow()
 
     init {
         soundManager.enabled = _progress.value.soundEnabled
@@ -193,6 +203,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             LearningSubject.HISTORY -> historyGenerator.generate(grade = grade)
             LearningSubject.KOREAN -> koreanGenerator.generate(grade = grade)
             LearningSubject.IDIOM_PROVERB -> idiomProverbGenerator.generate(grade = grade)
+            LearningSubject.SOCIAL -> socialGenerator.generate(grade = grade)
+            LearningSubject.ARTS -> artsGenerator.generate(grade = grade)
+            LearningSubject.ETHICS_TECH -> ethicsTechGenerator.generate(grade = grade)
         }
 
     fun selectGrade(grade: Int) {
@@ -570,6 +583,33 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     "역지사지" to "처지 바꿔 생각", "청출어람" to "제자가 뛰어남", "고진감래" to "고생 끝 낙",
                     "티끌 모아" to "태산", "소 잃고" to "외양간 고침", "등잔 밑이" to "어둡다",
                     "결초보은" to "은혜 갚음", "화룡점정" to "핵심 마무리", "어부지리" to "제3자 이익"
+                ).shuffled()
+                pairs.addAll(pool.take(6))
+            }
+
+            LearningSubject.SOCIAL -> {
+                val pool = listOf(
+                    "국회" to "법률 제정", "정부" to "정책 집행", "법원" to "재판 수행",
+                    "독도" to "우리 최동단", "등고선" to "땅의 높낮이", "축척" to "지도 축소 비율",
+                    "희소성" to "자원 부족", "한국은행" to "화폐 발행", "삼권분립" to "권력 견제"
+                ).shuffled()
+                pairs.addAll(pool.take(6))
+            }
+
+            LearningSubject.ARTS -> {
+                val pool = listOf(
+                    "빨강+노랑" to "주황색", "파랑+노랑" to "초록색", "빨강+파랑" to "보라색",
+                    "가야금" to "12줄 현악기", "장구" to "국악 장단", "베토벤" to "운명 교향곡",
+                    "다 빈치" to "모나리자", "반 고흐" to "별이 빛나는 밤", "김홍도" to "씨름·풍속화"
+                ).shuffled()
+                pairs.addAll(pool.take(6))
+            }
+
+            LearningSubject.ETHICS_TECH -> {
+                val pool = listOf(
+                    "화재 신고" to "119", "경찰 신고" to "112", "알고리즘" to "해결 절차",
+                    "디버깅" to "오류 고치기", "이진수" to "0과 1", "탄소중립" to "순배출 0",
+                    "저작권" to "창작물 보호", "단백질" to "근육·성장", "네티켓" to "디지털 예절"
                 ).shuffled()
                 pairs.addAll(pool.take(6))
             }
@@ -1002,6 +1042,47 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         soundManager.enabled = fresh.soundEnabled
         _progress.value = fresh
         repository.saveProgress(fresh)
+    }
+
+    fun addFeedbackPost(
+        category: com.mathmonsterrpg.app.model.FeedbackCategory,
+        author: String,
+        title: String,
+        content: String
+    ): String {
+        val cleanTitle = title.trim()
+        val cleanContent = content.trim()
+        if (cleanTitle.isEmpty()) return "제목을 입력해 주세요!"
+        if (cleanContent.isEmpty()) return "문의 또는 피드백 내용을 입력해 주세요!"
+        val cleanAuthor = author.trim().ifEmpty { _progress.value.displayHeroName }
+        val newPost = com.mathmonsterrpg.app.model.FeedbackPost(
+            id = "fb_${System.currentTimeMillis()}",
+            category = category,
+            author = cleanAuthor,
+            title = cleanTitle,
+            content = cleanContent,
+            createdDate = LocalDate.now().toString(),
+            isResolved = false
+        )
+        soundManager.playCorrect()
+        val updated = listOf(newPost) + _feedbackPosts.value
+        _feedbackPosts.value = updated
+        repository.saveFeedbackPosts(updated)
+        return "📮 게시판에 등록되었어요! 소중한 의견 감사합니다."
+    }
+
+    fun toggleFeedbackResolved(postId: String) {
+        val updated = _feedbackPosts.value.map { post ->
+            if (post.id == postId) post.copy(isResolved = !post.isResolved) else post
+        }
+        _feedbackPosts.value = updated
+        repository.saveFeedbackPosts(updated)
+    }
+
+    fun deleteFeedbackPost(postId: String) {
+        val updated = _feedbackPosts.value.filterNot { it.id == postId }
+        _feedbackPosts.value = updated
+        repository.saveFeedbackPosts(updated)
     }
 
     override fun onCleared() {

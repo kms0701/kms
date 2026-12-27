@@ -87,6 +87,19 @@ object GameData {
             baseEnhanceCost = 40
         ),
         Weapon(
+            id = "brush_sword",
+            name = "마법 붓검",
+            bonusAttack = 16,
+            cost = 160,
+            description = "그림과 글씨의 힘이 담긴 예술가의 마법 붓검!",
+            iconEmoji = "🖌️",
+            requiredLevel = 2,
+            tierLabel = "초급",
+            maxEnhanceLevel = 4,
+            attackPerEnhance = 3,
+            baseEnhanceCost = 45
+        ),
+        Weapon(
             id = "star_wand",
             name = "별빛 지팡이",
             bonusAttack = 22,
@@ -98,6 +111,19 @@ object GameData {
             maxEnhanceLevel = 5,
             attackPerEnhance = 4,
             baseEnhanceCost = 60
+        ),
+        Weapon(
+            id = "melody_flute",
+            name = "멜로디 플루트",
+            bonusAttack = 28,
+            cost = 340,
+            description = "아름다운 음파로 몬스터를 잠재우는 음악 무기!",
+            iconEmoji = "🎵",
+            requiredLevel = 4,
+            tierLabel = "중급",
+            maxEnhanceLevel = 5,
+            attackPerEnhance = 5,
+            baseEnhanceCost = 75
         ),
         Weapon(
             id = "golden_axe",
@@ -113,6 +139,19 @@ object GameData {
             baseEnhanceCost = 90
         ),
         Weapon(
+            id = "compass_spear",
+            name = "세계 나침반 창",
+            bonusAttack = 44,
+            cost = 600,
+            description = "온 세계 지리와 경제의 지혜가 깃든 황금 나침반 창!",
+            iconEmoji = "🧭",
+            requiredLevel = 6,
+            tierLabel = "고급",
+            maxEnhanceLevel = 6,
+            attackPerEnhance = 7,
+            baseEnhanceCost = 110
+        ),
+        Weapon(
             id = "legend_math_blade",
             name = "전설의 지혜검",
             bonusAttack = 55,
@@ -126,6 +165,19 @@ object GameData {
             baseEnhanceCost = 130
         ),
         Weapon(
+            id = "cyber_code_blade",
+            name = "사이버 코딩 검",
+            bonusAttack = 68,
+            cost = 1050,
+            description = "AI 알고리즘과 미래 코딩 에너지가 빛나는 레이저 검!",
+            iconEmoji = "💻",
+            requiredLevel = 8,
+            tierLabel = "전설",
+            maxEnhanceLevel = 8,
+            attackPerEnhance = 10,
+            baseEnhanceCost = 155
+        ),
+        Weapon(
             id = "mythic_galaxy_sword",
             name = "신화의 우주검",
             bonusAttack = 80,
@@ -137,6 +189,19 @@ object GameData {
             maxEnhanceLevel = 10,
             attackPerEnhance = 12,
             baseEnhanceCost = 180
+        ),
+        Weapon(
+            id = "rainbow_prism_staff",
+            name = "무지개 프리즘 지팡이",
+            bonusAttack = 105,
+            cost = 1800,
+            description = "초등 12개 전 교과를 정복한 대현자의 궁극 신화 지팡이!",
+            iconEmoji = "🌈",
+            requiredLevel = 12,
+            tierLabel = "신화",
+            maxEnhanceLevel = 10,
+            attackPerEnhance = 15,
+            baseEnhanceCost = 220
         )
     )
 
@@ -1062,6 +1127,231 @@ object GameData {
         )
     )
 
+    // 사회·경제 몬스터 6종
+    val socialNormalMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "soc_compass_slime",
+            name = "나침반 슬라임",
+            type = MonsterType.SOC_COMPASS_SLIME,
+            description = "동서남북 방위를 정확히 가리키는 지도 탐험 슬라임!",
+            baseHp = 38,
+            expReward = 22,
+            goldReward = 16,
+            primaryColorHex = 0xFF0EA5E9,
+            accentColorHex = 0xFFBAE6FD
+        ),
+        MonsterTemplate(
+            id = "soc_map_fox",
+            name = "지도 탐험 여우",
+            type = MonsterType.SOC_MAP_FOX,
+            description = "우리 고장과 한반도 지형을 꿰뚫는 영리한 여우!",
+            baseHp = 52,
+            expReward = 32,
+            goldReward = 24,
+            primaryColorHex = 0xFFF97316,
+            accentColorHex = 0xFFFED7AA
+        ),
+        MonsterTemplate(
+            id = "soc_coin_golem",
+            name = "동전 경제 골렘",
+            type = MonsterType.SOC_COIN_GOLEM,
+            description = "생산·소비·저축과 시장의 원리를 지키는 황금 골렘!",
+            baseHp = 72,
+            expReward = 44,
+            goldReward = 36,
+            primaryColorHex = 0xFFEAB308,
+            accentColorHex = 0xFFFEF08A
+        ),
+        MonsterTemplate(
+            id = "soc_scale_owl",
+            name = "정의의 저울 부엉이",
+            type = MonsterType.SOC_SCALE_OWL,
+            description = "헌법과 민주주의, 인권을 수호하는 공정한 부엉이!",
+            baseHp = 90,
+            expReward = 56,
+            goldReward = 44,
+            primaryColorHex = 0xFF6366F1,
+            accentColorHex = 0xFFC7D2FE
+        )
+    )
+
+    val socialBossMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "boss_globe_governor",
+            name = "지구촌 대왕",
+            type = MonsterType.BOSS_GLOBE_GOVERNOR,
+            description = "세계 지리와 국제 사회를 총괄하는 거대한 지구촌 보스!",
+            baseHp = 165,
+            expReward = 135,
+            goldReward = 125,
+            isBoss = true,
+            primaryColorHex = 0xFF0284C7,
+            accentColorHex = 0xFF34D399
+        ),
+        MonsterTemplate(
+            id = "boss_economy_dragon",
+            name = "황금 경제 드래곤",
+            type = MonsterType.BOSS_ECONOMY_DRAGON,
+            description = "세계 무역과 민주 경제를 지배하는 전설의 황금 드래곤!",
+            baseHp = 225,
+            expReward = 185,
+            goldReward = 175,
+            isBoss = true,
+            primaryColorHex = 0xFFD97706,
+            accentColorHex = 0xFFFEF08A
+        )
+    )
+
+    // 음악·미술 몬스터 6종
+    val artsNormalMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "art_palette_slime",
+            name = "물감 팔레트 슬라임",
+            type = MonsterType.ART_PALETTE_SLIME,
+            description = "빨강·파랑·노랑 삼원색을 알록달록 섞어내는 슬라임!",
+            baseHp = 38,
+            expReward = 22,
+            goldReward = 16,
+            primaryColorHex = 0xFFEC4899,
+            accentColorHex = 0xFFFCE7F3
+        ),
+        MonsterTemplate(
+            id = "art_note_sprite",
+            name = "음표 요정",
+            type = MonsterType.ART_NOTE_SPRITE,
+            description = "도레미파솔라시도 음계와 리듬을 노래하는 귀여운 요정!",
+            baseHp = 52,
+            expReward = 32,
+            goldReward = 24,
+            primaryColorHex = 0xFF8B5CF6,
+            accentColorHex = 0xFFDDD6FE
+        ),
+        MonsterTemplate(
+            id = "art_brush_cat",
+            name = "화가 붓 고양이",
+            type = MonsterType.ART_BRUSH_CAT,
+            description = "베레모를 쓰고 수묵화와 세계 명화를 그리는 예술 고양이!",
+            baseHp = 70,
+            expReward = 44,
+            goldReward = 34,
+            primaryColorHex = 0xFFF59E0B,
+            accentColorHex = 0xFFFEF3C7
+        ),
+        MonsterTemplate(
+            id = "art_janggu_bear",
+            name = "장구 곰돌이",
+            type = MonsterType.ART_JANGGU_BEAR,
+            description = "덩기덕 쿵더러러! 세마치·자진모리 장단을 치는 국악 곰!",
+            baseHp = 88,
+            expReward = 55,
+            goldReward = 44,
+            primaryColorHex = 0xFFB45309,
+            accentColorHex = 0xFFFDE68A
+        )
+    )
+
+    val artsBossMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "boss_symphony_owl",
+            name = "교향곡 마에스트로",
+            type = MonsterType.BOSS_SYMPHONY_OWL,
+            description = "지휘봉 하나로 오케스트라와 국악을 지휘하는 음악 보스!",
+            baseHp = 165,
+            expReward = 135,
+            goldReward = 125,
+            isBoss = true,
+            primaryColorHex = 0xFF7C3AED,
+            accentColorHex = 0xFFFDE047
+        ),
+        MonsterTemplate(
+            id = "boss_masterpiece_phoenix",
+            name = "명화 불사조",
+            type = MonsterType.BOSS_MASTERPIECE_PHOENIX,
+            description = "무지개 물감 날개로 세계 명화를 수놓는 전설의 예술 보스!",
+            baseHp = 225,
+            expReward = 185,
+            goldReward = 175,
+            isBoss = true,
+            primaryColorHex = 0xFFDB2777,
+            accentColorHex = 0xFF38BDF8
+        )
+    )
+
+    // 도덕·실과·코딩 몬스터 6종
+    val ethicsTechNormalMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "tech_code_bot",
+            name = "코딩 블록 봇",
+            type = MonsterType.TECH_CODE_BOT,
+            description = "순차·반복·조건 알고리즘으로 움직이는 똑똑한 코딩 로봇!",
+            baseHp = 40,
+            expReward = 24,
+            goldReward = 18,
+            primaryColorHex = 0xFF06B6D4,
+            accentColorHex = 0xFFCFFAFE
+        ),
+        MonsterTemplate(
+            id = "tech_heart_fairy",
+            name = "배려 하트 요정",
+            type = MonsterType.TECH_HEART_FAIRY,
+            description = "정직·배려·존중의 마음을 전하는 따뜻한 도덕 요정!",
+            baseHp = 52,
+            expReward = 32,
+            goldReward = 24,
+            primaryColorHex = 0xFFF43F5E,
+            accentColorHex = 0xFFFFE4E6
+        ),
+        MonsterTemplate(
+            id = "tech_traffic_turtle",
+            name = "안전 신호 거북",
+            type = MonsterType.TECH_TRAFFIC_TURTLE,
+            description = "교통안전과 화재·지진 대피 수칙을 지키는 든든한 거북!",
+            baseHp = 72,
+            expReward = 45,
+            goldReward = 35,
+            primaryColorHex = 0xFF10B981,
+            accentColorHex = 0xFFA7F3D0
+        ),
+        MonsterTemplate(
+            id = "tech_sprout_bunny",
+            name = "새싹 실과 토끼",
+            type = MonsterType.TECH_SPROUT_BUNNY,
+            description = "식물 가꾸기와 균형 잡힌 6대 영양소를 알려주는 실과 토끼!",
+            baseHp = 88,
+            expReward = 56,
+            goldReward = 44,
+            primaryColorHex = 0xFF84CC16,
+            accentColorHex = 0xFFECFCCB
+        )
+    )
+
+    val ethicsTechBossMonsters: List<MonsterTemplate> = listOf(
+        MonsterTemplate(
+            id = "boss_ai_titan",
+            name = "인공지능 타이탄",
+            type = MonsterType.BOSS_AI_TITAN,
+            description = "코딩·이진수·AI 윤리를 시험하는 미래형 로봇 보스!",
+            baseHp = 170,
+            expReward = 140,
+            goldReward = 130,
+            isBoss = true,
+            primaryColorHex = 0xFF0F172A,
+            accentColorHex = 0xFF22D3EE
+        ),
+        MonsterTemplate(
+            id = "boss_citizen_dragon",
+            name = "지혜 시민 드래곤",
+            type = MonsterType.BOSS_CITIZEN_DRAGON,
+            description = "탄소중립·디지털 시민성·인류애를 수호하는 최강 보스!",
+            baseHp = 230,
+            expReward = 190,
+            goldReward = 180,
+            isBoss = true,
+            primaryColorHex = 0xFF059669,
+            accentColorHex = 0xFFFDE047
+        )
+    )
+
     val allMonsters: List<MonsterTemplate> =
         normalMonsters + listOf(bonusMathMonster) + bossMonsters +
             scienceNormalMonsters + listOf(bonusScienceMonster) + scienceBossMonsters +
@@ -1071,7 +1361,10 @@ object GameData {
             capitalNormalMonsters + listOf(bonusCapitalMonster) + capitalBossMonsters +
             historyNormalMonsters + historyBossMonsters +
             koreanNormalMonsters + koreanBossMonsters +
-            idiomProverbNormalMonsters + idiomProverbBossMonsters
+            idiomProverbNormalMonsters + idiomProverbBossMonsters +
+            socialNormalMonsters + socialBossMonsters +
+            artsNormalMonsters + artsBossMonsters +
+            ethicsTechNormalMonsters + ethicsTechBossMonsters
 
     private val weaponsById: Map<String, Weapon> = weapons.associateBy { it.id }
 
@@ -1086,7 +1379,10 @@ object GameData {
         LearningSubject.CAPITAL to (capitalNormalMonsters + bonusCapitalMonster),
         LearningSubject.HISTORY to historyNormalMonsters,
         LearningSubject.KOREAN to koreanNormalMonsters,
-        LearningSubject.IDIOM_PROVERB to idiomProverbNormalMonsters
+        LearningSubject.IDIOM_PROVERB to idiomProverbNormalMonsters,
+        LearningSubject.SOCIAL to socialNormalMonsters,
+        LearningSubject.ARTS to artsNormalMonsters,
+        LearningSubject.ETHICS_TECH to ethicsTechNormalMonsters
     )
 
     private val bossMonstersBySubject: Map<LearningSubject, List<MonsterTemplate>> = mapOf(
@@ -1098,7 +1394,10 @@ object GameData {
         LearningSubject.CAPITAL to capitalBossMonsters,
         LearningSubject.HISTORY to historyBossMonsters,
         LearningSubject.KOREAN to koreanBossMonsters,
-        LearningSubject.IDIOM_PROVERB to idiomProverbBossMonsters
+        LearningSubject.IDIOM_PROVERB to idiomProverbBossMonsters,
+        LearningSubject.SOCIAL to socialBossMonsters,
+        LearningSubject.ARTS to artsBossMonsters,
+        LearningSubject.ETHICS_TECH to ethicsTechBossMonsters
     )
 
     fun normalMonstersFor(subject: LearningSubject): List<MonsterTemplate> =

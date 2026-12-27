@@ -131,7 +131,38 @@ class ScienceProblemGenerator(
         ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_MATTER, "공기의 약 78%를 차지하며 과자 봉지 충전재로 쓰이는 기체는?", "질소", listOf("산소", "이산화탄소", "수소"), "다른 물질과 잘 반응하지 않아 음식의 부패를 막아줘요!"),
         ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_ENERGY, "햇빛이 프리즘을 통과할 때 여러 색깔로 나뉘는 현상은?", "빛의 분산", listOf("빛의 반사", "빛의 흡수", "자기 유도"), "색깔마다 굴절되는 정도가 달라 무지개색으로 펼쳐져요!"),
         ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_LIFE, "입에서 씹은 음식물이 위와 작은창자를 지나며 영양소로 분해되는 과정은?", "소화", listOf("호흡", "순환", "배설"), "침·위액·쓸개즙 등이 음식물을 몸이 흡수할 수 있게 잘게 쪼개요!"),
-        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_MATTER, "초가 탈 때 생기는 물질을 확인하기 위해 염화코발트 종이를 대면 푸른색이 어떻게 변할까요?", "붉은색(분홍색)", listOf("초록색", "검은색", "변하지 않는다"), "연소 시 물(수증기)이 생기기 때문에 염화코발트 종이가 붉게 변해요!")
+        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_MATTER, "초가 탈 때 생기는 물질을 확인하기 위해 염화코발트 종이를 대면 푸른색이 어떻게 변할까요?", "붉은색(분홍색)", listOf("초록색", "검은색", "변하지 않는다"), "연소 시 물(수증기)이 생기기 때문에 염화코발트 종이가 붉게 변해요!"),
+
+        // 추가 커리큘럼 과학 문제 (+24)
+        ScienceQuestionTemplate(1, 1, MathTopic.SCIENCE_LIFE, "꽃이 피고 난 뒤 씨앗을 품고 자라나는 식물의 부분은?", "열매", listOf("뿌리", "줄기", "잎자루"), "사과·토마토·복숭아처럼 꽃이 진 자리에 열매가 열려요!"),
+        ScienceQuestionTemplate(1, 1, MathTopic.SCIENCE_EARTH, "낮에 하늘에서 밝게 빛나며 지구에 빛과 열을 보내 주는 별은?", "태양", listOf("달", "화성", "목성"), "태양은 스스로 빛을 내는 아주 뜨거운 별이에요!"),
+        ScienceQuestionTemplate(1, 1, MathTopic.SCIENCE_MATTER, "물속에 넣었을 때 가라앉지 않고 물 위에 둥둥 뜨는 물체는?", "나무 블록", listOf("쇠구슬", "돌멩이", "동전"), "나무나 스티로폼은 물보다 가벼워서 물 위에 떠요!"),
+        ScienceQuestionTemplate(1, 1, MathTopic.SCIENCE_ENERGY, "어두운 밤에 그림자가 생기기 위해 꼭 필요한 것은?", "빛", listOf("바람", "소리", "냄새"), "빛이 물체에 가로막혀 통과하지 못할 때 뒤쪽에 그림자가 생겨요!"),
+
+        ScienceQuestionTemplate(2, 2, MathTopic.SCIENCE_LIFE, "애벌레가 번데기를 거쳐 아름다운 날개를 가진 어른이 되는 곤충은?", "나비", listOf("메뚜기", "잠자리", "사마귀"), "알 → 애벌레 → 번데기 → 어른벌레의 완전 탈바꿈을 해요!"),
+        ScienceQuestionTemplate(2, 2, MathTopic.SCIENCE_MATTER, "냉동실에 물을 넣어 차갑게 얼리면 어떤 상태로 변할까요?", "고체(얼음)", listOf("기체(수증기)", "액체", "연기"), "액체인 물이 0°C 이하로 내려가면 단단한 고체 얼음이 돼요!"),
+        ScienceQuestionTemplate(2, 2, MathTopic.SCIENCE_EARTH, "비 온 뒤 하늘에 햇빛이 물방울을 통과하며 나타나는 일곱 빛깔 띠는?", "무지개", listOf("오로라", "유성", "안개"), "빨·주·노·초·파·남·보 일곱 색깔이 하늘에 펼쳐져요!"),
+        ScienceQuestionTemplate(2, 2, MathTopic.SCIENCE_ENERGY, "자석의 같은 극(N극과 N극)을 가까이 대면 어떻게 될까요?", "서로 밀어낸다", listOf("서로 끌어당긴다", "붙어서 녹는다", "빛이 난다"), "같은 극끼리는 밀어내고, 다른 극(N극과 S극)끼리는 끌어당겨요!"),
+
+        ScienceQuestionTemplate(3, 3, MathTopic.SCIENCE_MATTER, "물에 소금을 넣고 저었을 때 소금이 골고루 녹아 투명해지는 현상은?", "용해", listOf("응고", "증발", "연소"), "녹는 물질(소금)을 용질, 녹이는 물질(물)을 용매라고 해요!"),
+        ScienceQuestionTemplate(3, 3, MathTopic.SCIENCE_ENERGY, "소리가 전달될 때 공기와 물체가 빠르게 떨리는 현상은?", "진동", listOf("굴절", "반사", "증발"), "북을 치면 북면이 진동해 공기를 통해 우리 귀로 소리가 전달돼요!"),
+        ScienceQuestionTemplate(3, 3, MathTopic.SCIENCE_EARTH, "지표면의 바위가 오랜 세월 바람·비·온도 변화로 잘게 부서져 흙이 되는 과정은?", "풍화 작용", listOf("광합성", "소화 작용", "화산 분출"), "큰 바위가 자갈·모래·고운 흙으로 서서히 변해 가요!"),
+        ScienceQuestionTemplate(3, 3, MathTopic.SCIENCE_LIFE, "땅속에서 물과 양분을 빨아들이고 식물을 단단히 지탱해 주는 부분은?", "뿌리", listOf("꽃잎", "수술", "열매"), "식물의 뿌리는 흙 속의 수분을 흡수해 줄기로 올려 보내요!"),
+
+        ScienceQuestionTemplate(4, 4, MathTopic.SCIENCE_EARTH, "지층 속에 옛날에 살던 생물의 몸체나 발자국이 돌처럼 굳어 남아 있는 것은?", "화석", listOf("광물", "운석", "보석"), "공룡 발자국이나 삼엽충 화석으로 옛날 지구 환경을 알 수 있어요!"),
+        ScienceQuestionTemplate(4, 4, MathTopic.SCIENCE_EARTH, "땅속의 뜨거운 마그마가 지표면으로 뿜어져 나와 굳어 만들어진 지형은?", "화산", listOf("빙하", "삼각주", "사구"), "제주도 한라산과 백두산이 대표적인 화산 지형이에요!"),
+        ScienceQuestionTemplate(4, 4, MathTopic.SCIENCE_ENERGY, "빛이 거울에 부딪혀 튕겨 나가는 현상을 무엇이라 할까요?", "빛의 반사", listOf("빛의 굴절", "빛의 분산", "빛의 흡수"), "입사각과 반사각이 같아 거울에 우리 모습이 비쳐요!"),
+        ScienceQuestionTemplate(4, 4, MathTopic.SCIENCE_MATTER, "기온이 올라갈 때 기체의 부피는 어떻게 변할까요?", "커진다(팽창한다)", listOf("작아진다", "사라진다", "고체가 된다"), "찌그러진 탁구공을 뜨거운 물에 넣으면 안의 공기가 팽창해 펴져요!"),
+
+        ScienceQuestionTemplate(5, 5, MathTopic.SCIENCE_LIFE, "현미경으로만 볼 수 있으며 요구르트나 김치 발효를 돕는 유익한 미생물은?", "세균(유산균)", listOf("바이러스", "곰팡이 독", "적조"), "우리 장 건강을 돕는 유산균처럼 이로운 세균도 많아요!"),
+        ScienceQuestionTemplate(5, 5, MathTopic.SCIENCE_ENERGY, "뜨거운 국그릇에 쇠숟가락을 넣어 두면 손잡이까지 뜨거워지는 열의 이동 방식은?", "전도", listOf("대류", "복사", "증발"), "고체 물질을 따라 뜨거운 곳에서 차가운 곳으로 열이 직접 이동해요!"),
+        ScienceQuestionTemplate(5, 5, MathTopic.SCIENCE_EARTH, "지구에서 가장 가까운 행성이 아니라, 태양계에서 가장 크고 대적점이 있는 행성은?", "목성", listOf("수성", "화성", "해왕성"), "태양계 행성 중 가장 거대한 가스 행성이에요!"),
+        ScienceQuestionTemplate(5, 5, MathTopic.SCIENCE_MATTER, "탄산음료 속에 녹아 있으며 석회수를 뿌옇게 흐리게 만드는 기체는?", "이산화탄소", listOf("산소", "질소", "헬륨"), "톡 쏘는 탄산 거품이 바로 이산화탄소 기체예요!"),
+
+        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_ENERGY, "전류가 흐르는 코일 속에 철심을 넣어 전기가 통할 때만 자석이 되는 장치는?", "전자석", listOf("영구 자석", "건전지", "전구"), "전류의 세기를 조절해 자석의 세기를 바꿀 수 있어 크레인·스피커에 쓰여요!"),
+        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_LIFE, "식물의 잎이 햇빛을 받아 이산화탄소와 물로 양분(녹말)과 산소를 만드는 작용은?", "광합성", listOf("증산 작용", "호흡 작용", "발효"), "잎의 엽록체에서 일어나 지구 생명체에게 산소를 공급해요!"),
+        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_LIFE, "우리 몸에서 온몸으로 혈액을 보내는 펌프 역할을 하는 기관은?", "심장", listOf("폐", "위", "콩팥"), "심장이 쉬지 않고 박동해 동맥과 정맥으로 혈액을 순환시켜요!"),
+        ScienceQuestionTemplate(6, 6, MathTopic.SCIENCE_EARTH, "달이 태양을 완전히 또는 부분적으로 가려 낮에 어두워지는 천문 현상은?", "일식", listOf("월식", "만조", "백야"), "태양 - 달 - 지구 순서로 일직선이 될 때 일어나요!")
     )
 
     private val byGrade: Map<Int, List<ScienceQuestionTemplate>> = (1..6).associateWith { g ->
