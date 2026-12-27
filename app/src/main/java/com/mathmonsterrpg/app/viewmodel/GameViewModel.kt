@@ -45,6 +45,7 @@ enum class AppScreen {
     HOME,
     BATTLE,
     MEMORY_GAME,
+    MINI_GAME,
     SHOP,
     DEX,
     RANKING,
@@ -79,6 +80,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _memoryGame = MutableStateFlow(MemoryGameState())
     val memoryGame: StateFlow<MemoryGameState> = _memoryGame.asStateFlow()
+
+    private val _activeMiniGame = MutableStateFlow(com.mathmonsterrpg.app.model.MiniGameType.SLIDING_PUZZLE)
+    val activeMiniGame: StateFlow<com.mathmonsterrpg.app.model.MiniGameType> = _activeMiniGame.asStateFlow()
 
     private val _feedbackPosts = MutableStateFlow(repository.loadFeedbackPosts())
     val feedbackPosts: StateFlow<List<com.mathmonsterrpg.app.model.FeedbackPost>> = _feedbackPosts.asStateFlow()
@@ -778,6 +782,37 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun switchSubjectAndStartBattle(newSubject: LearningSubject) {
         selectSubject(newSubject)
         startBattle(GameMode.ADVENTURE)
+    }
+
+    fun startMiniGame(type: com.mathmonsterrpg.app.model.MiniGameType) {
+        if (_progress.value.isTimeLimitReached) return
+        soundManager.playCardFlip()
+        if (type == com.mathmonsterrpg.app.model.MiniGameType.MEMORY_CARD) {
+            startMemoryGame()
+        } else {
+            _activeMiniGame.value = type
+            _currentScreen.value = AppScreen.MINI_GAME
+        }
+    }
+
+    fun completeMiniGame(goldReward: Int = 25, expReward: Int = 20) {
+        soundManager.playVictory()
+        val (afterReward, _) = applyRewards(_progress.value, expReward, goldReward)
+        val updated = afterReward.copy(potionCount = afterReward.potionCount + 1)
+        _progress.value = updated
+        repository.saveProgress(updated)
+    }
+
+    fun playMiniGameTap() {
+        soundManager.playCardFlip()
+    }
+
+    fun playMiniGameCorrect() {
+        soundManager.playCardMatch()
+    }
+
+    fun playMiniGameWrong() {
+        soundManager.playWrong()
     }
 
     fun submitAnswer(selectedChoice: String) {

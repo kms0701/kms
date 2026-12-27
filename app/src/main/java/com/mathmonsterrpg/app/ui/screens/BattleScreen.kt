@@ -57,6 +57,7 @@ import com.mathmonsterrpg.app.model.HeroCharacter
 import com.mathmonsterrpg.app.model.HeroFaceAccessory
 import com.mathmonsterrpg.app.model.HeroHat
 import com.mathmonsterrpg.app.model.LearningSubject
+import com.mathmonsterrpg.app.model.MiniGameType
 import com.mathmonsterrpg.app.ui.components.HeroAvatar
 import com.mathmonsterrpg.app.ui.components.MonsterAvatar
 import com.mathmonsterrpg.app.ui.theme.AccentEmerald
@@ -88,6 +89,7 @@ fun BattleScreen(
     onNextStage: () -> Unit,
     onRetry: () -> Unit,
     onSwitchSubject: (LearningSubject) -> Unit,
+    onLaunchMiniGame: (MiniGameType) -> Unit,
     onExitToHome: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -544,8 +546,8 @@ fun BattleScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "⏱️ ${countdownSeconds}초 후에 자동으로 다시 진행돼요!\n기다리지 않고 다른 커리큘럼(과목)으로 바로 넘어갈 수도 있어요.",
-                        fontSize = 14.sp,
+                        text = "⏱️ ${countdownSeconds}초 후에 자동으로 다시 진행돼요!\n지금 바로 추천 미니게임으로 하트를 충전하거나 다른 과목으로 이동할 수 있어요.",
+                        fontSize = 13.sp,
                         color = TextDark
                     )
                     LinearProgressIndicator(
@@ -557,6 +559,30 @@ fun BattleScreen(
                         color = DangerRose,
                         trackColor = Color(0xFFE2E8F0)
                     )
+                    Text(
+                        text = "🎮 추천 미니게임 바로 들어가기 (클리어 시 포션 +1!)",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color(0xFF7C3AED)
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(MiniGameType.entries, key = { it.id }) { game ->
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Color(0xFFF3E8FF))
+                                    .clickable { onLaunchMiniGame(game) }
+                                    .padding(horizontal = 10.dp, vertical = 8.dp)
+                            ) {
+                                Text(
+                                    text = "${game.emoji} ${game.displayName}",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF6B21A8)
+                                )
+                            }
+                        }
+                    }
                     Text(
                         text = "📚 다른 커리큘럼으로 바로 넘어가기",
                         fontSize = 12.sp,

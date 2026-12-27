@@ -48,6 +48,7 @@ import com.mathmonsterrpg.app.model.GameMode
 import com.mathmonsterrpg.app.model.HeroCharacter
 import com.mathmonsterrpg.app.model.HeroSpecies
 import com.mathmonsterrpg.app.model.LearningSubject
+import com.mathmonsterrpg.app.model.MiniGameType
 import com.mathmonsterrpg.app.model.PlayerProgress
 import com.mathmonsterrpg.app.ui.components.HeroAvatar
 import com.mathmonsterrpg.app.ui.theme.AccentEmerald
@@ -68,6 +69,7 @@ fun HomeScreen(
     onSelectGrade: (Int) -> Unit,
     onStartMode: (GameMode) -> Unit,
     onStartMemoryGame: () -> Unit,
+    onLaunchMiniGame: (MiniGameType) -> Unit,
     onOpenRanking: () -> Unit,
     onToggleSound: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -627,46 +629,73 @@ fun HomeScreen(
             }
         }
 
-        // Bonus Mini-Game: Math Memory Card Match
+        // Bonus Mini-Games Playground (5 offline mini-games)
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F3FF)),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(enabled = !progress.isTimeLimitReached) {
-                    onStartMemoryGame()
-                }
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 18.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("🃏", fontSize = 30.sp)
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = "미니게임: ${progress.selectedSubject.displayName} 기억력 카드",
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 15.sp,
-                            color = Color(0xFF4C1D95)
-                        )
-                        Text(
-                            text = "선택한 과목 카드를 짝지어 골드 & EXP 획득!",
-                            fontSize = 12.sp,
-                            color = Color(0xFF6D28D9)
-                        )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "🎮 미니게임 놀이터 (5종)",
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 15.sp,
+                        color = Color(0xFF4C1D95)
+                    )
+                    Text(
+                        text = "골드 · EXP · 🧪포션 획득!",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF6D28D9)
+                    )
+                }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(MiniGameType.entries, key = { it.id }) { game ->
+                        Column(
+                            modifier = Modifier
+                                .width(114.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Color.White)
+                                .border(1.dp, Color(0xFFDDD6FE), RoundedCornerShape(14.dp))
+                                .clickable(enabled = !progress.isTimeLimitReached) {
+                                    if (game == MiniGameType.MEMORY_CARD) {
+                                        onStartMemoryGame()
+                                    } else {
+                                        onLaunchMiniGame(game)
+                                    }
+                                }
+                                .padding(horizontal = 8.dp, vertical = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(game.emoji, fontSize = 26.sp)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = game.displayName,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 12.sp,
+                                color = Color(0xFF4C1D95),
+                                textAlign = TextAlign.Center
+                            )
+                            Text(
+                                text = game.shortDesc,
+                                fontSize = 10.sp,
+                                color = TextMuted,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2
+                            )
+                        }
                     }
                 }
-                Text(
-                    text = "PLAY ▶",
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 13.sp,
-                    color = PrimaryIndigo
-                )
             }
         }
 

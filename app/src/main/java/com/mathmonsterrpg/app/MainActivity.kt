@@ -38,6 +38,7 @@ import com.mathmonsterrpg.app.ui.screens.BattleScreen
 import com.mathmonsterrpg.app.ui.screens.DexScreen
 import com.mathmonsterrpg.app.ui.screens.HomeScreen
 import com.mathmonsterrpg.app.ui.screens.MemoryGameScreen
+import com.mathmonsterrpg.app.ui.screens.MiniGameScreen
 import com.mathmonsterrpg.app.ui.screens.ParentScreen
 import com.mathmonsterrpg.app.ui.screens.RankingScreen
 import com.mathmonsterrpg.app.ui.screens.SettingsScreen
@@ -70,6 +71,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
     val progress by viewModel.progress.collectAsState()
     val battle by viewModel.battle.collectAsState()
     val memoryGame by viewModel.memoryGame.collectAsState()
+    val activeMiniGame by viewModel.activeMiniGame.collectAsState()
     val feedbackPosts by viewModel.feedbackPosts.collectAsState()
     val context = LocalContext.current
 
@@ -92,6 +94,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                     viewModel.navigateTo(AppScreen.HOME)
                 }
             }
+            AppScreen.MINI_GAME -> showLeaveActivityDialog = true
             else -> viewModel.navigateTo(AppScreen.HOME)
         }
     }
@@ -99,7 +102,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
     BackHandler(enabled = true) {
         when (currentScreen) {
             AppScreen.HOME -> showExitAppDialog = true
-            AppScreen.BATTLE, AppScreen.MEMORY_GAME -> handleLeaveBattleOrMiniGame()
+            AppScreen.BATTLE, AppScreen.MEMORY_GAME, AppScreen.MINI_GAME -> handleLeaveBattleOrMiniGame()
             else -> viewModel.navigateTo(AppScreen.HOME)
         }
     }
@@ -134,7 +137,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
             onDismissRequest = { showLeaveActivityDialog = false },
             title = {
                 Text(
-                    text = if (isBattle) "전투에서 나갈까요?" else "게임을 나갈까요?",
+                    text = if (isBattle) "전투에서 나갈까요?" else "미니게임에서 나갈까요?",
                     fontWeight = FontWeight.ExtraBold
                 )
             },
@@ -143,7 +146,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                     text = if (isBattle) {
                         "진행 중인 전투가 종료되고 홈 화면으로 돌아갑니다.\n정말 나갈까요?"
                     } else {
-                        "진행 중인 기억력 카드 게임이 종료되고 홈 화면으로 돌아갑니다.\n정말 나갈까요?"
+                        "진행 중인 미니게임이 종료되고 홈 화면으로 돌아갑니다.\n정말 나갈까요?"
                     }
                 )
             },
@@ -184,6 +187,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
             onNextStage = { viewModel.startBattle(battle.mode) },
             onRetry = { viewModel.startBattle(battle.mode, customStage = battle.stageNumber) },
             onSwitchSubject = { viewModel.switchSubjectAndStartBattle(it) },
+            onLaunchMiniGame = { viewModel.startMiniGame(it) },
             onExitToHome = handleLeaveBattleOrMiniGame
         )
         return
@@ -195,6 +199,20 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
             state = memoryGame,
             onFlipCard = { viewModel.flipMemoryCard(it) },
             onPlayAgain = { viewModel.startMemoryGame() },
+            onExitToHome = handleLeaveBattleOrMiniGame
+        )
+        return
+    }
+
+    if (currentScreen == AppScreen.MINI_GAME) {
+        MiniGameScreen(
+            gameType = activeMiniGame,
+            onSelectMiniGame = { viewModel.startMiniGame(it) },
+            onWinMiniGame = { g, e -> viewModel.completeMiniGame(g, e) },
+            onTapSound = { viewModel.playMiniGameTap() },
+            onCorrectSound = { viewModel.playMiniGameCorrect() },
+            onWrongSound = { viewModel.playMiniGameWrong() },
+            onBackToAdventure = { viewModel.startBattle(com.mathmonsterrpg.app.model.GameMode.ADVENTURE) },
             onExitToHome = handleLeaveBattleOrMiniGame
         )
         return
@@ -246,6 +264,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 onSelectGrade = { viewModel.selectGrade(it) },
                 onStartMode = { viewModel.startBattle(it) },
                 onStartMemoryGame = { viewModel.startMemoryGame() },
+                onLaunchMiniGame = { viewModel.startMiniGame(it) },
                 onOpenRanking = { viewModel.navigateTo(AppScreen.RANKING) },
                 onToggleSound = { viewModel.toggleSound() },
                 onOpenSettings = { viewModel.navigateTo(AppScreen.SETTINGS) },
@@ -297,7 +316,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 onBack = { viewModel.navigateTo(AppScreen.HOME) },
                 modifier = Modifier.padding(innerPadding)
             )
-            AppScreen.BATTLE, AppScreen.MEMORY_GAME -> Unit
+            AppScreen.BATTLE, AppScreen.MEMORY_GAME, AppScreen.MINI_GAME -> Unit
         }
     }
 }

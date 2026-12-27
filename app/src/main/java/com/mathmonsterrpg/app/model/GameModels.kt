@@ -895,3 +895,16 @@ data class FeedbackPost(
     val createdDate: String,
     val isResolved: Boolean = false
 )
+
+enum class MiniGameType(
+    val id: String,
+    val displayName: String,
+    val emoji: String,
+    val shortDesc: String
+) {
+    MEMORY_CARD("memory_card", "기억력 카드", "🃏", "짝이 맞는 학습 카드 찾기"),
+    SLIDING_PUZZLE("sliding_puzzle", "3×3 숫자 퍼즐", "🧩", "1~8 타일을 순서대로 맞추기"),
+    COLOR_SEQUENCE("color_sequence", "색깔 순서 기억", "🎨", "반짝이는 색 순서를 따라 누르기"),
+    WHACK_MONSTER("whack_monster", "몬스터 잡기", "⚡", "20초 안에 튀어나오는 몬스터 터치"),
+    SPEED_NUMBERS("speed_numbers", "1~16 순서 터치", "🔢", "1부터 16까지 빠르게 차례로 터치")
+}
