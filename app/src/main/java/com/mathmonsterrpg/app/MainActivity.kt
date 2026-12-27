@@ -43,11 +43,13 @@ import com.mathmonsterrpg.app.ui.screens.ParentScreen
 import com.mathmonsterrpg.app.ui.screens.RankingScreen
 import com.mathmonsterrpg.app.ui.screens.SettingsScreen
 import com.mathmonsterrpg.app.ui.screens.ShopScreen
+import com.mathmonsterrpg.app.ui.screens.SplashLoadingScreen
 import com.mathmonsterrpg.app.ui.theme.DangerRose
 import com.mathmonsterrpg.app.ui.theme.MathMonsterTheme
 import com.mathmonsterrpg.app.ui.theme.SurfaceBg
 import com.mathmonsterrpg.app.viewmodel.AppScreen
 import com.mathmonsterrpg.app.viewmodel.GameViewModel
+import androidx.compose.runtime.saveable.rememberSaveable
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,8 +77,17 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
     val feedbackPosts by viewModel.feedbackPosts.collectAsState()
     val context = LocalContext.current
 
+    var showSplash by rememberSaveable { mutableStateOf(true) }
     var showExitAppDialog by remember { mutableStateOf(false) }
     var showLeaveActivityDialog by remember { mutableStateOf(false) }
+
+    if (showSplash) {
+        SplashLoadingScreen(
+            progress = progress,
+            onFinished = { showSplash = false }
+        )
+        return
+    }
 
     val handleLeaveBattleOrMiniGame: () -> Unit = {
         when (currentScreen) {
@@ -111,7 +122,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
         AlertDialog(
             onDismissRequest = { showExitAppDialog = false },
             title = { Text("정말 나갈까요?", fontWeight = FontWeight.ExtraBold) },
-            text = { Text("지금까지의 학습 기록은 자동으로 저장되었어요.\n초등 몬스터 RPG를 종료할까요?") },
+            text = { Text("지금까지의 학습 기록은 자동으로 저장되었어요.\n에듀몬스터를 종료할까요?") },
             confirmButton = {
                 Button(
                     onClick = {
@@ -282,7 +293,12 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 onEnhanceWeapon = { viewModel.enhanceWeapon(it) },
                 onBuyOrEquipHat = { viewModel.buyOrEquipHat(it) },
                 onBuyOrEquipFaceAccessory = { viewModel.buyOrEquipFaceAccessory(it) },
-                onSelectCapeColor = { viewModel.selectCapeColor(it) },
+                onBuyOrEquipCapeColor = { viewModel.buyOrEquipCapeColor(it) },
+                onEnhanceCape = { viewModel.enhanceCape() },
+                onBuyOrEquipWeaponDye = { viewModel.buyOrEquipWeaponDye(it) },
+                onBuyOrEquipShieldDye = { viewModel.buyOrEquipShieldDye(it) },
+                onBuyOrEquipNecklaceDye = { viewModel.buyOrEquipNecklaceDye(it) },
+                onBuyOrEquipHatDye = { viewModel.buyOrEquipHatDye(it) },
                 modifier = Modifier.padding(innerPadding)
             )
             AppScreen.RANKING -> RankingScreen(

@@ -120,7 +120,7 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "초등 몬스터 RPG",
+                                text = "에듀몬스터",
                                 color = Color.White,
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.ExtraBold
@@ -195,14 +195,17 @@ fun HomeScreen(
                             hat = progress.equippedHat,
                             faceAccessory = progress.equippedFaceAccessory,
                             capeColor = progress.equippedCapeColor,
+                            capeEnhanceLevel = progress.capeEnhanceLevel,
+                            weaponDyeColor = progress.weaponDyeColor,
+                            shieldDyeColor = progress.shieldDyeColor,
+                            necklaceDyeColor = progress.necklaceDyeColor,
+                            hatDyeColor = progress.hatDyeColor,
                             equippedWeaponId = progress.equippedWeaponId,
                             surpriseTrigger = heroSurpriseTrigger,
                             reactionType = heroReactionType,
                             size = 86.dp,
                             modifier = Modifier.clickable {
-                                val nextReaction = (0 until com.mathmonsterrpg.app.ui.components.HeroReactions.COUNT)
-                                    .filter { it != heroReactionType }
-                                    .random()
+                                val nextReaction = com.mathmonsterrpg.app.ui.components.HeroReactions.nextRandom(heroReactionType)
                                 heroReactionType = nextReaction
                                 heroSurpriseTrigger++
                                 onHeroTap(nextReaction)

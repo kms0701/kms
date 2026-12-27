@@ -77,7 +77,8 @@ class MathProblemGeneratorTest {
         assertEquals(HeroHat.NONE, defaultProgress.equippedHat)
         assertEquals(HeroHat.ANGEL_HALO, HeroHat.fromId("angel_halo"))
         assertEquals(HeroFaceAccessory.SUNGLASSES, HeroFaceAccessory.fromId("sunglasses"))
-        assertEquals(HeroCapeColor.INDIGO, defaultProgress.equippedCapeColor)
+        assertEquals(HeroCapeColor.GRAY, defaultProgress.equippedCapeColor)
+        assertEquals(setOf(HeroCapeColor.GRAY.id), defaultProgress.ownedCapeColorIds)
         assertTrue(defaultProgress.soundEnabled)
 
         val named = defaultProgress.copy(heroName = "보리", level = 3, totalCorrect = 10, bestCombo = 4)
@@ -142,9 +143,10 @@ class MathProblemGeneratorTest {
         assertTrue(com.mathmonsterrpg.app.model.MathTopic.GEOMETRY in seenMathTopics)
         assertEquals(95, GameData.allMonsters.size)
         assertEquals(12, GameData.weapons.size)
-        assertEquals(14, HeroHat.entries.size)
-        assertEquals(9, HeroFaceAccessory.entries.size)
-        assertEquals(10, HeroCapeColor.entries.size)
+        assertEquals(20, HeroHat.entries.size)
+        assertEquals(15, HeroFaceAccessory.entries.size)
+        assertEquals(18, HeroCapeColor.entries.size)
+        assertEquals(10, com.mathmonsterrpg.app.model.EquipmentDyeColor.entries.size)
     }
 
     @Test

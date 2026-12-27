@@ -234,7 +234,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             equippedWeaponId = p.equippedWeaponId,
             equippedHat = p.equippedHat,
             equippedFaceAccessory = p.equippedFaceAccessory,
-            equippedCapeColor = p.equippedCapeColor
+            equippedCapeColor = p.equippedCapeColor,
+            capeEnhanceLevel = p.capeEnhanceLevel,
+            weaponDyeColor = p.weaponDyeColor,
+            shieldDyeColor = p.shieldDyeColor,
+            necklaceDyeColor = p.necklaceDyeColor,
+            hatDyeColor = p.hatDyeColor
         )
         return p.copy(characterProfiles = p.characterProfiles + (p.selectedHero.id to currentProfile))
     }
@@ -259,7 +264,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 equippedWeaponId = if (targetProfile.equippedWeaponId in savedCurrent.ownedWeaponIds) targetProfile.equippedWeaponId else "wood_sword",
                 equippedHat = if (targetProfile.equippedHat.id in savedCurrent.ownedHatIds) targetProfile.equippedHat else HeroHat.NONE,
                 equippedFaceAccessory = if (targetProfile.equippedFaceAccessory.id in savedCurrent.ownedFaceAccessoryIds) targetProfile.equippedFaceAccessory else HeroFaceAccessory.NONE,
-                equippedCapeColor = targetProfile.equippedCapeColor
+                equippedCapeColor = if (targetProfile.equippedCapeColor.id in savedCurrent.ownedCapeColorIds) targetProfile.equippedCapeColor else HeroCapeColor.GRAY,
+                capeEnhanceLevel = targetProfile.capeEnhanceLevel,
+                weaponDyeColor = if (targetProfile.weaponDyeColor.id in savedCurrent.ownedWeaponDyeIds) targetProfile.weaponDyeColor else com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY,
+                shieldDyeColor = if (targetProfile.shieldDyeColor.id in savedCurrent.ownedShieldDyeIds) targetProfile.shieldDyeColor else com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY,
+                necklaceDyeColor = if (targetProfile.necklaceDyeColor.id in savedCurrent.ownedNecklaceDyeIds) targetProfile.necklaceDyeColor else com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY,
+                hatDyeColor = if (targetProfile.hatDyeColor.id in savedCurrent.ownedHatDyeIds) targetProfile.hatDyeColor else com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY
             )
             val synced = syncActiveProfile(switched)
             repository.saveProgress(synced)
@@ -326,13 +336,173 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         return "⚡ ${updated.displayHeroName} +${nextEnh}강 성공! (공격력 +4 → 총 ${updated.totalAttack})$heartMsg"
     }
 
-    fun selectCapeColor(capeColor: HeroCapeColor) {
-        soundManager.playEquip()
-        _progress.update {
-            val updated = syncActiveProfile(it.copy(equippedCapeColor = capeColor))
-            repository.saveProgress(updated)
-            updated
+    fun buyOrEquipCapeColor(capeColor: HeroCapeColor): String {
+        val p = _progress.value
+        if (p.level < capeColor.requiredLevel) {
+            soundManager.playWrong()
+            return "🔒 Lv.${capeColor.requiredLevel} 이상부터 착용할 수 있어요! (현재 Lv.${p.level})"
         }
+        if (capeColor.id in p.ownedCapeColorIds) {
+            soundManager.playEquip()
+            val updated = syncActiveProfile(p.copy(equippedCapeColor = capeColor))
+            _progress.value = updated
+            repository.saveProgress(updated)
+            return "🎨 ${capeColor.displayName} 망토로 변신했어요! (공격력 +${capeColor.bonusAttack})"
+        }
+        if (p.gold < capeColor.cost) {
+            soundManager.playWrong()
+            return "골드가 ${capeColor.cost - p.gold}G 부족해요!"
+        }
+        soundManager.playEquip()
+        val updated = syncActiveProfile(
+            p.copy(
+                gold = p.gold - capeColor.cost,
+                ownedCapeColorIds = p.ownedCapeColorIds + capeColor.id,
+                equippedCapeColor = capeColor
+            )
+        )
+        _progress.value = updated
+        repository.saveProgress(updated)
+        return "✨ ${capeColor.displayName} 색상을 구매하고 착용했어요! (공격력 +${capeColor.bonusAttack})"
+    }
+
+    fun enhanceCape(): String {
+        val p = _progress.value
+        if (p.capeEnhanceLevel >= p.maxCapeEnhanceLevel) {
+            soundManager.playWrong()
+            return "✨ 망토 광택이 이미 최고 강화(+${p.maxCapeEnhanceLevel} MAX)예요!"
+        }
+        val cost = p.nextCapeEnhanceCost
+        if (p.gold < cost) {
+            soundManager.playWrong()
+            return "망토 강화 골드가 ${cost - p.gold}G 부족해요! (필요: ${cost}G)"
+        }
+        soundManager.playVictory()
+        val nextLv = p.capeEnhanceLevel + 1
+        val updated = syncActiveProfile(p.copy(gold = p.gold - cost, capeEnhanceLevel = nextLv))
+        _progress.value = updated
+        repository.saveProgress(updated)
+        return "🧣 망토 광택 +${nextLv}강 성공! 황금빛 오라가 생기고 공격력 +2 증가!"
+    }
+
+    fun buyOrEquipWeaponDye(dye: com.mathmonsterrpg.app.model.EquipmentDyeColor): String {
+        val p = _progress.value
+        if (p.level < dye.requiredLevel) {
+            soundManager.playWrong()
+            return "🔒 Lv.${dye.requiredLevel} 이상부터 검 염색이 가능해요! (현재 Lv.${p.level})"
+        }
+        if (dye.id in p.ownedWeaponDyeIds) {
+            soundManager.playEquip()
+            val updated = syncActiveProfile(p.copy(weaponDyeColor = dye))
+            _progress.value = updated
+            repository.saveProgress(updated)
+            return "⚔️ 검을 ${dye.displayName} 색상으로 염색했어요! (공격력 +${dye.bonusAttack})"
+        }
+        if (p.gold < dye.cost) {
+            soundManager.playWrong()
+            return "검 염색 골드가 ${dye.cost - p.gold}G 부족해요!"
+        }
+        soundManager.playEquip()
+        val updated = syncActiveProfile(
+            p.copy(
+                gold = p.gold - dye.cost,
+                ownedWeaponDyeIds = p.ownedWeaponDyeIds + dye.id,
+                weaponDyeColor = dye
+            )
+        )
+        _progress.value = updated
+        repository.saveProgress(updated)
+        return "⚔️ ${dye.displayName} 검 염색 강화 완료! (공격력 +${dye.bonusAttack})"
+    }
+
+    fun buyOrEquipShieldDye(dye: com.mathmonsterrpg.app.model.EquipmentDyeColor): String {
+        val p = _progress.value
+        if (p.level < dye.requiredLevel) {
+            soundManager.playWrong()
+            return "🔒 Lv.${dye.requiredLevel} 이상부터 방패 염색이 가능해요! (현재 Lv.${p.level})"
+        }
+        if (dye.id in p.ownedShieldDyeIds) {
+            soundManager.playEquip()
+            val updated = syncActiveProfile(p.copy(shieldDyeColor = dye))
+            _progress.value = updated
+            repository.saveProgress(updated)
+            return "🛡️ 방패를 ${dye.displayName} 색상으로 염색했어요! (공격력 +${dye.bonusAttack})"
+        }
+        if (p.gold < dye.cost) {
+            soundManager.playWrong()
+            return "방패 염색 골드가 ${dye.cost - p.gold}G 부족해요!"
+        }
+        soundManager.playEquip()
+        val updated = syncActiveProfile(
+            p.copy(
+                gold = p.gold - dye.cost,
+                ownedShieldDyeIds = p.ownedShieldDyeIds + dye.id,
+                shieldDyeColor = dye
+            )
+        )
+        _progress.value = updated
+        repository.saveProgress(updated)
+        return "🛡️ ${dye.displayName} 방패 염색 강화 완료! (공격력 +${dye.bonusAttack})"
+    }
+
+    fun buyOrEquipNecklaceDye(dye: com.mathmonsterrpg.app.model.EquipmentDyeColor): String {
+        val p = _progress.value
+        if (p.level < dye.requiredLevel) {
+            soundManager.playWrong()
+            return "🔒 Lv.${dye.requiredLevel} 이상부터 목걸이 염색이 가능해요! (현재 Lv.${p.level})"
+        }
+        if (dye.id in p.ownedNecklaceDyeIds) {
+            soundManager.playEquip()
+            val updated = syncActiveProfile(p.copy(necklaceDyeColor = dye))
+            _progress.value = updated
+            repository.saveProgress(updated)
+            return "📿 보석 목걸이를 ${dye.displayName} 색상으로 착용했어요! (공격력 +${dye.bonusAttack})"
+        }
+        if (p.gold < dye.cost) {
+            soundManager.playWrong()
+            return "목걸이 염색 골드가 ${dye.cost - p.gold}G 부족해요!"
+        }
+        soundManager.playEquip()
+        val updated = syncActiveProfile(
+            p.copy(
+                gold = p.gold - dye.cost,
+                ownedNecklaceDyeIds = p.ownedNecklaceDyeIds + dye.id,
+                necklaceDyeColor = dye
+            )
+        )
+        _progress.value = updated
+        repository.saveProgress(updated)
+        return "📿 ${dye.displayName} 보석 목걸이 염색 강화 완료! (공격력 +${dye.bonusAttack})"
+    }
+
+    fun buyOrEquipHatDye(dye: com.mathmonsterrpg.app.model.EquipmentDyeColor): String {
+        val p = _progress.value
+        if (p.level < dye.requiredLevel) {
+            soundManager.playWrong()
+            return "🔒 Lv.${dye.requiredLevel} 이상부터 모자 염색이 가능해요! (현재 Lv.${p.level})"
+        }
+        if (dye.id in p.ownedHatDyeIds) {
+            soundManager.playEquip()
+            val updated = syncActiveProfile(p.copy(hatDyeColor = dye))
+            _progress.value = updated
+            repository.saveProgress(updated)
+            return "👑 모자에 ${dye.displayName} 색상 광채를 입혔어요! (공격력 +${dye.bonusAttack})"
+        }
+        if (p.gold < dye.cost) {
+            soundManager.playWrong()
+            return "모자 염색 골드가 ${dye.cost - p.gold}G 부족해요!"
+        }
+        soundManager.playEquip()
+        val updated = syncActiveProfile(
+            p.copy(
+                gold = p.gold - dye.cost,
+                ownedHatDyeIds = p.ownedHatDyeIds + dye.id,
+                hatDyeColor = dye
+            )
+        )
+        _progress.value = updated
+        repository.saveProgress(updated)
+        return "👑 ${dye.displayName} 모자 염색 강화 완료! (공격력 +${dye.bonusAttack})"
     }
 
     fun buyHeartPotion(): String {

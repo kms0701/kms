@@ -620,20 +620,27 @@ enum class HeroHat(
     NONE("none", "기본(없음)", "🐾", 0, 1, 0),
     RIBBON("ribbon", "핑크 리본", "🎀", 30, 1, 1),
     FLOWER("flower", "봄꽃 핀", "🌸", 45, 1, 1),
+    CAT_BEANIE("cat_beanie", "무지개 비니", "🧶", 50, 2, 2),
     BASEBALL_CAP("baseball_cap", "빨간 야구모자", "🧢", 60, 2, 2),
     BERET("beret", "화가 베레모", "🎨", 65, 2, 2),
     STAR_BAND("star_band", "별빛 머리띠", "⭐", 70, 3, 3),
+    PARTY_HAT("party_hat", "생일 파티 모자", "🎉", 75, 3, 3),
     HEADPHONES("headphones", "리듬 헤드폰", "🎧", 85, 3, 3),
     EXPLORER_HELMET("explorer_helmet", "탐험가 헬멧", "⛑️", 90, 4, 4),
     CHEF_HAT("chef_hat", "꼬마 셰프 모자", "👨‍🍳", 100, 4, 4),
     WIZARD_HAT("wizard_hat", "마법사 모자", "🎩", 110, 5, 5),
+    VIKING_HELMET("viking_helmet", "바이킹 투구", "🛡️", 115, 5, 5),
     GRADUATION_CAP("graduation_cap", "박사 학사모", "🎓", 125, 6, 6),
+    FLOWER_CROWN("flower_crown", "요정 꽃화관", "💐", 130, 6, 6),
     ANGEL_HALO("angel_halo", "천사 링", "😇", 140, 7, 7),
+    DEVIL_HORNS("devil_horns", "장난꾸러기 뿔", "😈", 150, 8, 8),
     CROWN("crown", "황금 왕관", "👑", 160, 9, 10),
-    ASTRONAUT_HELMET("astronaut_helmet", "우주비행사 헬멧", "👩‍🚀", 200, 10, 12);
+    ASTRONAUT_HELMET("astronaut_helmet", "우주비행사 헬멧", "👩‍🚀", 200, 10, 12),
+    GALAXY_TIARA("galaxy_tiara", "은하수 티아라", "🌌", 220, 11, 14);
 
     companion object {
-        fun fromId(id: String): HeroHat = entries.find { it.id == id } ?: NONE
+        private val byId: Map<String, HeroHat> = entries.associateBy { it.id }
+        fun fromId(id: String): HeroHat = byId[id] ?: NONE
     }
 }
 
@@ -647,37 +654,83 @@ enum class HeroFaceAccessory(
 ) {
     NONE("none", "기본(없음)", "😊", 0, 1, 0),
     ROUND_GLASSES("round_glasses", "동그리 안경", "👓", 35, 1, 1),
+    BLUSH_SPARKLE("blush_sparkle", "복숭아 홍조", "🍑", 40, 1, 1),
     HEART_CHEEK("heart_cheek", "하트 볼터치", "💖", 50, 2, 2),
-    SUNGLASSES("sunglasses", "멋쟁이 선글라스", "🕶️", 55, 3, 3),
+    SUNGLASSES("sunglasses", "멋쟁이 선글라스", "🕶️", 55, 2, 2),
+    CAT_WHISKERS("cat_whiskers", "반짝 수염 페인트", "🐱", 60, 2, 2),
     RAINBOW_PAINT("rainbow_paint", "무지개 페이스 페인트", "🌈", 65, 3, 3),
+    BAND_AID("band_aid", "개구쟁이 반창고", "🩹", 70, 3, 3),
     MONOCLE("monocle", "탐정 외알안경", "🧐", 75, 4, 4),
     STAR_STICKER("star_sticker", "반짝 별 스티커", "✨", 85, 5, 5),
+    STAR_GLASSES("star_glasses", "별모양 선글라스", "🌟", 95, 5, 5),
     CYBER_VISOR("cyber_visor", "AI 사이버 바이저", "🤖", 110, 6, 6),
-    ROYAL_GEM("royal_gem", "빛나는 이마 보석", "💎", 145, 8, 8);
+    BUTTERFLY_MASK("butterfly_mask", "나비 가면", "🦋", 125, 7, 7),
+    ROYAL_GEM("royal_gem", "빛나는 이마 보석", "💎", 145, 8, 8),
+    AURORA_AURA("aurora_aura", "오로라 눈빛 오라", "🎇", 170, 9, 10);
 
     companion object {
-        fun fromId(id: String): HeroFaceAccessory = entries.find { it.id == id } ?: NONE
+        private val byId: Map<String, HeroFaceAccessory> = entries.associateBy { it.id }
+        fun fromId(id: String): HeroFaceAccessory = byId[id] ?: NONE
     }
 }
 
 enum class HeroCapeColor(
     val id: String,
     val displayName: String,
-    val colorHex: Long
+    val colorHex: Long,
+    val cost: Int = 30,
+    val requiredLevel: Int = 1,
+    val bonusAttack: Int = 1,
+    val isRainbow: Boolean = false
 ) {
-    INDIGO("indigo", "용사의 파랑", 0xFF6366F1),
-    PINK("pink", "딸기 핑크", 0xFFEC4899),
-    EMERALD("emerald", "숲속 초록", 0xFF10B981),
-    AMBER("amber", "햇살 골드", 0xFFF59E0B),
-    SKY("sky", "하늘 블루", 0xFF0EA5E9),
-    PURPLE("purple", "보라 매직", 0xFF8B5CF6),
-    RED("red", "히어로 레드", 0xFFEF4444),
-    TEAL("teal", "바다 민트", 0xFF14B8A6),
-    CORAL("coral", "노을 코랄", 0xFFF97316),
-    MIDNIGHT("midnight", "우주 미드나잇", 0xFF1E1B4B);
+    GRAY("gray", "기본 회색", 0xFF94A3B8, 0, 1, 0),
+    INDIGO("indigo", "용사의 파랑", 0xFF6366F1, 25, 1, 1),
+    PINK("pink", "딸기 핑크", 0xFFEC4899, 25, 1, 1),
+    EMERALD("emerald", "숲속 초록", 0xFF10B981, 30, 1, 1),
+    SKY("sky", "하늘 블루", 0xFF0EA5E9, 35, 1, 2),
+    AMBER("amber", "햇살 골드", 0xFFF59E0B, 40, 2, 2),
+    RED("red", "히어로 레드", 0xFFEF4444, 45, 2, 2),
+    TEAL("teal", "바다 민트", 0xFF14B8A6, 50, 2, 3),
+    CORAL("coral", "노을 코랄", 0xFFF97316, 55, 3, 3),
+    PURPLE("purple", "보라 매직", 0xFF8B5CF6, 60, 3, 3),
+    LEMON("lemon", "상큼 레몬", 0xFFEAB308, 65, 3, 4),
+    LAVENDER("lavender", "연보라 라벤더", 0xFFA78BFA, 70, 4, 4),
+    CHERRY("cherry", "체리 블라썸", 0xFFF43F5E, 75, 4, 4),
+    LIME("lime", "네온 라임", 0xFF84CC16, 80, 5, 5),
+    CRIMSON("crimson", "드래곤 크림슨", 0xFFBE123C, 95, 6, 6),
+    MIDNIGHT("midnight", "우주 미드나잇", 0xFF1E1B4B, 110, 7, 7),
+    GOLD_ROYAL("gold_royal", "황제 퓨어골드", 0xFFFACC15, 135, 8, 8),
+    RAINBOW("rainbow", "무지개 프리즘", 0xFFE879F9, 160, 9, 10, isRainbow = true);
 
     companion object {
-        fun fromId(id: String): HeroCapeColor = entries.find { it.id == id } ?: INDIGO
+        private val byId: Map<String, HeroCapeColor> = entries.associateBy { it.id }
+        fun fromId(id: String): HeroCapeColor = byId[id] ?: GRAY
+    }
+}
+
+enum class EquipmentDyeColor(
+    val id: String,
+    val displayName: String,
+    val colorHex: Long,
+    val cost: Int = 35,
+    val requiredLevel: Int = 1,
+    val bonusAttack: Int = 2,
+    val isRainbow: Boolean = false
+) {
+    GRAY("gray", "기본 회색", 0xFF94A3B8, 0, 1, 0),
+    CRIMSON("crimson", "불꽃 레드", 0xFFEF4444, 35, 1, 2),
+    OCEAN("ocean", "아쿠아 블루", 0xFF0EA5E9, 35, 1, 2),
+    EMERALD("emerald", "포레스트 그린", 0xFF10B981, 40, 2, 2),
+    GOLD("gold", "황금 골드", 0xFFFACC15, 55, 2, 4),
+    AMETHYST("amethyst", "매직 퍼플", 0xFFA855F7, 60, 3, 4),
+    ROSE("rose", "체리 핑크", 0xFFEC4899, 60, 3, 4),
+    CYAN_NEON("cyan_neon", "사이버 네온", 0xFF22D3EE, 75, 4, 5),
+    OBSIDIAN("obsidian", "다크 옵시디언", 0xFF1E293B, 90, 5, 6),
+    RAINBOW("rainbow", "무지개 프리즘", 0xFFE879F9, 140, 7, 9, isRainbow = true);
+
+    companion object {
+        private val byId: Map<String, EquipmentDyeColor> = entries.associateBy { it.id }
+        fun fromId(id: String): EquipmentDyeColor = byId[id] ?: GRAY
     }
 }
 
@@ -686,7 +739,7 @@ data class RankingEntry(
     val hero: HeroCharacter,
     val hat: HeroHat = HeroHat.NONE,
     val faceAccessory: HeroFaceAccessory = HeroFaceAccessory.NONE,
-    val capeColor: HeroCapeColor = HeroCapeColor.INDIGO,
+    val capeColor: HeroCapeColor = HeroCapeColor.GRAY,
     val grade: Int,
     val level: Int,
     val score: Int,
@@ -726,7 +779,12 @@ data class CharacterProfile(
     val equippedWeaponId: String = "wood_sword",
     val equippedHat: HeroHat = HeroHat.NONE,
     val equippedFaceAccessory: HeroFaceAccessory = HeroFaceAccessory.NONE,
-    val equippedCapeColor: HeroCapeColor = HeroCapeColor.INDIGO
+    val equippedCapeColor: HeroCapeColor = HeroCapeColor.GRAY,
+    val capeEnhanceLevel: Int = 0,
+    val weaponDyeColor: EquipmentDyeColor = EquipmentDyeColor.GRAY,
+    val shieldDyeColor: EquipmentDyeColor = EquipmentDyeColor.GRAY,
+    val necklaceDyeColor: EquipmentDyeColor = EquipmentDyeColor.GRAY,
+    val hatDyeColor: EquipmentDyeColor = EquipmentDyeColor.GRAY
 )
 
 data class PlayerProgress(
@@ -736,7 +794,17 @@ data class PlayerProgress(
     val ownedHatIds: Set<String> = setOf(HeroHat.NONE.id),
     val equippedFaceAccessory: HeroFaceAccessory = HeroFaceAccessory.NONE,
     val ownedFaceAccessoryIds: Set<String> = setOf(HeroFaceAccessory.NONE.id),
-    val equippedCapeColor: HeroCapeColor = HeroCapeColor.INDIGO,
+    val equippedCapeColor: HeroCapeColor = HeroCapeColor.GRAY,
+    val ownedCapeColorIds: Set<String> = setOf(HeroCapeColor.GRAY.id),
+    val capeEnhanceLevel: Int = 0,
+    val weaponDyeColor: EquipmentDyeColor = EquipmentDyeColor.GRAY,
+    val ownedWeaponDyeIds: Set<String> = setOf(EquipmentDyeColor.GRAY.id),
+    val shieldDyeColor: EquipmentDyeColor = EquipmentDyeColor.GRAY,
+    val ownedShieldDyeIds: Set<String> = setOf(EquipmentDyeColor.GRAY.id),
+    val necklaceDyeColor: EquipmentDyeColor = EquipmentDyeColor.GRAY,
+    val ownedNecklaceDyeIds: Set<String> = setOf(EquipmentDyeColor.GRAY.id),
+    val hatDyeColor: EquipmentDyeColor = EquipmentDyeColor.GRAY,
+    val ownedHatDyeIds: Set<String> = setOf(EquipmentDyeColor.GRAY.id),
     val soundEnabled: Boolean = true,
     val selectedSubject: LearningSubject = LearningSubject.MATH,
     val selectedGrade: Int = 1,
@@ -812,13 +880,25 @@ data class PlayerProgress(
     fun nextEnhanceCost(weapon: Weapon): Int =
         weapon.baseEnhanceCost * (weaponEnhanceLevel(weapon.id) + 1)
 
+    val maxCapeEnhanceLevel: Int
+        get() = 5
+
+    val nextCapeEnhanceCost: Int
+        get() = 25 * (capeEnhanceLevel + 1)
+
     val totalAttack: Int
         get() = baseAttack +
             heroEnhanceAttackBonus +
             selectedHero.mythicalBonusAttack +
             effectiveWeaponAttack(equippedWeapon) +
             equippedHat.bonusAttack +
-            equippedFaceAccessory.bonusAttack
+            equippedFaceAccessory.bonusAttack +
+            equippedCapeColor.bonusAttack +
+            capeEnhanceLevel.coerceIn(0, maxCapeEnhanceLevel) * 2 +
+            weaponDyeColor.bonusAttack +
+            shieldDyeColor.bonusAttack +
+            necklaceDyeColor.bonusAttack +
+            hatDyeColor.bonusAttack
 
     val overallAccuracyPercent: Int
         get() = if (totalSolved == 0) 0 else (totalCorrect * 100) / totalSolved

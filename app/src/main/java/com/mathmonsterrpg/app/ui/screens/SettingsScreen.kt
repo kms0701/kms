@@ -359,7 +359,7 @@ fun SettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = "ℹ️ 초등 몬스터 RPG 앱 정보",
+                                text = "ℹ️ 에듀몬스터 앱 정보",
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 14.sp,
                                 color = PrimaryIndigo
@@ -521,7 +521,7 @@ fun SettingsScreen(
                             TextButton(
                                 onClick = {
                                     val summary = buildString {
-                                        appendLine("[초등 몬스터 RPG 피드백·문의 목록]")
+                                        appendLine("[에듀몬스터 피드백·문의 목록]")
                                         feedbackPosts.forEachIndexed { idx, p ->
                                             val status = if (p.isResolved) "확인완료" else "접수됨"
                                             appendLine("${idx + 1}. [${p.category.displayName}/$status] ${p.title} (${p.author}, ${p.createdDate})")
@@ -530,7 +530,7 @@ fun SettingsScreen(
                                     }
                                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                         type = "text/plain"
-                                        putExtra(Intent.EXTRA_SUBJECT, "초등 몬스터 RPG 피드백·문의 모음")
+                                        putExtra(Intent.EXTRA_SUBJECT, "에듀몬스터 피드백·문의 모음")
                                         putExtra(Intent.EXTRA_TEXT, summary)
                                     }
                                     context.startActivity(Intent.createChooser(shareIntent, "피드백·문의 내보내기"))
@@ -690,7 +690,7 @@ fun SettingsScreen(
                                                     type = "text/plain"
                                                     putExtra(
                                                         Intent.EXTRA_SUBJECT,
-                                                        "[초등 몬스터 RPG ${post.category.displayName}] ${post.title}"
+                                                        "[에듀몬스터 ${post.category.displayName}] ${post.title}"
                                                     )
                                                     putExtra(
                                                         Intent.EXTRA_TEXT,

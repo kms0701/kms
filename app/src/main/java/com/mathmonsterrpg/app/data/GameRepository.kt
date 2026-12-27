@@ -71,6 +71,51 @@ class GameRepository(context: Context) {
             }
             if (ownedFaces.isEmpty()) ownedFaces.add(HeroFaceAccessory.NONE.id)
 
+            val ownedCapes = mutableSetOf<String>()
+            val capesArr = json.optJSONArray("ownedCapeColorIds")
+            if (capesArr != null) {
+                for (i in 0 until capesArr.length()) {
+                    ownedCapes.add(capesArr.getString(i))
+                }
+            }
+            ownedCapes.add(HeroCapeColor.GRAY.id)
+
+            val ownedWeaponDyes = mutableSetOf<String>()
+            val weaponDyeArr = json.optJSONArray("ownedWeaponDyeIds")
+            if (weaponDyeArr != null) {
+                for (i in 0 until weaponDyeArr.length()) {
+                    ownedWeaponDyes.add(weaponDyeArr.getString(i))
+                }
+            }
+            ownedWeaponDyes.add(com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY.id)
+
+            val ownedShieldDyes = mutableSetOf<String>()
+            val shieldDyeArr = json.optJSONArray("ownedShieldDyeIds")
+            if (shieldDyeArr != null) {
+                for (i in 0 until shieldDyeArr.length()) {
+                    ownedShieldDyes.add(shieldDyeArr.getString(i))
+                }
+            }
+            ownedShieldDyes.add(com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY.id)
+
+            val ownedNecklaceDyes = mutableSetOf<String>()
+            val necklaceDyeArr = json.optJSONArray("ownedNecklaceDyeIds")
+            if (necklaceDyeArr != null) {
+                for (i in 0 until necklaceDyeArr.length()) {
+                    ownedNecklaceDyes.add(necklaceDyeArr.getString(i))
+                }
+            }
+            ownedNecklaceDyes.add(com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY.id)
+
+            val ownedHatDyes = mutableSetOf<String>()
+            val hatDyeArr = json.optJSONArray("ownedHatDyeIds")
+            if (hatDyeArr != null) {
+                for (i in 0 until hatDyeArr.length()) {
+                    ownedHatDyes.add(hatDyeArr.getString(i))
+                }
+            }
+            ownedHatDyes.add(com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY.id)
+
             val savedRankings = mutableListOf<RankingEntry>()
             val rankArr = json.optJSONArray("savedRankings")
             if (rankArr != null) {
@@ -82,7 +127,7 @@ class GameRepository(context: Context) {
                             hero = HeroCharacter.fromId(r.optString("hero", "cat")),
                             hat = HeroHat.fromId(r.optString("hat", "none")),
                             faceAccessory = HeroFaceAccessory.fromId(r.optString("faceAccessory", "none")),
-                            capeColor = HeroCapeColor.fromId(r.optString("capeColor", "indigo")),
+                            capeColor = HeroCapeColor.fromId(r.optString("capeColor", "gray")),
                             grade = r.optInt("grade", 1),
                             level = r.optInt("level", 1),
                             score = r.optInt("score", 0),
@@ -107,7 +152,12 @@ class GameRepository(context: Context) {
                         equippedWeaponId = item.optString("equippedWeaponId", "wood_sword"),
                         equippedHat = HeroHat.fromId(item.optString("equippedHat", "none")),
                         equippedFaceAccessory = HeroFaceAccessory.fromId(item.optString("equippedFaceAccessory", "none")),
-                        equippedCapeColor = HeroCapeColor.fromId(item.optString("equippedCapeColor", "indigo"))
+                        equippedCapeColor = HeroCapeColor.fromId(item.optString("equippedCapeColor", "gray")),
+                        capeEnhanceLevel = item.optInt("capeEnhanceLevel", 0).coerceIn(0, 5),
+                        weaponDyeColor = com.mathmonsterrpg.app.model.EquipmentDyeColor.fromId(item.optString("weaponDyeColor", "gray")),
+                        shieldDyeColor = com.mathmonsterrpg.app.model.EquipmentDyeColor.fromId(item.optString("shieldDyeColor", "gray")),
+                        necklaceDyeColor = com.mathmonsterrpg.app.model.EquipmentDyeColor.fromId(item.optString("necklaceDyeColor", "gray")),
+                        hatDyeColor = com.mathmonsterrpg.app.model.EquipmentDyeColor.fromId(item.optString("hatDyeColor", "gray"))
                     )
                 }
             }
@@ -130,6 +180,17 @@ class GameRepository(context: Context) {
                 }
             }
 
+            val loadedCape = HeroCapeColor.fromId(json.optString("equippedCapeColor", "gray"))
+            val safeCape = if (loadedCape.id in ownedCapes) loadedCape else HeroCapeColor.GRAY
+            val loadedWeaponDye = com.mathmonsterrpg.app.model.EquipmentDyeColor.fromId(json.optString("weaponDyeColor", "gray"))
+            val safeWeaponDye = if (loadedWeaponDye.id in ownedWeaponDyes) loadedWeaponDye else com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY
+            val loadedShieldDye = com.mathmonsterrpg.app.model.EquipmentDyeColor.fromId(json.optString("shieldDyeColor", "gray"))
+            val safeShieldDye = if (loadedShieldDye.id in ownedShieldDyes) loadedShieldDye else com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY
+            val loadedNecklaceDye = com.mathmonsterrpg.app.model.EquipmentDyeColor.fromId(json.optString("necklaceDyeColor", "gray"))
+            val safeNecklaceDye = if (loadedNecklaceDye.id in ownedNecklaceDyes) loadedNecklaceDye else com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY
+            val loadedHatDye = com.mathmonsterrpg.app.model.EquipmentDyeColor.fromId(json.optString("hatDyeColor", "gray"))
+            val safeHatDye = if (loadedHatDye.id in ownedHatDyes) loadedHatDye else com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY
+
             PlayerProgress(
                 heroName = json.optString("heroName", ""),
                 selectedHero = HeroCharacter.fromId(json.optString("selectedHero", "cat")),
@@ -137,7 +198,17 @@ class GameRepository(context: Context) {
                 ownedHatIds = ownedHats,
                 equippedFaceAccessory = HeroFaceAccessory.fromId(json.optString("equippedFaceAccessory", "none")),
                 ownedFaceAccessoryIds = ownedFaces,
-                equippedCapeColor = HeroCapeColor.fromId(json.optString("equippedCapeColor", "indigo")),
+                equippedCapeColor = safeCape,
+                ownedCapeColorIds = ownedCapes,
+                capeEnhanceLevel = json.optInt("capeEnhanceLevel", 0).coerceIn(0, 5),
+                weaponDyeColor = safeWeaponDye,
+                ownedWeaponDyeIds = ownedWeaponDyes,
+                shieldDyeColor = safeShieldDye,
+                ownedShieldDyeIds = ownedShieldDyes,
+                necklaceDyeColor = safeNecklaceDye,
+                ownedNecklaceDyeIds = ownedNecklaceDyes,
+                hatDyeColor = safeHatDye,
+                ownedHatDyeIds = ownedHatDyes,
                 soundEnabled = json.optBoolean("soundEnabled", true),
                 selectedSubject = com.mathmonsterrpg.app.model.LearningSubject.fromId(json.optString("selectedSubject", "math")),
                 selectedGrade = json.optInt("selectedGrade", 1).coerceIn(1, 6),
@@ -181,6 +252,16 @@ class GameRepository(context: Context) {
             put("equippedFaceAccessory", progress.equippedFaceAccessory.id)
             put("ownedFaceAccessoryIds", JSONArray(progress.ownedFaceAccessoryIds.toList()))
             put("equippedCapeColor", progress.equippedCapeColor.id)
+            put("ownedCapeColorIds", JSONArray(progress.ownedCapeColorIds.toList()))
+            put("capeEnhanceLevel", progress.capeEnhanceLevel)
+            put("weaponDyeColor", progress.weaponDyeColor.id)
+            put("ownedWeaponDyeIds", JSONArray(progress.ownedWeaponDyeIds.toList()))
+            put("shieldDyeColor", progress.shieldDyeColor.id)
+            put("ownedShieldDyeIds", JSONArray(progress.ownedShieldDyeIds.toList()))
+            put("necklaceDyeColor", progress.necklaceDyeColor.id)
+            put("ownedNecklaceDyeIds", JSONArray(progress.ownedNecklaceDyeIds.toList()))
+            put("hatDyeColor", progress.hatDyeColor.id)
+            put("ownedHatDyeIds", JSONArray(progress.ownedHatDyeIds.toList()))
             put("soundEnabled", progress.soundEnabled)
             put("selectedSubject", progress.selectedSubject.id)
             put("selectedGrade", progress.selectedGrade)
@@ -243,6 +324,11 @@ class GameRepository(context: Context) {
                         put("equippedHat", profile.equippedHat.id)
                         put("equippedFaceAccessory", profile.equippedFaceAccessory.id)
                         put("equippedCapeColor", profile.equippedCapeColor.id)
+                        put("capeEnhanceLevel", profile.capeEnhanceLevel)
+                        put("weaponDyeColor", profile.weaponDyeColor.id)
+                        put("shieldDyeColor", profile.shieldDyeColor.id)
+                        put("necklaceDyeColor", profile.necklaceDyeColor.id)
+                        put("hatDyeColor", profile.hatDyeColor.id)
                     })
                 }
             })

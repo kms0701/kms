@@ -1,5 +1,9 @@
 package com.mathmonsterrpg.app.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,6 +31,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -34,8 +39,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,6 +65,8 @@ import com.mathmonsterrpg.app.ui.theme.PrimaryIndigo
 import com.mathmonsterrpg.app.ui.theme.SecondaryAmber
 import com.mathmonsterrpg.app.ui.theme.TextDark
 import com.mathmonsterrpg.app.ui.theme.TextMuted
+import kotlin.math.cos
+import kotlin.math.sin
 
 @Composable
 fun ShopScreen(
@@ -67,7 +80,12 @@ fun ShopScreen(
     onEnhanceWeapon: (Weapon) -> String,
     onBuyOrEquipHat: (HeroHat) -> String,
     onBuyOrEquipFaceAccessory: (HeroFaceAccessory) -> String,
-    onSelectCapeColor: (HeroCapeColor) -> Unit,
+    onBuyOrEquipCapeColor: (HeroCapeColor) -> String,
+    onEnhanceCape: () -> String,
+    onBuyOrEquipWeaponDye: (com.mathmonsterrpg.app.model.EquipmentDyeColor) -> String,
+    onBuyOrEquipShieldDye: (com.mathmonsterrpg.app.model.EquipmentDyeColor) -> String,
+    onBuyOrEquipNecklaceDye: (com.mathmonsterrpg.app.model.EquipmentDyeColor) -> String,
+    onBuyOrEquipHatDye: (com.mathmonsterrpg.app.model.EquipmentDyeColor) -> String,
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableIntStateOf(0) } // 0 = 무기&강화, 1 = 꾸미기, 2 = 창고·합성
@@ -75,9 +93,22 @@ fun ShopScreen(
     var equipTrigger by remember { mutableIntStateOf(0) }
     var surpriseTrigger by remember { mutableIntStateOf(0) }
     var reactionType by remember { mutableIntStateOf(0) }
+    var screenFxTrigger by remember { mutableIntStateOf(0) }
+    var screenFxColor by remember { mutableStateOf(Color(0xFFFACC15)) }
+    var screenFxRainbow by remember { mutableStateOf(false) }
+    var screenFxLabel by remember { mutableStateOf("") }
 
+    fun triggerMakeoverFx(color: Color, label: String, rainbow: Boolean = false) {
+        equipTrigger++
+        screenFxColor = color
+        screenFxRainbow = rainbow
+        screenFxLabel = label
+        screenFxTrigger++
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
@@ -99,15 +130,18 @@ fun ShopScreen(
                     hat = progress.equippedHat,
                     faceAccessory = progress.equippedFaceAccessory,
                     capeColor = progress.equippedCapeColor,
+                    capeEnhanceLevel = progress.capeEnhanceLevel,
+                    weaponDyeColor = progress.weaponDyeColor,
+                    shieldDyeColor = progress.shieldDyeColor,
+                    necklaceDyeColor = progress.necklaceDyeColor,
+                    hatDyeColor = progress.hatDyeColor,
                     equippedWeaponId = progress.equippedWeaponId,
                     equipEffectTrigger = equipTrigger,
                     surpriseTrigger = surpriseTrigger,
                     reactionType = reactionType,
                     size = 76.dp,
                     modifier = Modifier.clickable {
-                        val nextReaction = (0 until com.mathmonsterrpg.app.ui.components.HeroReactions.COUNT)
-                            .filter { it != reactionType }
-                            .random()
+                        val nextReaction = com.mathmonsterrpg.app.ui.components.HeroReactions.nextRandom(reactionType)
                         reactionType = nextReaction
                         surpriseTrigger++
                         onHeroTap(nextReaction)
@@ -442,7 +476,7 @@ fun ShopScreen(
                     contentPadding = PaddingValues(bottom = 24.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    // Cape Color Picker (7 colors)
+                    // Purchasable Cape Color Palette (GRAY default only, 17 vibrant purchasable colors!)
                     item {
                         Card(
                             shape = RoundedCornerShape(18.dp),
@@ -452,54 +486,248 @@ fun ShopScreen(
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Text(
-                                    text = "🧣 망토 색상 (7종 무료 변경)",
-                                    fontWeight = FontWeight.Bold,
+                                    text = "🎨 망토 색상 아이템 (${progress.ownedCapeColorIds.size}/${HeroCapeColor.entries.size} 보유)",
+                                    fontWeight = FontWeight.ExtraBold,
                                     fontSize = 15.sp,
                                     color = TextDark
                                 )
+                                Text(
+                                    text = "기본 회색만 무료! 알록달록한 색상을 구매하면 공격력도 올라가고 변신 이펙트가 터져요!",
+                                    fontSize = 11.sp,
+                                    color = TextMuted
+                                )
                                 Spacer(modifier = Modifier.height(10.dp))
                                 LazyRow(
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     items(HeroCapeColor.entries, key = { it.id }) { cape ->
-                                        val selected = progress.equippedCapeColor == cape
+                                        val isOwned = cape.id in progress.ownedCapeColorIds
+                                        val isEquipped = progress.equippedCapeColor == cape
+                                        val isLevelUnlocked = progress.level >= cape.requiredLevel
+                                        val canAfford = progress.gold >= cape.cost
                                         Column(
                                             horizontalAlignment = Alignment.CenterHorizontally,
-                                            modifier = Modifier.clickable {
-                                                onSelectCapeColor(cape)
-                                                equipTrigger++
-                                                message = "${cape.displayName} 망토로 갈아입었어요!"
-                                            }
+                                            modifier = Modifier
+                                                .width(74.dp)
+                                                .clip(RoundedCornerShape(14.dp))
+                                                .background(
+                                                    when {
+                                                        isEquipped -> Color(0xFFEEF2FF)
+                                                        !isLevelUnlocked -> Color(0xFFF1F5F9)
+                                                        else -> Color(0xFFF8FAFC)
+                                                    }
+                                                )
+                                                .border(
+                                                    width = if (isEquipped) 2.dp else 1.dp,
+                                                    color = if (isEquipped) PrimaryIndigo else Color(0xFFE2E8F0),
+                                                    shape = RoundedCornerShape(14.dp)
+                                                )
+                                                .clickable {
+                                                    val res = onBuyOrEquipCapeColor(cape)
+                                                    message = res
+                                                    if (isLevelUnlocked && (isOwned || canAfford)) {
+                                                        triggerMakeoverFx(
+                                                            color = Color(cape.colorHex),
+                                                            label = cape.displayName,
+                                                            rainbow = cape.isRainbow
+                                                        )
+                                                    }
+                                                }
+                                                .padding(vertical = 8.dp, horizontal = 4.dp)
                                         ) {
                                             Box(
                                                 modifier = Modifier
                                                     .size(38.dp)
                                                     .clip(CircleShape)
-                                                    .background(Color(cape.colorHex))
-                                                    .border(
-                                                        width = if (selected) 3.dp else 1.dp,
-                                                        color = if (selected) TextDark else Color.LightGray,
-                                                        shape = CircleShape
+                                                    .then(
+                                                        if (cape.isRainbow) {
+                                                            Modifier.background(
+                                                                Brush.sweepGradient(
+                                                                    listOf(
+                                                                        Color(0xFFEF4444),
+                                                                        Color(0xFFF97316),
+                                                                        Color(0xFFFACC15),
+                                                                        Color(0xFF22C55E),
+                                                                        Color(0xFF38BDF8),
+                                                                        Color(0xFFA855F7),
+                                                                        Color(0xFFEF4444)
+                                                                    )
+                                                                )
+                                                            )
+                                                        } else {
+                                                            Modifier.background(Color(cape.colorHex))
+                                                        }
                                                     )
-                                            )
+                                                    .border(
+                                                        width = if (isEquipped) 3.dp else 1.dp,
+                                                        color = if (isEquipped) TextDark else Color.LightGray,
+                                                        shape = CircleShape
+                                                    ),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                if (!isLevelUnlocked) {
+                                                    Text("🔒", fontSize = 14.sp)
+                                                } else if (isEquipped) {
+                                                    Text("✓", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                                                }
+                                            }
                                             Spacer(modifier = Modifier.height(4.dp))
                                             Text(
                                                 text = cape.displayName.substringAfter(" "),
                                                 fontSize = 11.sp,
-                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                                color = if (selected) PrimaryIndigo else TextMuted
+                                                fontWeight = if (isEquipped) FontWeight.ExtraBold else FontWeight.Bold,
+                                                color = if (isLevelUnlocked) TextDark else TextMuted,
+                                                maxLines = 1
+                                            )
+                                            Text(
+                                                text = when {
+                                                    !isLevelUnlocked -> "Lv.${cape.requiredLevel}"
+                                                    isEquipped -> "착용중"
+                                                    isOwned -> if (cape.bonusAttack > 0) "보유 +${cape.bonusAttack}" else "기본"
+                                                    else -> "${cape.cost}G +${cape.bonusAttack}"
+                                                },
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = when {
+                                                    !isLevelUnlocked -> Color(0xFFDC2626)
+                                                    isEquipped -> AccentEmerald
+                                                    isOwned -> PrimaryIndigo
+                                                    canAfford -> Color(0xFFD97706)
+                                                    else -> TextMuted
+                                                }
                                             )
                                         }
+                                    }
+                                }
+
+                                // 🧣 망토 광택 강화 바 (+0 ~ +5)
+                                Spacer(modifier = Modifier.height(10.dp))
+                                val capeMax = progress.capeEnhanceLevel >= progress.maxCapeEnhanceLevel
+                                val capeCost = progress.nextCapeEnhanceCost
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color(0xFFFFFBEB))
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "✨ 망토 광택 강화 (+${progress.capeEnhanceLevel}/${progress.maxCapeEnhanceLevel})",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color(0xFFB45309)
+                                        )
+                                        Text(
+                                            text = if (capeMax) "황금빛 최고 광택 달성!" else "강화 시 황금 테두리 & 공격력 +2",
+                                            fontSize = 11.sp,
+                                            color = TextMuted
+                                        )
+                                    }
+                                    Button(
+                                        onClick = {
+                                            val canPay = !capeMax && progress.gold >= capeCost
+                                            message = onEnhanceCape()
+                                            if (canPay) {
+                                                triggerMakeoverFx(
+                                                    color = Color(0xFFFACC15),
+                                                    label = "🧣 망토 +${progress.capeEnhanceLevel + 1}강",
+                                                    rainbow = progress.capeEnhanceLevel + 1 >= progress.maxCapeEnhanceLevel
+                                                )
+                                            }
+                                        },
+                                        enabled = !capeMax && progress.gold >= capeCost,
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (capeMax) AccentEmerald else Color(0xFFD97706)
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                    ) {
+                                        Text(
+                                            text = if (capeMax) "MAX" else "✨ ${capeCost}G",
+                                            fontWeight = FontWeight.ExtraBold,
+                                            fontSize = 12.sp
+                                        )
                                     }
                                 }
                             }
                         }
                     }
 
+                    // ⚔️ 검(무기) 색상 염색 강화
+                    item {
+                        EquipmentDyePaletteCard(
+                            title = "⚔️ 검(무기) 색상 염색 강화 (${progress.ownedWeaponDyeIds.size}/${com.mathmonsterrpg.app.model.EquipmentDyeColor.entries.size})",
+                            subtitle = "기본 회색만 무료! 검에 화려한 색과 오라를 입히고 공격력을 높여요!",
+                            equipped = progress.weaponDyeColor,
+                            ownedIds = progress.ownedWeaponDyeIds,
+                            playerLevel = progress.level,
+                            playerGold = progress.gold,
+                            onSelectDye = { dye ->
+                                val ok = progress.level >= dye.requiredLevel && (dye.id in progress.ownedWeaponDyeIds || progress.gold >= dye.cost)
+                                message = onBuyOrEquipWeaponDye(dye)
+                                if (ok) triggerMakeoverFx(Color(dye.colorHex), "⚔️ 검 ${dye.displayName}", dye.isRainbow)
+                            }
+                        )
+                    }
+
+                    // 🛡️ 방패 색상 염색 강화
+                    item {
+                        EquipmentDyePaletteCard(
+                            title = "🛡️ 방패 색상 염색 강화 (${progress.ownedShieldDyeIds.size}/${com.mathmonsterrpg.app.model.EquipmentDyeColor.entries.size})",
+                            subtitle = "기본 회색만 무료! 왼손 방패에 멋진 색을 입히고 전투력을 올려요!",
+                            equipped = progress.shieldDyeColor,
+                            ownedIds = progress.ownedShieldDyeIds,
+                            playerLevel = progress.level,
+                            playerGold = progress.gold,
+                            onSelectDye = { dye ->
+                                val ok = progress.level >= dye.requiredLevel && (dye.id in progress.ownedShieldDyeIds || progress.gold >= dye.cost)
+                                message = onBuyOrEquipShieldDye(dye)
+                                if (ok) triggerMakeoverFx(Color(dye.colorHex), "🛡️ 방패 ${dye.displayName}", dye.isRainbow)
+                            }
+                        )
+                    }
+
+                    // 📿 보석 목걸이 색상 염색 강화
+                    item {
+                        EquipmentDyePaletteCard(
+                            title = "📿 보석 목걸이 염색 강화 (${progress.ownedNecklaceDyeIds.size}/${com.mathmonsterrpg.app.model.EquipmentDyeColor.entries.size})",
+                            subtitle = "기본 회색 진주만 무료! 반짝이는 보석 목걸이 색상을 바꿔요!",
+                            equipped = progress.necklaceDyeColor,
+                            ownedIds = progress.ownedNecklaceDyeIds,
+                            playerLevel = progress.level,
+                            playerGold = progress.gold,
+                            onSelectDye = { dye ->
+                                val ok = progress.level >= dye.requiredLevel && (dye.id in progress.ownedNecklaceDyeIds || progress.gold >= dye.cost)
+                                message = onBuyOrEquipNecklaceDye(dye)
+                                if (ok) triggerMakeoverFx(Color(dye.colorHex), "📿 목걸이 ${dye.displayName}", dye.isRainbow)
+                            }
+                        )
+                    }
+
+                    // 👑 모자 광채 염색 강화
+                    item {
+                        EquipmentDyePaletteCard(
+                            title = "👑 모자 색상 광채 염색 (${progress.ownedHatDyeIds.size}/${com.mathmonsterrpg.app.model.EquipmentDyeColor.entries.size})",
+                            subtitle = "기본 회색만 무료! 모자에 빛나는 컬러 오라를 입히고 공격력을 높여요!",
+                            equipped = progress.hatDyeColor,
+                            ownedIds = progress.ownedHatDyeIds,
+                            playerLevel = progress.level,
+                            playerGold = progress.gold,
+                            onSelectDye = { dye ->
+                                val ok = progress.level >= dye.requiredLevel && (dye.id in progress.ownedHatDyeIds || progress.gold >= dye.cost)
+                                message = onBuyOrEquipHatDye(dye)
+                                if (ok) triggerMakeoverFx(Color(dye.colorHex), "👑 모자 ${dye.displayName}", dye.isRainbow)
+                            }
+                        )
+                    }
+
                     // Face Accessories Header
                     item {
                         Text(
-                            text = "👓 안경 & 얼굴 꾸미기",
+                            text = "👓 안경 & 얼굴 꾸미기 (${HeroFaceAccessory.entries.size}종)",
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 15.sp,
                             color = TextDark,
@@ -529,7 +757,13 @@ fun ShopScreen(
                             canAfford = canAfford,
                             onClick = {
                                 message = onBuyOrEquipFaceAccessory(face)
-                                if (isLevelUnlocked) equipTrigger++
+                                if (isLevelUnlocked && (isOwned || canAfford)) {
+                                    triggerMakeoverFx(
+                                        color = Color(0xFFEC4899),
+                                        label = "${face.emoji} ${face.displayName}",
+                                        rainbow = face == HeroFaceAccessory.RAINBOW_PAINT || face == HeroFaceAccessory.AURORA_AURA
+                                    )
+                                }
                             }
                         )
                     }
@@ -537,7 +771,7 @@ fun ShopScreen(
                     // Hats Header
                     item {
                         Text(
-                            text = "👑 모자 & 머리 장신구",
+                            text = "👑 모자 & 머리 장신구 (${HeroHat.entries.size}종)",
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 15.sp,
                             color = TextDark,
@@ -567,7 +801,13 @@ fun ShopScreen(
                             canAfford = canAfford,
                             onClick = {
                                 message = onBuyOrEquipHat(hat)
-                                if (isLevelUnlocked) equipTrigger++
+                                if (isLevelUnlocked && (isOwned || canAfford)) {
+                                    triggerMakeoverFx(
+                                        color = Color(0xFFFACC15),
+                                        label = "${hat.emoji} ${hat.displayName}",
+                                        rainbow = hat == HeroHat.CAT_BEANIE || hat == HeroHat.GALAXY_TIARA || hat == HeroHat.FLOWER_CROWN
+                                    )
+                                }
                             }
                         )
                     }
@@ -869,6 +1109,162 @@ fun ShopScreen(
             }
         }
     }
+
+    // Full-screen unmistakable Makeover / Customization FX overlay!
+    CustomizationScreenFxOverlay(
+        trigger = screenFxTrigger,
+        accentColor = screenFxColor,
+        isRainbow = screenFxRainbow,
+        label = screenFxLabel
+    )
+    } // end root Box
+}
+
+private val SHOP_RAINBOW_PALETTE = listOf(
+    Color(0xFFEF4444), Color(0xFFF97316), Color(0xFFFACC15),
+    Color(0xFF22C55E), Color(0xFF38BDF8), Color(0xFF6366F1),
+    Color(0xFFA855F7), Color(0xFFEC4899)
+)
+private val SHOP_RAINBOW_BANNER_BRUSH = Brush.horizontalGradient(
+    listOf(Color(0xFFEC4899), Color(0xFFF59E0B), Color(0xFF10B981), Color(0xFF6366F1))
+)
+
+@Composable
+private fun CustomizationScreenFxOverlay(
+    trigger: Int,
+    accentColor: Color,
+    isRainbow: Boolean,
+    label: String
+) {
+    val progress = remember { Animatable(0f) }
+
+    LaunchedEffect(trigger) {
+        if (trigger > 0) {
+            progress.snapTo(0.01f)
+            progress.animateTo(1f, animationSpec = tween(durationMillis = 950, easing = FastOutSlowInEasing))
+            progress.snapTo(0f)
+        }
+    }
+
+    val p = progress.value
+    if (p <= 0f || p >= 1f) return
+
+    val fadeOut = (1f - p).coerceIn(0f, 1f)
+    val flashAlpha = ((1f - p * 2.4f).coerceIn(0f, 1f)) * 0.36f
+    val borderAlpha = fadeOut * 0.85f
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val origin = Offset(w * 0.24f, h * 0.14f)
+
+            // 1. Vibrant screen-wide color flash
+            if (flashAlpha > 0.01f) {
+                if (isRainbow) {
+                    drawRect(
+                        brush = Brush.linearGradient(
+                            colors = SHOP_RAINBOW_PALETTE.map { it.copy(alpha = flashAlpha) }
+                        )
+                    )
+                } else {
+                    drawRect(color = accentColor.copy(alpha = flashAlpha))
+                }
+            }
+
+            // 2. Glowing screen-edge aura frame
+            val borderStroke = w * 0.032f * (0.5f + fadeOut * 0.5f)
+            if (isRainbow) {
+                drawRect(
+                    brush = Brush.sweepGradient(SHOP_RAINBOW_PALETTE.map { it.copy(alpha = borderAlpha) }),
+                    style = Stroke(width = borderStroke)
+                )
+            } else {
+                drawRect(
+                    color = accentColor.copy(alpha = borderAlpha),
+                    style = Stroke(width = borderStroke)
+                )
+            }
+
+            // 3. Three expanding shockwave rings across the entire screen
+            repeat(3) { ringIdx ->
+                val rp = ((p - ringIdx * 0.10f) / 0.85f).coerceIn(0f, 1f)
+                if (rp > 0f && rp < 1f) {
+                    val ringColor = if (isRainbow) SHOP_RAINBOW_PALETTE[(ringIdx * 2) % SHOP_RAINBOW_PALETTE.size] else accentColor
+                    drawCircle(
+                        color = ringColor.copy(alpha = (1f - rp) * 0.72f),
+                        radius = w * (0.12f + rp * 1.15f),
+                        center = origin,
+                        style = Stroke(width = w * 0.022f * (1f - rp * 0.5f))
+                    )
+                }
+            }
+
+            // 4. 28 colorful confetti & star sparkles bursting across the whole screen
+            for (i in 0 until 28) {
+                val angle = ((i * 137.5) % 360.0) * Math.PI / 180.0
+                val speed = 0.35f + (i % 5) * 0.22f
+                val dist = w * speed * p * 1.35f
+                val px = w * 0.5f + (cos(angle) * dist).toFloat()
+                val py = h * 0.24f + (sin(angle) * dist * 0.9f).toFloat() + (p * p * h * 0.22f)
+                val particleColor = if (isRainbow || i % 2 == 0) {
+                    SHOP_RAINBOW_PALETTE[i % SHOP_RAINBOW_PALETTE.size]
+                } else {
+                    accentColor
+                }
+                val r = w * (0.016f + (i % 3) * 0.008f) * (1f - p * 0.35f)
+                drawCircle(
+                    color = particleColor.copy(alpha = fadeOut),
+                    radius = r,
+                    center = Offset(px, py)
+                )
+                if (i % 3 == 0) {
+                    drawLine(
+                        color = Color.White.copy(alpha = fadeOut * 0.9f),
+                        start = Offset(px - r * 1.5f, py),
+                        end = Offset(px + r * 1.5f, py),
+                        strokeWidth = r * 0.45f
+                    )
+                    drawLine(
+                        color = Color.White.copy(alpha = fadeOut * 0.9f),
+                        start = Offset(px, py - r * 1.5f),
+                        end = Offset(px, py + r * 1.5f),
+                        strokeWidth = r * 0.45f
+                    )
+                }
+            }
+        }
+
+        // 5. Floating "✨ 변신 완료!" celebration pill
+        if (label.isNotEmpty()) {
+            val bannerScale = if (p < 0.22f) 0.7f + (p / 0.22f) * 0.38f else 1.08f - ((p - 0.22f) * 0.10f)
+            val bannerAlpha = if (p < 0.70f) 1f else ((1f - p) / 0.30f).coerceIn(0f, 1f)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 92.dp)
+                    .scale(bannerScale)
+                    .alpha(bannerAlpha)
+                    .clip(RoundedCornerShape(24.dp))
+                    .then(
+                        if (isRainbow) {
+                            Modifier.background(SHOP_RAINBOW_BANNER_BRUSH)
+                        } else {
+                            Modifier.background(accentColor)
+                        }
+                    )
+                    .border(2.dp, Color.White, RoundedCornerShape(24.dp))
+                    .padding(horizontal = 20.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    text = "✨ 변신 완료! $label ✨",
+                    color = Color.White,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -1011,5 +1407,125 @@ private fun TabPill(
             fontWeight = FontWeight.Bold,
             fontSize = 13.sp
         )
+    }
+}
+
+@Composable
+private fun EquipmentDyePaletteCard(
+    title: String,
+    subtitle: String,
+    equipped: com.mathmonsterrpg.app.model.EquipmentDyeColor,
+    ownedIds: Set<String>,
+    playerLevel: Int,
+    playerGold: Int,
+    onSelectDye: (com.mathmonsterrpg.app.model.EquipmentDyeColor) -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Text(
+                text = title,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 14.sp,
+                color = TextDark
+            )
+            Text(
+                text = subtitle,
+                fontSize = 11.sp,
+                color = TextMuted
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(com.mathmonsterrpg.app.model.EquipmentDyeColor.entries, key = { it.id }) { dye ->
+                    val isOwned = dye.id in ownedIds
+                    val isEquipped = equipped == dye
+                    val isLevelUnlocked = playerLevel >= dye.requiredLevel
+                    val canAfford = playerGold >= dye.cost
+
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .width(72.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(
+                                when {
+                                    isEquipped -> Color(0xFFEEF2FF)
+                                    !isLevelUnlocked -> Color(0xFFF1F5F9)
+                                    else -> Color(0xFFF8FAFC)
+                                }
+                            )
+                            .border(
+                                width = if (isEquipped) 2.dp else 1.dp,
+                                color = if (isEquipped) PrimaryIndigo else Color(0xFFE2E8F0),
+                                shape = RoundedCornerShape(14.dp)
+                            )
+                            .clickable { onSelectDye(dye) }
+                            .padding(vertical = 8.dp, horizontal = 4.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .then(
+                                    if (dye.isRainbow) {
+                                        Modifier.background(
+                                            Brush.sweepGradient(
+                                                listOf(
+                                                    Color(0xFFEF4444), Color(0xFFFACC15),
+                                                    Color(0xFF22C55E), Color(0xFF38BDF8),
+                                                    Color(0xFFA855F7), Color(0xFFEF4444)
+                                                )
+                                            )
+                                        )
+                                    } else {
+                                        Modifier.background(Color(dye.colorHex))
+                                    }
+                                )
+                                .border(
+                                    width = if (isEquipped) 2.5.dp else 1.dp,
+                                    color = if (isEquipped) TextDark else Color.LightGray,
+                                    shape = CircleShape
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (!isLevelUnlocked) {
+                                Text("🔒", fontSize = 12.sp)
+                            } else if (isEquipped) {
+                                Text("✓", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = dye.displayName.substringAfter(" "),
+                            fontSize = 11.sp,
+                            fontWeight = if (isEquipped) FontWeight.ExtraBold else FontWeight.Bold,
+                            color = if (isLevelUnlocked) TextDark else TextMuted,
+                            maxLines = 1
+                        )
+                        Text(
+                            text = when {
+                                !isLevelUnlocked -> "Lv.${dye.requiredLevel}"
+                                isEquipped -> "장착중"
+                                isOwned -> if (dye.bonusAttack > 0) "보유 +${dye.bonusAttack}" else "기본"
+                                else -> "${dye.cost}G +${dye.bonusAttack}"
+                            },
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = when {
+                                !isLevelUnlocked -> Color(0xFFDC2626)
+                                isEquipped -> AccentEmerald
+                                isOwned -> PrimaryIndigo
+                                canAfford -> Color(0xFFD97706)
+                                else -> TextMuted
+                            }
+                        )
+                    }
+                }
+            }
+        }
     }
 }

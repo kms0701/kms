@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -78,7 +79,37 @@ object HeroReactions {
         val (title, speech) = reactionLines[safeIdx]
         return "$title $speech"
     }
+
+    fun nextRandom(current: Int): Int {
+        val candidate = kotlin.random.Random.nextInt(COUNT - 1)
+        return if (candidate >= current) candidate + 1 else candidate
+    }
 }
+
+private val SURPRISED_REACTION_TYPES = setOf(0, 3, 9, 11, 13, 16, 23)
+private val RAINBOW_CAPE_COLORS = listOf(
+    Color(0xFFEF4444), Color(0xFFF97316), Color(0xFFFACC15),
+    Color(0xFF22C55E), Color(0xFF38BDF8), Color(0xFFA855F7)
+)
+private val RAINBOW_DYE_COLORS = listOf(
+    Color(0xFFEF4444), Color(0xFFFACC15), Color(0xFF22C55E),
+    Color(0xFF38BDF8), Color(0xFFA855F7), Color(0xFFEF4444)
+)
+private val RAINBOW_ARC_COLORS = listOf(
+    Color(0xFFEF4444), Color(0xFFF97316), Color(0xFFFACC15),
+    Color(0xFF22C55E), Color(0xFF38BDF8), Color(0xFF6366F1), Color(0xFFA855F7)
+)
+private val CONFETTI_COLORS = listOf(
+    Color(0xFFEF4444), Color(0xFFFACC15), Color(0xFF22C55E),
+    Color(0xFF38BDF8), Color(0xFFA855F7), Color(0xFFEC4899)
+)
+private val HEART_FX_COLORS = listOf(Color(0xFFEC4899), Color(0xFFF43F5E), Color(0xFFF472B6))
+private val BLOOM_COLORS = listOf(
+    Color(0xFFF472B6), Color(0xFFFACC15), Color(0xFF38BDF8),
+    Color(0xFFA855F7), Color(0xFFFB7185)
+)
+private val BEANIE_COLORS = listOf(Color(0xFFEC4899), Color(0xFFFACC15), Color(0xFF38BDF8))
+private val TIARA_COLORS = listOf(Color(0xFF38BDF8), Color(0xFFA855F7), Color(0xFFEC4899))
 
 @Composable
 fun HeroAvatar(
@@ -87,7 +118,12 @@ fun HeroAvatar(
     size: Dp = 84.dp,
     hat: HeroHat = HeroHat.NONE,
     faceAccessory: HeroFaceAccessory = HeroFaceAccessory.NONE,
-    capeColor: HeroCapeColor = HeroCapeColor.INDIGO,
+    capeColor: HeroCapeColor = HeroCapeColor.GRAY,
+    capeEnhanceLevel: Int = 0,
+    weaponDyeColor: com.mathmonsterrpg.app.model.EquipmentDyeColor = com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY,
+    shieldDyeColor: com.mathmonsterrpg.app.model.EquipmentDyeColor = com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY,
+    necklaceDyeColor: com.mathmonsterrpg.app.model.EquipmentDyeColor = com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY,
+    hatDyeColor: com.mathmonsterrpg.app.model.EquipmentDyeColor = com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY,
     equippedWeaponId: String = "wood_sword",
     equipEffectTrigger: Int = 0,
     surpriseTrigger: Int = 0,
@@ -148,7 +184,7 @@ fun HeroAvatar(
         if (surpriseTrigger > 0) {
             val type = ((reactionType % HeroReactions.COUNT) + HeroReactions.COUNT) % HeroReactions.COUNT
             activeReactionType = type
-            isSurprised = type in setOf(0, 3, 9, 11, 13, 16, 23)
+            isSurprised = type in SURPRISED_REACTION_TYPES
 
             // Reset transform before starting new choreography
             equipRotation.snapTo(0f)
@@ -427,13 +463,41 @@ fun HeroAvatar(
             size = Size(w * 0.52f, h * 0.09f)
         )
 
-        // Hero cape / scarf
-        drawRoundRect(
-            color = cape,
-            topLeft = Offset(cx - w * 0.22f, cy + h * 0.14f),
-            size = Size(w * 0.44f, h * 0.20f),
-            cornerRadius = CornerRadius(w * 0.12f)
-        )
+        // Hero cape / scarf (supports Rainbow Prism gradient!)
+        if (capeColor.isRainbow) {
+            drawRoundRect(
+                brush = Brush.horizontalGradient(
+                    colors = RAINBOW_CAPE_COLORS,
+                    startX = cx - w * 0.22f,
+                    endX = cx + w * 0.22f
+                ),
+                topLeft = Offset(cx - w * 0.22f, cy + h * 0.14f),
+                size = Size(w * 0.44f, h * 0.20f),
+                cornerRadius = CornerRadius(w * 0.12f)
+            )
+        } else {
+            drawRoundRect(
+                color = cape,
+                topLeft = Offset(cx - w * 0.22f, cy + h * 0.14f),
+                size = Size(w * 0.44f, h * 0.20f),
+                cornerRadius = CornerRadius(w * 0.12f)
+            )
+        }
+        // Cape enhancement golden trim & aura
+        if (capeEnhanceLevel > 0) {
+            val auraAlpha = (0.35f + capeEnhanceLevel * 0.12f).coerceAtMost(0.95f)
+            drawRoundRect(
+                color = Color(0xFFFACC15).copy(alpha = auraAlpha),
+                topLeft = Offset(cx - w * 0.22f, cy + h * 0.14f),
+                size = Size(w * 0.44f, h * 0.20f),
+                cornerRadius = CornerRadius(w * 0.12f),
+                style = Stroke(width = w * (0.018f + capeEnhanceLevel * 0.004f))
+            )
+            if (capeEnhanceLevel >= 3) {
+                drawCircle(Color(0xFFFDE047), w * 0.022f, Offset(cx - w * 0.16f, cy + h * 0.29f))
+                drawCircle(Color(0xFFFDE047), w * 0.022f, Offset(cx + w * 0.16f, cy + h * 0.29f))
+            }
+        }
 
         when (hero.species) {
             HeroSpecies.CAT -> {
@@ -1203,6 +1267,104 @@ fun HeroAvatar(
                 drawPath(diamond, Color(0xFFFACC15), style = Stroke(width = w * 0.018f))
                 drawCircle(Color.White, w * 0.016f, Offset(gx - w * 0.01f, gy - h * 0.015f))
             }
+
+            HeroFaceAccessory.BLUSH_SPARKLE -> {
+                drawOval(
+                    color = Color(0xFFFB7185).copy(alpha = 0.55f),
+                    topLeft = Offset(cx - w * 0.22f, cy + h * 0.02f),
+                    size = Size(w * 0.12f, h * 0.065f)
+                )
+                drawOval(
+                    color = Color(0xFFFB7185).copy(alpha = 0.55f),
+                    topLeft = Offset(cx + w * 0.10f, cy + h * 0.02f),
+                    size = Size(w * 0.12f, h * 0.065f)
+                )
+                drawCircle(Color.White, w * 0.018f, Offset(cx - w * 0.18f, cy + h * 0.04f))
+                drawCircle(Color.White, w * 0.018f, Offset(cx + w * 0.18f, cy + h * 0.04f))
+            }
+
+            HeroFaceAccessory.CAT_WHISKERS -> {
+                val wc = Color(0xFFF472B6)
+                for (i in -1..1) {
+                    val dy = i * h * 0.028f
+                    drawLine(wc, Offset(cx - w * 0.12f, cy + h * 0.05f + dy), Offset(cx - w * 0.28f, cy + h * 0.03f + dy * 1.4f), strokeWidth = w * 0.018f, cap = StrokeCap.Round)
+                    drawLine(wc, Offset(cx + w * 0.12f, cy + h * 0.05f + dy), Offset(cx + w * 0.28f, cy + h * 0.03f + dy * 1.4f), strokeWidth = w * 0.018f, cap = StrokeCap.Round)
+                }
+            }
+
+            HeroFaceAccessory.BAND_AID -> {
+                drawRoundRect(
+                    color = Color(0xFFFDE68A),
+                    topLeft = Offset(cx + w * 0.09f, cy + h * 0.02f),
+                    size = Size(w * 0.13f, h * 0.055f),
+                    cornerRadius = CornerRadius(w * 0.025f)
+                )
+                drawRoundRect(
+                    color = Color(0xFFF59E0B),
+                    topLeft = Offset(cx + w * 0.09f, cy + h * 0.02f),
+                    size = Size(w * 0.13f, h * 0.055f),
+                    cornerRadius = CornerRadius(w * 0.025f),
+                    style = Stroke(width = w * 0.012f)
+                )
+                drawCircle(Color(0xFFD97706), w * 0.008f, Offset(cx + w * 0.13f, cy + h * 0.047f))
+                drawCircle(Color(0xFFD97706), w * 0.008f, Offset(cx + w * 0.18f, cy + h * 0.047f))
+            }
+
+            HeroFaceAccessory.STAR_GLASSES -> {
+                listOf(cx - eyeSpread, cx + eyeSpread).forEach { sx ->
+                    val star = Path().apply {
+                        moveTo(sx, eyeY - h * 0.08f)
+                        lineTo(sx + w * 0.03f, eyeY - h * 0.02f)
+                        lineTo(sx + w * 0.09f, eyeY - h * 0.01f)
+                        lineTo(sx + w * 0.04f, eyeY + h * 0.03f)
+                        lineTo(sx + w * 0.06f, eyeY + h * 0.08f)
+                        lineTo(sx, eyeY + h * 0.045f)
+                        lineTo(sx - w * 0.06f, eyeY + h * 0.08f)
+                        lineTo(sx - w * 0.04f, eyeY + h * 0.03f)
+                        lineTo(sx - w * 0.09f, eyeY - h * 0.01f)
+                        lineTo(sx - w * 0.03f, eyeY - h * 0.02f)
+                        close()
+                    }
+                    drawPath(star, Color(0xFFFACC15))
+                    drawPath(star, Color(0xFFEC4899), style = Stroke(width = w * 0.018f))
+                }
+                drawLine(Color(0xFFEC4899), Offset(cx - w * 0.04f, eyeY), Offset(cx + w * 0.04f, eyeY), strokeWidth = w * 0.022f)
+            }
+
+            HeroFaceAccessory.BUTTERFLY_MASK -> {
+                val leftWing = Path().apply {
+                    moveTo(cx, eyeY)
+                    lineTo(cx - w * 0.24f, eyeY - h * 0.09f)
+                    lineTo(cx - w * 0.22f, eyeY + h * 0.07f)
+                    close()
+                }
+                val rightWing = Path().apply {
+                    moveTo(cx, eyeY)
+                    lineTo(cx + w * 0.24f, eyeY - h * 0.09f)
+                    lineTo(cx + w * 0.22f, eyeY + h * 0.07f)
+                    close()
+                }
+                drawPath(leftWing, Color(0xFFA855F7).copy(alpha = 0.78f))
+                drawPath(rightWing, Color(0xFFA855F7).copy(alpha = 0.78f))
+                drawCircle(Color(0xFF38BDF8), w * 0.025f, Offset(cx - w * 0.16f, eyeY - h * 0.02f))
+                drawCircle(Color(0xFF38BDF8), w * 0.025f, Offset(cx + w * 0.16f, eyeY - h * 0.02f))
+                drawCircle(Color(0xFFFACC15), w * 0.022f, Offset(cx, eyeY))
+            }
+
+            HeroFaceAccessory.AURORA_AURA -> {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0xFF38BDF8).copy(alpha = 0.45f), Color(0xFFA855F7).copy(alpha = 0.25f), Color.Transparent),
+                        center = Offset(cx, eyeY),
+                        radius = w * 0.34f
+                    ),
+                    radius = w * 0.34f,
+                    center = Offset(cx, eyeY)
+                )
+                drawCircle(Color(0xFF67E8F9), w * 0.026f, Offset(cx - w * 0.20f, eyeY - h * 0.06f))
+                drawCircle(Color(0xFFF472B6), w * 0.024f, Offset(cx + w * 0.21f, eyeY - h * 0.05f))
+                drawCircle(Color(0xFFFDE047), w * 0.022f, Offset(cx, eyeY - h * 0.12f))
+            }
         }
 
         // Hat / Head Accessory overlay!
@@ -1407,6 +1569,126 @@ fun HeroAvatar(
                     style = Stroke(width = w * 0.028f, cap = StrokeCap.Round)
                 )
             }
+
+            HeroHat.CAT_BEANIE -> {
+                drawArc(
+                    brush = Brush.horizontalGradient(
+                        BEANIE_COLORS,
+                        startX = cx - w * 0.24f,
+                        endX = cx + w * 0.24f
+                    ),
+                    startAngle = 180f,
+                    sweepAngle = 180f,
+                    useCenter = true,
+                    topLeft = Offset(cx - w * 0.24f, topY - h * 0.14f),
+                    size = Size(w * 0.48f, h * 0.28f)
+                )
+                drawRoundRect(
+                    color = Color(0xFFFFFFFF),
+                    topLeft = Offset(cx - w * 0.25f, topY - h * 0.02f),
+                    size = Size(w * 0.50f, h * 0.06f),
+                    cornerRadius = CornerRadius(w * 0.03f)
+                )
+                drawCircle(Color(0xFFF472B6), w * 0.055f, Offset(cx, topY - h * 0.15f))
+            }
+
+            HeroHat.PARTY_HAT -> {
+                val cone = Path().apply {
+                    moveTo(cx, topY - h * 0.24f)
+                    lineTo(cx - w * 0.15f, topY + h * 0.02f)
+                    lineTo(cx + w * 0.15f, topY + h * 0.02f)
+                    close()
+                }
+                drawPath(cone, Color(0xFFEC4899))
+                drawLine(Color(0xFFFACC15), Offset(cx - w * 0.09f, topY - h * 0.08f), Offset(cx + w * 0.11f, topY - h * 0.04f), strokeWidth = w * 0.025f, cap = StrokeCap.Round)
+                drawLine(Color(0xFF38BDF8), Offset(cx - w * 0.05f, topY - h * 0.15f), Offset(cx + w * 0.07f, topY - h * 0.12f), strokeWidth = w * 0.025f, cap = StrokeCap.Round)
+                drawCircle(Color(0xFFFDE047), w * 0.042f, Offset(cx, topY - h * 0.25f))
+            }
+
+            HeroHat.VIKING_HELMET -> {
+                drawArc(
+                    color = Color(0xFF94A3B8),
+                    startAngle = 180f,
+                    sweepAngle = 180f,
+                    useCenter = true,
+                    topLeft = Offset(cx - w * 0.23f, topY - h * 0.14f),
+                    size = Size(w * 0.46f, h * 0.28f)
+                )
+                drawRoundRect(Color(0xFFF59E0B), Offset(cx - w * 0.24f, topY - h * 0.02f), Size(w * 0.48f, h * 0.05f), CornerRadius(w * 0.02f))
+                val leftHorn = Path().apply {
+                    moveTo(cx - w * 0.20f, topY - h * 0.04f)
+                    lineTo(cx - w * 0.34f, topY - h * 0.18f)
+                    lineTo(cx - w * 0.16f, topY - h * 0.10f)
+                    close()
+                }
+                val rightHorn = Path().apply {
+                    moveTo(cx + w * 0.20f, topY - h * 0.04f)
+                    lineTo(cx + w * 0.34f, topY - h * 0.18f)
+                    lineTo(cx + w * 0.16f, topY - h * 0.10f)
+                    close()
+                }
+                drawPath(leftHorn, Color(0xFFFEF3C7))
+                drawPath(rightHorn, Color(0xFFFEF3C7))
+            }
+
+            HeroHat.FLOWER_CROWN -> {
+                drawArc(
+                    color = Color(0xFF22C55E),
+                    startAngle = 190f,
+                    sweepAngle = 160f,
+                    useCenter = false,
+                    topLeft = Offset(cx - w * 0.24f, topY - h * 0.06f),
+                    size = Size(w * 0.48f, h * 0.14f),
+                    style = Stroke(width = w * 0.032f, cap = StrokeCap.Round)
+                )
+                BLOOM_COLORS.forEachIndexed { idx, col ->
+                    val bx = cx - w * 0.18f + idx * w * 0.09f
+                    val by = topY - h * 0.02f - (if (idx == 2) h * 0.035f else if (idx == 1 || idx == 3) h * 0.02f else 0f)
+                    drawCircle(col, w * 0.042f, Offset(bx, by))
+                    drawCircle(Color.White, w * 0.015f, Offset(bx, by))
+                }
+            }
+
+            HeroHat.DEVIL_HORNS -> {
+                val leftH = Path().apply {
+                    moveTo(cx - w * 0.16f, topY + h * 0.01f)
+                    lineTo(cx - w * 0.22f, topY - h * 0.18f)
+                    lineTo(cx - w * 0.06f, topY - h * 0.03f)
+                    close()
+                }
+                val rightH = Path().apply {
+                    moveTo(cx + w * 0.16f, topY + h * 0.01f)
+                    lineTo(cx + w * 0.22f, topY - h * 0.18f)
+                    lineTo(cx + w * 0.06f, topY - h * 0.03f)
+                    close()
+                }
+                drawPath(leftH, Color(0xFFDC2626))
+                drawPath(rightH, Color(0xFFDC2626))
+            }
+
+            HeroHat.GALAXY_TIARA -> {
+                val tiara = Path().apply {
+                    moveTo(cx - w * 0.20f, topY + h * 0.01f)
+                    lineTo(cx - w * 0.14f, topY - h * 0.12f)
+                    lineTo(cx - w * 0.06f, topY - h * 0.06f)
+                    lineTo(cx, topY - h * 0.21f)
+                    lineTo(cx + w * 0.06f, topY - h * 0.06f)
+                    lineTo(cx + w * 0.14f, topY - h * 0.12f)
+                    lineTo(cx + w * 0.20f, topY + h * 0.01f)
+                    close()
+                }
+                drawPath(
+                    tiara,
+                    Brush.horizontalGradient(
+                        TIARA_COLORS,
+                        startX = cx - w * 0.20f,
+                        endX = cx + w * 0.20f
+                    )
+                )
+                drawCircle(Color.White, w * 0.032f, Offset(cx, topY - h * 0.11f))
+                drawCircle(Color(0xFFFDE047), w * 0.022f, Offset(cx - w * 0.11f, topY - h * 0.05f))
+                drawCircle(Color(0xFFFDE047), w * 0.022f, Offset(cx + w * 0.11f, topY - h * 0.05f))
+            }
         }
 
         // Equipped Weapon rendered on the right side (swings forward when attacking!)
@@ -1487,6 +1769,109 @@ fun HeroAvatar(
             }
         }
 
+        // ⚔️ Weapon Dye Aura / Blade Color Enhancement overlay
+        if (weaponDyeColor != com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY) {
+            if (weaponDyeColor.isRainbow) {
+                drawLine(
+                    brush = Brush.verticalGradient(
+                        RAINBOW_DYE_COLORS,
+                        startY = wy - h * 0.28f,
+                        endY = wy + h * 0.12f
+                    ),
+                    start = Offset(wx, wy + h * 0.12f),
+                    end = Offset(wx + w * 0.08f, wy - h * 0.28f),
+                    strokeWidth = w * 0.095f,
+                    cap = StrokeCap.Round
+                )
+            } else {
+                val wDye = Color(weaponDyeColor.colorHex)
+                drawLine(
+                    color = wDye.copy(alpha = 0.50f),
+                    start = Offset(wx, wy + h * 0.12f),
+                    end = Offset(wx + w * 0.08f, wy - h * 0.28f),
+                    strokeWidth = w * 0.115f,
+                    cap = StrokeCap.Round
+                )
+                drawLine(
+                    color = wDye.copy(alpha = 0.88f),
+                    start = Offset(wx, wy + h * 0.10f),
+                    end = Offset(wx + w * 0.075f, wy - h * 0.25f),
+                    strokeWidth = w * 0.048f,
+                    cap = StrokeCap.Round
+                )
+            }
+        }
+
+        // 🛡️ Knight Shield on the left side (colored with shieldDyeColor!)
+        val sx = cx - w * 0.32f
+        val sy = cy + h * 0.14f
+        val shieldPath = Path().apply {
+            moveTo(sx - w * 0.095f, sy - h * 0.09f)
+            lineTo(sx + w * 0.095f, sy - h * 0.09f)
+            lineTo(sx + w * 0.095f, sy + h * 0.03f)
+            lineTo(sx, sy + h * 0.13f)
+            lineTo(sx - w * 0.095f, sy + h * 0.03f)
+            close()
+        }
+        if (shieldDyeColor.isRainbow) {
+            drawPath(
+                shieldPath,
+                Brush.linearGradient(
+                    RAINBOW_DYE_COLORS,
+                    start = Offset(sx - w * 0.1f, sy - h * 0.1f),
+                    end = Offset(sx + w * 0.1f, sy + h * 0.13f)
+                )
+            )
+        } else {
+            drawPath(shieldPath, Color(shieldDyeColor.colorHex))
+        }
+        drawPath(shieldPath, Color(0xFFF8FAFC), style = Stroke(width = w * 0.022f))
+        drawCircle(Color(0xFFFDE047), w * 0.028f, Offset(sx, sy))
+
+        // 📿 Gem Pendant Necklace around the neck (colored with necklaceDyeColor!)
+        val neckY = cy + h * 0.17f
+        drawArc(
+            color = Color(0xFFFACC15),
+            startAngle = 20f,
+            sweepAngle = 140f,
+            useCenter = false,
+            topLeft = Offset(cx - w * 0.14f, neckY - h * 0.04f),
+            size = Size(w * 0.28f, h * 0.10f),
+            style = Stroke(width = w * 0.022f, cap = StrokeCap.Round)
+        )
+        val gemCenter = Offset(cx, neckY + h * 0.06f)
+        if (necklaceDyeColor.isRainbow) {
+            drawCircle(
+                brush = Brush.sweepGradient(RAINBOW_DYE_COLORS, center = gemCenter),
+                radius = w * 0.044f,
+                center = gemCenter
+            )
+        } else {
+            drawCircle(Color(necklaceDyeColor.colorHex), w * 0.042f, gemCenter)
+        }
+        drawCircle(Color.White, w * 0.015f, Offset(gemCenter.x - w * 0.012f, gemCenter.y - h * 0.012f))
+
+        // 👑 Hat Dye Aura / Shimmer Accent when hatDyeColor != GRAY
+        if (hatDyeColor != com.mathmonsterrpg.app.model.EquipmentDyeColor.GRAY) {
+            val hatAuraCenter = Offset(cx, topY - h * 0.06f)
+            if (hatDyeColor.isRainbow) {
+                drawCircle(
+                    brush = Brush.sweepGradient(RAINBOW_DYE_COLORS, center = hatAuraCenter),
+                    radius = w * 0.17f,
+                    center = hatAuraCenter,
+                    style = Stroke(width = w * 0.022f)
+                )
+            } else {
+                drawCircle(
+                    color = Color(hatDyeColor.colorHex).copy(alpha = 0.65f),
+                    radius = w * 0.16f,
+                    center = hatAuraCenter,
+                    style = Stroke(width = w * 0.022f)
+                )
+            }
+            drawCircle(Color.White, w * 0.020f, Offset(cx + w * 0.13f, topY - h * 0.12f))
+        }
+
         } // end withTransform
 
         // Golden sparkle burst & aura ring when equipping a new item!
@@ -1531,13 +1916,12 @@ fun HeroAvatar(
                     }
                 }
                 5, 7 -> { // 하트 뿅뿅 & 부끄부끄 핑크 파티클
-                    val heartColors = listOf(Color(0xFFEC4899), Color(0xFFF43F5E), Color(0xFFF472B6))
                     for (i in 0 until 6) {
                         val angle = (i * 60.0 - 90.0) * Math.PI / 180.0
                         val dist = w * (0.18f + rp * 0.30f)
                         val hx = center.x + (cos(angle) * dist).toFloat()
                         val hy = center.y + (sin(angle) * dist).toFloat() - rp * h * 0.12f
-                        val hc = heartColors[i % heartColors.size].copy(alpha = alpha)
+                        val hc = HEART_FX_COLORS[i % HEART_FX_COLORS.size].copy(alpha = alpha)
                         val r = w * 0.034f
                         drawCircle(hc, r, Offset(hx - r * 0.6f, hy))
                         drawCircle(hc, r, Offset(hx + r * 0.6f, hy))
@@ -1560,11 +1944,7 @@ fun HeroAvatar(
                     }
                 }
                 15 -> { // 무지개 아치!
-                    val rainbow = listOf(
-                        Color(0xFFEF4444), Color(0xFFF97316), Color(0xFFFACC15),
-                        Color(0xFF22C55E), Color(0xFF38BDF8), Color(0xFF6366F1), Color(0xFFA855F7)
-                    )
-                    rainbow.forEachIndexed { idx, col ->
+                    RAINBOW_ARC_COLORS.forEachIndexed { idx, col ->
                         val inset = w * (0.04f + idx * 0.032f)
                         drawArc(
                             color = col.copy(alpha = alpha * 0.85f),
@@ -1578,17 +1958,13 @@ fun HeroAvatar(
                     }
                 }
                 14, 2, 19, 20 -> { // 폭죽/댄스/노래/황금행진 컬러풀 콘페티
-                    val confetti = listOf(
-                        Color(0xFFEF4444), Color(0xFFFACC15), Color(0xFF22C55E),
-                        Color(0xFF38BDF8), Color(0xFFA855F7), Color(0xFFEC4899)
-                    )
                     for (i in 0 until 12) {
                         val angle = (i * 30.0 + rp * 45.0) * Math.PI / 180.0
                         val dist = w * (0.14f + rp * 0.36f)
                         val px = center.x + (cos(angle) * dist).toFloat()
                         val py = center.y + (sin(angle) * dist).toFloat()
                         drawCircle(
-                            color = confetti[i % confetti.size].copy(alpha = alpha),
+                            color = CONFETTI_COLORS[i % CONFETTI_COLORS.size].copy(alpha = alpha),
                             radius = w * (0.038f * (1f - rp * 0.35f)),
                             center = Offset(px, py)
                         )
