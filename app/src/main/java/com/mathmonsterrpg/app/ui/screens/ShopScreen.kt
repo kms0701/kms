@@ -59,6 +59,7 @@ fun ShopScreen(
     progress: PlayerProgress,
     onSelectHero: (HeroCharacter) -> Unit,
     onHeroTap: () -> Unit,
+    onEnhanceHero: () -> String,
     onBuyPotion: () -> String,
     onBuyOrEquipWeapon: (Weapon) -> String,
     onEnhanceWeapon: (Weapon) -> String,
@@ -107,17 +108,18 @@ fun ShopScreen(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
+                    val enhBadge = if (progress.heroEnhanceLevel > 0) " ⚡+${progress.heroEnhanceLevel}" else ""
                     Text(
-                        text = "Lv.${progress.level} ${progress.displayHeroName}",
+                        text = "Lv.${progress.level} ${progress.displayHeroName}$enhBadge",
                         color = Color.White,
-                        fontSize = 17.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        "공격력 ${progress.totalAttack} • 🧪 포션 ${progress.potionCount}개",
+                        "${progress.heroEnhanceTitle} • 공격력 ${progress.totalAttack} • ❤️${progress.heroMaxHearts}",
                         color = Color(0xFFE0E7FF),
-                        fontSize = 12.sp
+                        fontSize = 11.sp
                     )
                 }
                 Text(
@@ -175,6 +177,60 @@ fun ShopScreen(
                     contentPadding = PaddingValues(bottom = 24.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
+                    // Character Enhancement Card (캐릭터 강화: 공격력 +4, +5강 하트 4개, +10강 하트 5개)
+                    item {
+                        val isMaxHeroEnh = progress.heroEnhanceLevel >= progress.maxHeroEnhanceLevel
+                        val canAffordHeroEnh = progress.gold >= progress.nextHeroEnhanceCost
+                        Card(
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFEF3C7)),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("⚡", fontSize = 30.sp)
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "캐릭터 강화 (${progress.displayHeroName} +${progress.heroEnhanceLevel}/${progress.maxHeroEnhanceLevel})",
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 14.sp,
+                                        color = Color(0xFF92400E)
+                                    )
+                                    Text(
+                                        text = "1강당 공격력 +4 (현재 +${progress.heroEnhanceAttackBonus}) • +5강 ❤️4 / +10강 ❤️5",
+                                        fontSize = 11.sp,
+                                        color = Color(0xFFB45309)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Button(
+                                    onClick = {
+                                        message = onEnhanceHero()
+                                        equipTrigger++
+                                    },
+                                    enabled = !isMaxHeroEnh && canAffordHeroEnh,
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (isMaxHeroEnh) AccentEmerald else Color(0xFFD97706)
+                                    ),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                                ) {
+                                    Text(
+                                        text = if (isMaxHeroEnh) "✨ MAX" else "${progress.nextHeroEnhanceCost}G",
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     // Heart Potion Consumable Card
                     item {
                         Card(

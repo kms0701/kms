@@ -189,6 +189,7 @@ fun HomeScreen(
                                     HeroSpecies.CAT -> "야옹! 깜짝이야! 🙀"
                                     HeroSpecies.DOG -> "멍! 깜짝 놀랐잖아! 😲"
                                     HeroSpecies.RABBIT -> "앗! 귀가 쫑긋! 깜짝이야! 😮"
+                                    HeroSpecies.SPECIAL -> "와앗! 깜짝이야! ✨"
                                 }
                                 heroSpeechBubble = "$reaction 나는 '${progress.displayHeroName}'! ${progress.selectedHero.subtitle}!"
                             }
@@ -363,7 +364,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "🎯 과목 몬스터 선택 (7개 영역)",
+                        text = "🎯 과목 몬스터 선택 (8개 영역)",
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
                         color = TextDark
@@ -376,7 +377,7 @@ fun HomeScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                val subjectRows = LearningSubject.entries.chunked(3)
+                val subjectRows = LearningSubject.entries.chunked(4)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     subjectRows.forEach { rowItems ->
                         Row(
@@ -695,12 +696,12 @@ private fun StatChip(label: String, value: String) {
 
 private fun gradeCurriculumSummary(subject: LearningSubject, grade: Int): String = when (subject) {
     LearningSubject.MATH -> when (grade) {
-        1 -> "1학년 수학: 한 자리 덧셈·뺄셈, 합 18 이하 기초 연산"
-        2 -> "2학년 수학: 두 자리 덧셈·뺄셈(100 이하), 구구단(2~9단)"
-        3 -> "3학년 수학: 세 자리 덧셈·뺄셈, 나눗셈 기초, 두 자리×한 자리"
-        4 -> "4학년 수학: 두 자리×두 자리, 큰 수 나눗셈, 소수 덧셈·뺄셈"
-        5 -> "5학년 수학: 괄호·사칙 혼합 계산, 최대공약수·최소공배수"
-        else -> "6학년 수학: 백분율(%), 비례식, □ 구하기 기초 방정식"
+        1 -> "1학년 수학: 기초 덧셈·뺄셈 + 서술형 문장제 + 시계(정각·30분)·기초 도형"
+        2 -> "2학년 수학: 두 자리 연산·구구단 + 서술형 + 시계(몇 분 후)·다각형"
+        3 -> "3학년 수학: 세 자리 연산·나눗셈·분수 + 서술형 + 시간 덧셈·원/직각 도형"
+        4 -> "4학년 수학: 큰 수 곱·나눗셈·소수 + 서술형 + 시계 각도·삼각형/사각형 내각"
+        5 -> "5학년 수학: 혼합 계산·약수/배수 + 서술형 + 시간·다각형 넓이·직육면체"
+        else -> "6학년 수학: 백분율·비례식·방정식 + 서술형 + 속력/시차·원의 넓이·부피"
     }
     LearningSubject.SCIENCE -> when (grade) {
         1 -> "1학년 과학: 식물·태양·계절·얼음 등 기초 자연 관찰"
@@ -748,5 +749,13 @@ private fun gradeCurriculumSummary(subject: LearningSubject, grade: Int): String
         4 -> "4학년 역사·인물: 태조·정약용·김홍도·링컨·간디·만델라 등 조선·세계 인물"
         5 -> "5학년 역사·인물: 고조선~조선 후기 한국사(발해·팔만대장경·직지·임진왜란·실학)"
         else -> "6학년 역사·인물: 대한제국·독립운동·민주화 운동 + 르네상스·산업·프랑스 혁명"
+    }
+    LearningSubject.KOREAN -> when (grade) {
+        1 -> "1학년 국어·속담: 낱말·받침·흉내 내는 말·반대말·기초 맞춤법"
+        2 -> "2학년 국어·속담: 비슷한 말·높임말·기초 속담(티끌 모아 태산 등)"
+        3 -> "3학년 국어·속담: 헷갈리는 맞춤법(금세·오랜만에)·띄어쓰기·속담"
+        4 -> "4학년 국어·속담: 관용 표현(발이 넓다·손이 크다)·되/돼·안/않 맞춤법"
+        5 -> "5학년 국어·속담: 직유·은유·의인법, 주어·서술어, 로서/로써, 심화 속담"
+        else -> "6학년 국어·속담: 논설문·반어/역설법, 부치다/붙이다, 고급 속담·관용구"
     }
 }

@@ -10,6 +10,7 @@ import com.mathmonsterrpg.app.engine.CapitalProblemGenerator
 import com.mathmonsterrpg.app.engine.EnglishProblemGenerator
 import com.mathmonsterrpg.app.engine.HanjaProblemGenerator
 import com.mathmonsterrpg.app.engine.HistoryProblemGenerator
+import com.mathmonsterrpg.app.engine.KoreanProblemGenerator
 import com.mathmonsterrpg.app.engine.MathProblemGenerator
 import com.mathmonsterrpg.app.engine.ScienceProblemGenerator
 import com.mathmonsterrpg.app.model.BattleResult
@@ -55,6 +56,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val animalGenerator = AnimalProblemGenerator()
     private val capitalGenerator = CapitalProblemGenerator()
     private val historyGenerator = HistoryProblemGenerator()
+    private val koreanGenerator = KoreanProblemGenerator()
     private val soundManager = SoundEffectManager()
 
     private val _currentScreen = MutableStateFlow(AppScreen.HOME)
@@ -181,6 +183,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             LearningSubject.ANIMAL -> animalGenerator.generate(grade = grade)
             LearningSubject.CAPITAL -> capitalGenerator.generate(grade = grade)
             LearningSubject.HISTORY -> historyGenerator.generate(grade = grade)
+            LearningSubject.KOREAN -> koreanGenerator.generate(grade = grade)
         }
 
     fun selectGrade(grade: Int) {
@@ -197,6 +200,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             customName = p.heroName,
             level = p.level,
             exp = p.exp,
+            enhanceLevel = p.heroEnhanceLevel,
             equippedWeaponId = p.equippedWeaponId,
             equippedHat = p.equippedHat,
             equippedFaceAccessory = p.equippedFaceAccessory,
@@ -217,6 +221,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 heroName = targetProfile.customName,
                 level = targetProfile.level,
                 exp = targetProfile.exp,
+                heroEnhanceLevel = targetProfile.enhanceLevel,
                 equippedWeaponId = if (targetProfile.equippedWeaponId in savedCurrent.ownedWeaponIds) targetProfile.equippedWeaponId else "wood_sword",
                 equippedHat = if (targetProfile.equippedHat.id in savedCurrent.ownedHatIds) targetProfile.equippedHat else HeroHat.NONE,
                 equippedFaceAccessory = if (targetProfile.equippedFaceAccessory.id in savedCurrent.ownedFaceAccessoryIds) targetProfile.equippedFaceAccessory else HeroFaceAccessory.NONE,
@@ -226,6 +231,35 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             repository.saveProgress(synced)
             synced
         }
+    }
+
+    fun enhanceActiveHero(): String {
+        val p = _progress.value
+        if (p.heroEnhanceLevel >= p.maxHeroEnhanceLevel) {
+            soundManager.playWrong()
+            return "✨ ${p.displayHeroName}은(는) 이미 최고 강화(+${p.maxHeroEnhanceLevel}) 신화 용사예요!"
+        }
+        val cost = p.nextHeroEnhanceCost
+        if (p.gold < cost) {
+            soundManager.playWrong()
+            return "캐릭터 강화 골드가 ${cost - p.gold}G 부족해요! (필요: ${cost}G)"
+        }
+        soundManager.playVictory()
+        val nextEnh = p.heroEnhanceLevel + 1
+        val updated = syncActiveProfile(
+            p.copy(
+                gold = p.gold - cost,
+                heroEnhanceLevel = nextEnh
+            )
+        )
+        _progress.value = updated
+        repository.saveProgress(updated)
+        val heartMsg = when (nextEnh) {
+            5 -> " ❤️ 최대 하트 4개로 증가!"
+            10 -> " ❤️ 최대 하트 5개(신화 용사) 달성!"
+            else -> ""
+        }
+        return "⚡ ${updated.displayHeroName} +${nextEnh}강 성공! (공격력 +4 → 총 ${updated.totalAttack})$heartMsg"
     }
 
     fun selectCapeColor(capeColor: HeroCapeColor) {
@@ -477,6 +511,15 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 ).shuffled()
                 pairs.addAll(pool.take(6))
             }
+
+            LearningSubject.KOREAN -> {
+                val pool = listOf(
+                    "티끌 모아" to "태산", "가는 말이 고와야" to "오는 말이 곱다", "시작이" to "반이다",
+                    "등잔 밑이" to "어둡다", "천 리 길도" to "한 걸음부터", "발이 넓다" to "아는 사람 많음",
+                    "입이 무겁다" to "비밀 잘 지킴", "직유법" to "~처럼 비유", "의인법" to "사람처럼 표현"
+                ).shuffled()
+                pairs.addAll(pool.take(6))
+            }
         }
 
         // Safe fallback if fewer than 6
@@ -611,14 +654,15 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             isBoss = monster.isBoss || mode == GameMode.BOSS_RUSH
         )
 
+        val maxHearts = currentProgress.heroMaxHearts
         _battle.value = BattleState(
             mode = mode,
             stageNumber = stage,
             monster = monster,
             monsterMaxHp = maxHp,
             monsterCurrentHp = maxHp,
-            playerMaxHearts = 3,
-            playerCurrentHearts = 3,
+            playerMaxHearts = maxHearts,
+            playerCurrentHearts = maxHearts,
             combo = 0,
             currentProblem = problem,
             showHint = false,

@@ -21,7 +21,12 @@ enum class MathTopic(val displayName: String) {
     ANIMAL_QUIZ("동물 상식"),
     CAPITAL_QUIZ("세계의 수도"),
     HISTORY_EVENT("역사: 사건·문화"),
-    HISTORY_FIGURE("역사: 위인·인물")
+    HISTORY_FIGURE("역사: 위인·인물"),
+    KOREAN_SPELLING("국어: 맞춤법·어휘"),
+    KOREAN_PROVERB("국어: 속담·관용구"),
+    WORD_PROBLEM("수학: 서술형"),
+    CLOCK_TIME("수학: 시계와 시간"),
+    GEOMETRY("수학: 도형")
 }
 
 data class MathProblem(

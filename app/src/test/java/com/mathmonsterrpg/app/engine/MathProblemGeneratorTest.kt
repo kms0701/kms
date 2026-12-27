@@ -53,13 +53,16 @@ class MathProblemGeneratorTest {
         val defaultProgress = PlayerProgress()
         assertEquals(HeroCharacter.CAT_CHEESE, defaultProgress.selectedHero)
         assertEquals("치즈 고양이", defaultProgress.displayHeroName)
-        assertEquals(4, HeroCharacter.bySpecies(HeroSpecies.CAT).size)
+        assertEquals(6, HeroCharacter.bySpecies(HeroSpecies.CAT).size)
         assertEquals(12, HeroCharacter.bySpecies(HeroSpecies.DOG).size)
-        assertEquals(2, HeroCharacter.bySpecies(HeroSpecies.RABBIT).size)
+        assertEquals(4, HeroCharacter.bySpecies(HeroSpecies.RABBIT).size)
+        assertEquals(4, HeroCharacter.bySpecies(HeroSpecies.SPECIAL).size)
+        assertEquals(26, HeroCharacter.entries.size)
         assertEquals(HeroCharacter.DOG_SHIBA, HeroCharacter.fromId("dog_shiba"))
         assertEquals(HeroCharacter.DOG_BICHON, HeroCharacter.fromId("dog_bichon"))
         assertEquals(HeroCharacter.DOG_SAMOYED, HeroCharacter.fromId("dog_samoyed"))
         assertEquals(HeroCharacter.RABBIT_WHITE, HeroCharacter.fromId("rabbit"))
+        assertEquals(HeroCharacter.SPEC_PANDA, HeroCharacter.fromId("spec_panda"))
         assertEquals(HeroHat.NONE, defaultProgress.equippedHat)
         assertEquals(HeroHat.ANGEL_HALO, HeroHat.fromId("angel_halo"))
         assertEquals(HeroFaceAccessory.SUNGLASSES, HeroFaceAccessory.fromId("sunglasses"))
@@ -72,16 +75,21 @@ class MathProblemGeneratorTest {
     }
 
     @Test
-    fun allSevenSubjectGeneratorsProduceValidProblemsForAllGrades() {
+    fun allEightSubjectGeneratorsProduceValidProblemsForAllGrades() {
+        val math = MathProblemGenerator(Random(0))
         val sci = ScienceProblemGenerator(Random(1))
         val eng = EnglishProblemGenerator(Random(2))
         val hanja = HanjaProblemGenerator(Random(3))
         val ani = AnimalProblemGenerator(Random(4))
         val cap = CapitalProblemGenerator(Random(5))
         val hist = HistoryProblemGenerator(Random(6))
+        val kor = KoreanProblemGenerator(Random(7))
 
+        val seenMathTopics = mutableSetOf<com.mathmonsterrpg.app.model.MathTopic>()
         for (grade in 1..6) {
             repeat(80) {
+                val mathProblem = math.generate(grade)
+                seenMathTopics.add(mathProblem.topic)
                 val capProblem = cap.generate(grade)
                 assertTrue(
                     "Capital question must show flag on first line: ${capProblem.question}",
@@ -92,12 +100,14 @@ class MathProblemGeneratorTest {
                     capProblem.hint.startsWith("이 국기는 '")
                 )
                 listOf(
+                    mathProblem,
                     sci.generate(grade),
                     eng.generate(grade),
                     hanja.generate(grade),
                     ani.generate(grade),
                     capProblem,
-                    hist.generate(grade)
+                    hist.generate(grade),
+                    kor.generate(grade)
                 ).forEach { p ->
                     assertEquals(grade, p.grade)
                     assertEquals(4, p.choices.size)
@@ -108,11 +118,14 @@ class MathProblemGeneratorTest {
                 }
             }
         }
-        assertEquals(57, GameData.allMonsters.size)
+        assertTrue(com.mathmonsterrpg.app.model.MathTopic.WORD_PROBLEM in seenMathTopics)
+        assertTrue(com.mathmonsterrpg.app.model.MathTopic.CLOCK_TIME in seenMathTopics)
+        assertTrue(com.mathmonsterrpg.app.model.MathTopic.GEOMETRY in seenMathTopics)
+        assertEquals(70, GameData.allMonsters.size)
     }
 
     @Test
-    fun levelTieredItemsAndWeaponEnhancementWork() {
+    fun levelTieredItemsAndHeroWeaponEnhancementWork() {
         val wood = GameData.weapons.first { it.id == "wood_sword" }
         val wand = GameData.weapons.first { it.id == "star_wand" }
         val mythic = GameData.weapons.first { it.id == "mythic_galaxy_sword" }
@@ -130,15 +143,22 @@ class MathProblemGeneratorTest {
             equippedHat = HeroHat.STAR_BAND,
             equippedFaceAccessory = HeroFaceAccessory.SUNGLASSES
         )
+        assertEquals(3, base.heroMaxHearts)
         assertEquals(wand.bonusAttack, base.effectiveWeaponAttack(wand))
         assertEquals(wand.baseEnhanceCost, base.nextEnhanceCost(wand))
 
-        val enhanced = base.copy(weaponEnhancements = mapOf(wand.id to 2))
+        val enhanced = base.copy(
+            heroEnhanceLevel = 5,
+            weaponEnhancements = mapOf(wand.id to 2)
+        )
+        assertEquals(4, enhanced.heroMaxHearts)
+        assertEquals(20, enhanced.heroEnhanceAttackBonus)
         assertEquals(wand.bonusAttack + 2 * wand.attackPerEnhance, enhanced.effectiveWeaponAttack(wand))
         assertEquals(wand.baseEnhanceCost * 3, enhanced.nextEnhanceCost(wand))
         assertEquals(
-            base.totalAttack + 2 * wand.attackPerEnhance,
+            base.totalAttack + 20 + 2 * wand.attackPerEnhance,
             enhanced.totalAttack
         )
+        assertEquals(5, enhanced.copy(heroEnhanceLevel = 10).heroMaxHearts)
     }
 }

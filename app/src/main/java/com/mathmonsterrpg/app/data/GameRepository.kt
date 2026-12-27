@@ -103,6 +103,7 @@ class GameRepository(context: Context) {
                         customName = item.optString("customName", ""),
                         level = item.optInt("level", 1).coerceAtLeast(1),
                         exp = item.optInt("exp", 0).coerceAtLeast(0),
+                        enhanceLevel = item.optInt("enhanceLevel", 0).coerceAtLeast(0),
                         equippedWeaponId = item.optString("equippedWeaponId", "wood_sword"),
                         equippedHat = HeroHat.fromId(item.optString("equippedHat", "none")),
                         equippedFaceAccessory = HeroFaceAccessory.fromId(item.optString("equippedFaceAccessory", "none")),
@@ -134,6 +135,7 @@ class GameRepository(context: Context) {
                 selectedGrade = json.optInt("selectedGrade", 1).coerceIn(1, 6),
                 level = json.optInt("level", 1).coerceAtLeast(1),
                 exp = json.optInt("exp", 0).coerceAtLeast(0),
+                heroEnhanceLevel = json.optInt("heroEnhanceLevel", 0).coerceAtLeast(0),
                 gold = json.optInt("gold", 0).coerceAtLeast(0),
                 potionCount = json.optInt("potionCount", 2).coerceAtLeast(0),
                 currentStage = json.optInt("currentStage", 1).coerceAtLeast(1),
@@ -175,6 +177,7 @@ class GameRepository(context: Context) {
             put("selectedGrade", progress.selectedGrade)
             put("level", progress.level)
             put("exp", progress.exp)
+            put("heroEnhanceLevel", progress.heroEnhanceLevel)
             put("gold", progress.gold)
             put("potionCount", progress.potionCount)
             put("currentStage", progress.currentStage)
@@ -226,6 +229,7 @@ class GameRepository(context: Context) {
                         put("customName", profile.customName)
                         put("level", profile.level)
                         put("exp", profile.exp)
+                        put("enhanceLevel", profile.enhanceLevel)
                         put("equippedWeaponId", profile.equippedWeaponId)
                         put("equippedHat", profile.equippedHat.id)
                         put("equippedFaceAccessory", profile.equippedFaceAccessory.id)

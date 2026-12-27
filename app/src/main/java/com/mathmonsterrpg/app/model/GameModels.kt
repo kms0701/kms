@@ -3,7 +3,8 @@ package com.mathmonsterrpg.app.model
 enum class HeroSpecies(val displayName: String, val emoji: String) {
     CAT("고양이", "🐱"),
     DOG("강아지", "🐶"),
-    RABBIT("토끼", "🐰")
+    RABBIT("토끼", "🐰"),
+    SPECIAL("특별 친구", "🐼")
 }
 
 enum class HeroCharacter(
@@ -15,7 +16,7 @@ enum class HeroCharacter(
     val accentColorHex: Long,
     val secondaryColorHex: Long = 0xFFFFFFFF
 ) {
-    // 고양이 4종
+    // 고양이 6종
     CAT_CHEESE(
         id = "cat",
         species = HeroSpecies.CAT,
@@ -51,6 +52,24 @@ enum class HeroCharacter(
         primaryColorHex = 0xFF334155,
         accentColorHex = 0xFFF48FB1,
         secondaryColorHex = 0xFFFFFFFF
+    ),
+    CAT_SIAMESE(
+        id = "cat_siamese",
+        species = HeroSpecies.CAT,
+        displayName = "샴 고양이",
+        subtitle = "푸른 눈과 초코 귀가 멋진 우아한 샴",
+        primaryColorHex = 0xFFF5EFE6,
+        accentColorHex = 0xFF38BDF8,
+        secondaryColorHex = 0xFF5D4037
+    ),
+    CAT_WHITE(
+        id = "cat_white",
+        species = HeroSpecies.CAT,
+        displayName = "하얀 페르시안",
+        subtitle = "눈송이처럼 복슬복슬한 하얀 고양이",
+        primaryColorHex = 0xFFFFFFFF,
+        accentColorHex = 0xFFF8BBD0,
+        secondaryColorHex = 0xFFE2E8F0
     ),
 
     // 강아지 12종
@@ -163,7 +182,7 @@ enum class HeroCharacter(
         secondaryColorHex = 0xFFF8BBD0
     ),
 
-    // 토끼 2종
+    // 토끼 4종
     RABBIT_WHITE(
         id = "rabbit",
         species = HeroSpecies.RABBIT,
@@ -181,6 +200,62 @@ enum class HeroCharacter(
         primaryColorHex = 0xFFD7A882,
         accentColorHex = 0xFFFDE8D7,
         secondaryColorHex = 0xFF8D6E63
+    ),
+    RABBIT_LOP(
+        id = "rabbit_lop",
+        species = HeroSpecies.RABBIT,
+        displayName = "롭이어 토끼",
+        subtitle = "말랑말랑 귀가 축 처진 사랑둥이",
+        primaryColorHex = 0xFFFDE68A,
+        accentColorHex = 0xFFFCA5A5,
+        secondaryColorHex = 0xFFD97706
+    ),
+    RABBIT_GRAY(
+        id = "rabbit_gray",
+        species = HeroSpecies.RABBIT,
+        displayName = "은빛 토끼",
+        subtitle = "달빛처럼 반짝이는 똑똑한 회색 토끼",
+        primaryColorHex = 0xFFCBD5E1,
+        accentColorHex = 0xFFF8BBD0,
+        secondaryColorHex = 0xFF64748B
+    ),
+
+    // 특별 친구 4종
+    SPEC_PANDA(
+        id = "spec_panda",
+        species = HeroSpecies.SPECIAL,
+        displayName = "아기 판다",
+        subtitle = "대나무를 좋아하는 동글동글 흑백 판다",
+        primaryColorHex = 0xFFFFFFFF,
+        accentColorHex = 0xFF1E293B,
+        secondaryColorHex = 0xFF22C55E
+    ),
+    SPEC_FOX(
+        id = "spec_fox",
+        species = HeroSpecies.SPECIAL,
+        displayName = "사막 여우",
+        subtitle = "커다란 귀로 지혜를 듣는 영리한 사막여우",
+        primaryColorHex = 0xFFFDBA74,
+        accentColorHex = 0xFFFFF7ED,
+        secondaryColorHex = 0xFFEA580C
+    ),
+    SPEC_HAMSTER(
+        id = "spec_hamster",
+        species = HeroSpecies.SPECIAL,
+        displayName = "골든 햄스터",
+        subtitle = "볼주머니가 빵빵한 귀염둥이 햄찌",
+        primaryColorHex = 0xFFFDE047,
+        accentColorHex = 0xFFFFFBEB,
+        secondaryColorHex = 0xFFF472B6
+    ),
+    SPEC_BEAR(
+        id = "spec_bear",
+        species = HeroSpecies.SPECIAL,
+        displayName = "꿀단지 아기곰",
+        subtitle = "든든하고 포근한 숲속의 아기곰",
+        primaryColorHex = 0xFFA16207,
+        accentColorHex = 0xFFFEF3C7,
+        secondaryColorHex = 0xFF713F12
     );
 
     companion object {
@@ -199,7 +274,8 @@ enum class LearningSubject(val id: String, val displayName: String, val emoji: S
     HANJA("hanja", "한자", "🏮"),
     ANIMAL("animal", "동물", "🦁"),
     CAPITAL("capital", "수도", "🌍"),
-    HISTORY("history", "역사·인물", "🏛️");
+    HISTORY("history", "역사·인물", "🏛️"),
+    KOREAN("korean", "국어·속담", "📖");
 
     companion object {
         fun fromId(id: String): LearningSubject =
@@ -223,50 +299,56 @@ enum class MonsterType {
     GHOST_KNIGHT,
     STAR_OWL,
     LAVA_TURTLE,
+    MATH_CUBE_GOLEM,
     BOSS_KING_SLIME,
     BOSS_MATH_LORD,
     BOSS_COSMIC_DRAGON,
-    // 과학 몬스터 8종
+    // 과학 몬스터 9종
     SCI_ATOM_SPARK,
     SCI_FLASK_SLIME,
     SCI_LEAF_SPIRIT,
     SCI_PLANET_GOLEM,
     SCI_MAGNET_CRAB,
     SCI_CLOUD_PUFF,
+    SCI_DNA_SPIRIT,
     BOSS_CYBER_BOT,
     BOSS_GALAXY_NOVA,
-    // 영어 몬스터 8종
+    // 영어 몬스터 9종
     ENG_ABC_CUBE,
     ENG_WORD_OWL,
     ENG_SPELLING_BEE,
     ENG_BOOK_WORM,
     ENG_PENCIL_KNIGHT,
     ENG_STAR_PARROT,
+    ENG_CROWN_DRAGON,
     BOSS_GRAMMAR_KING,
     BOSS_SHAKESPEARE_CAT,
-    // 한자 몬스터 8종
+    // 한자 몬스터 9종
     HANJA_BRUSH_GHOST,
     HANJA_SCROLL_FOX,
     HANJA_LANTERN,
     HANJA_INK_SLIME,
     HANJA_BAMBOO_TURTLE,
     HANJA_CLOUD_CRANE,
+    HANJA_TIGER_SAGE,
     BOSS_HANJA_DRAGON,
     BOSS_PHOENIX_SAGE,
-    // 동물 몬스터 7종
+    // 동물 몬스터 8종
     ANI_PANDA_CUB,
     ANI_TIGER_ROAR,
     ANI_PENGUIN_ICE,
     ANI_KOALA_NAP,
     ANI_DOLPHIN_SPLASH,
+    ANI_PHOENIX_BIRD,
     BOSS_LION_KING,
     BOSS_WHALE_TITAN,
-    // 수도 몬스터 7종
+    // 수도 몬스터 8종
     CAP_GLOBE_BOT,
     CAP_COMPASS_FOX,
     CAP_PASSPORT_OWL,
     CAP_AIRPLANE_JET,
     CAP_PYRAMID_SPHINX,
+    CAP_AURORA_WOLF,
     BOSS_ATLAS_TITAN,
     BOSS_EIFFEL_KNIGHT,
     // 역사·인물 몬스터 7종
@@ -276,7 +358,15 @@ enum class MonsterType {
     HIST_CELADON_CAT,
     HIST_SUNDIAL_BOT,
     BOSS_KING_SEJONG_GUARD,
-    BOSS_TIME_CHRONICLE
+    BOSS_TIME_CHRONICLE,
+    // 국어·속담 몬스터 7종
+    KOR_HANGUL_SLIME,
+    KOR_BOOK_FAIRY,
+    KOR_PROVERB_OWL,
+    KOR_PENCIL_FOX,
+    KOR_INK_RABBIT,
+    BOSS_STORY_DRAGON,
+    BOSS_HANGUL_PHOENIX
 }
 
 data class MonsterTemplate(
@@ -415,6 +505,7 @@ data class CharacterProfile(
     val customName: String = "",
     val level: Int = 1,
     val exp: Int = 0,
+    val enhanceLevel: Int = 0,
     val equippedWeaponId: String = "wood_sword",
     val equippedHat: HeroHat = HeroHat.NONE,
     val equippedFaceAccessory: HeroFaceAccessory = HeroFaceAccessory.NONE,
@@ -434,6 +525,7 @@ data class PlayerProgress(
     val selectedGrade: Int = 1,
     val level: Int = 1,
     val exp: Int = 0,
+    val heroEnhanceLevel: Int = 0,
     val gold: Int = 0,
     val potionCount: Int = 2,
     val currentStage: Int = 1,
@@ -465,6 +557,32 @@ data class PlayerProgress(
     val baseAttack: Int
         get() = 10 + (level - 1) * 3
 
+    val maxHeroEnhanceLevel: Int
+        get() = 10
+
+    val heroEnhanceAttackBonus: Int
+        get() = heroEnhanceLevel.coerceIn(0, maxHeroEnhanceLevel) * 4
+
+    val heroMaxHearts: Int
+        get() = when {
+            heroEnhanceLevel >= 10 -> 5
+            heroEnhanceLevel >= 5 -> 4
+            else -> 3
+        }
+
+    val nextHeroEnhanceCost: Int
+        get() = 30 * (heroEnhanceLevel + 1)
+
+    val heroEnhanceTitle: String
+        get() = when {
+            heroEnhanceLevel >= 10 -> "신화 용사"
+            heroEnhanceLevel >= 8 -> "황금 마스터"
+            heroEnhanceLevel >= 5 -> "별빛 영웅"
+            heroEnhanceLevel >= 3 -> "빛나는 용사"
+            heroEnhanceLevel >= 1 -> "수련 용사"
+            else -> "견습 용사"
+        }
+
     val equippedWeapon: Weapon
         get() = GameData.weapons.find { it.id == equippedWeaponId } ?: GameData.weapons.first()
 
@@ -479,6 +597,7 @@ data class PlayerProgress(
 
     val totalAttack: Int
         get() = baseAttack +
+            heroEnhanceAttackBonus +
             effectiveWeaponAttack(equippedWeapon) +
             equippedHat.bonusAttack +
             equippedFaceAccessory.bonusAttack

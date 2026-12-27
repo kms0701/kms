@@ -682,6 +682,119 @@ fun MonsterAvatar(
                 drawPath(royalCrown, accentColor)
             }
 
+            MonsterType.KOR_HANGUL_SLIME -> {
+                // Bouncy pink jelly blob with floating sparkle dots
+                drawOval(mainColor, Offset(cx - w * 0.32f, cy - h * 0.16f), Size(w * 0.64f, h * 0.44f))
+                if (!isSilhouette) {
+                    drawOval(accentColor, Offset(cx - w * 0.20f, cy - h * 0.08f), Size(w * 0.14f, h * 0.09f))
+                    drawCircle(Color(0xFFFDE047), w * 0.045f, Offset(cx + w * 0.24f, cy - h * 0.24f))
+                }
+            }
+
+            MonsterType.KOR_BOOK_FAIRY -> {
+                // Open storybook wings + glowing fairy core
+                drawRoundRect(accentColor, Offset(cx - w * 0.38f, cy - h * 0.18f), Size(w * 0.34f, h * 0.38f), CornerRadius(w * 0.06f))
+                drawRoundRect(accentColor, Offset(cx + w * 0.04f, cy - h * 0.18f), Size(w * 0.34f, h * 0.38f), CornerRadius(w * 0.06f))
+                drawCircle(mainColor, w * 0.24f, Offset(cx, cy))
+            }
+
+            MonsterType.KOR_PROVERB_OWL -> {
+                // Wise owl with ear tufts + scholarly crest
+                drawOval(mainColor, Offset(cx - w * 0.28f, cy - h * 0.22f), Size(w * 0.56f, h * 0.52f))
+                drawCircle(accentColor, w * 0.14f, Offset(cx, cy + h * 0.12f))
+                drawCircle(mainColor, w * 0.08f, Offset(cx - w * 0.20f, cy - h * 0.22f))
+                drawCircle(mainColor, w * 0.08f, Offset(cx + w * 0.20f, cy - h * 0.22f))
+            }
+
+            MonsterType.KOR_PENCIL_FOX, MonsterType.CAP_AURORA_WOLF -> {
+                // Pointed fox/wolf ears + sleek face
+                val earL = Path().apply {
+                    moveTo(cx - w * 0.24f, cy - h * 0.08f)
+                    lineTo(cx - w * 0.32f, cy - h * 0.38f)
+                    lineTo(cx - w * 0.06f, cy - h * 0.20f)
+                    close()
+                }
+                val earR = Path().apply {
+                    moveTo(cx + w * 0.24f, cy - h * 0.08f)
+                    lineTo(cx + w * 0.32f, cy - h * 0.38f)
+                    lineTo(cx + w * 0.06f, cy - h * 0.20f)
+                    close()
+                }
+                drawPath(earL, mainColor)
+                drawPath(earR, mainColor)
+                drawCircle(mainColor, w * 0.27f, Offset(cx, cy + h * 0.02f))
+                if (!isSilhouette) {
+                    drawOval(accentColor, Offset(cx - w * 0.18f, cy + h * 0.06f), Size(w * 0.36f, h * 0.18f))
+                }
+            }
+
+            MonsterType.KOR_INK_RABBIT -> {
+                // Tall ink-dipped rabbit ears + cute round body
+                drawOval(mainColor, Offset(cx - w * 0.22f, cy - h * 0.44f), Size(w * 0.15f, h * 0.34f))
+                drawOval(mainColor, Offset(cx + w * 0.07f, cy - h * 0.44f), Size(w * 0.15f, h * 0.34f))
+                drawCircle(mainColor, w * 0.27f, Offset(cx, cy + h * 0.02f))
+            }
+
+            MonsterType.MATH_CUBE_GOLEM -> {
+                // Geometric glowing cube golem
+                drawRoundRect(mainColor, Offset(cx - w * 0.28f, cy - h * 0.24f), Size(w * 0.56f, h * 0.52f), CornerRadius(w * 0.08f))
+                if (!isSilhouette) {
+                    drawRoundRect(accentColor, Offset(cx - w * 0.20f, cy - h * 0.16f), Size(w * 0.40f, h * 0.36f), CornerRadius(w * 0.06f), style = Stroke(width = w * 0.03f))
+                }
+            }
+
+            MonsterType.SCI_DNA_SPIRIT -> {
+                // Glowing double-helix energy orb
+                drawCircle(mainColor, w * 0.27f, Offset(cx, cy))
+                if (!isSilhouette) {
+                    drawArc(accentColor, 0f, 180f, false, Offset(cx - w * 0.34f, cy - h * 0.24f), Size(w * 0.68f, h * 0.24f), style = Stroke(width = w * 0.04f))
+                    drawArc(accentColor, 180f, 180f, false, Offset(cx - w * 0.34f, cy + h * 0.02f), Size(w * 0.68f, h * 0.24f), style = Stroke(width = w * 0.04f))
+                }
+            }
+
+            MonsterType.ENG_CROWN_DRAGON, MonsterType.BOSS_STORY_DRAGON -> {
+                // Dragon wings + crowned head
+                val wingL = Path().apply {
+                    moveTo(cx - w * 0.22f, cy)
+                    lineTo(cx - w * 0.44f, cy - h * 0.24f)
+                    lineTo(cx - w * 0.36f, cy + h * 0.14f)
+                    close()
+                }
+                val wingR = Path().apply {
+                    moveTo(cx + w * 0.22f, cy)
+                    lineTo(cx + w * 0.44f, cy - h * 0.24f)
+                    lineTo(cx + w * 0.36f, cy + h * 0.14f)
+                    close()
+                }
+                drawPath(wingL, accentColor)
+                drawPath(wingR, accentColor)
+                drawCircle(mainColor, w * 0.28f, Offset(cx, cy + h * 0.02f))
+                if (monster.isBoss) {
+                    drawCircle(accentColor, w * 0.08f, Offset(cx, cy - h * 0.30f))
+                }
+            }
+
+            MonsterType.HANJA_TIGER_SAGE -> {
+                // Striped tiger sage with round ears
+                drawCircle(mainColor, w * 0.10f, Offset(cx - w * 0.22f, cy - h * 0.20f))
+                drawCircle(mainColor, w * 0.10f, Offset(cx + w * 0.22f, cy - h * 0.20f))
+                drawCircle(mainColor, w * 0.28f, Offset(cx, cy + h * 0.02f))
+                if (!isSilhouette) {
+                    drawLine(accentColor, Offset(cx, cy - h * 0.22f), Offset(cx, cy - h * 0.10f), strokeWidth = w * 0.035f, cap = StrokeCap.Round)
+                    drawLine(accentColor, Offset(cx - w * 0.10f, cy - h * 0.20f), Offset(cx - w * 0.08f, cy - h * 0.11f), strokeWidth = w * 0.03f, cap = StrokeCap.Round)
+                    drawLine(accentColor, Offset(cx + w * 0.10f, cy - h * 0.20f), Offset(cx + w * 0.08f, cy - h * 0.11f), strokeWidth = w * 0.03f, cap = StrokeCap.Round)
+                }
+            }
+
+            MonsterType.ANI_PHOENIX_BIRD, MonsterType.BOSS_HANGUL_PHOENIX -> {
+                // Radiant phoenix wings + feathered crest
+                drawOval(accentColor, Offset(cx - w * 0.44f, cy - h * 0.16f), Size(w * 0.88f, h * 0.30f))
+                drawCircle(mainColor, w * 0.27f, Offset(cx, cy + h * 0.02f))
+                if (!isSilhouette) {
+                    drawCircle(Color(0xFFFDE047), w * 0.06f, Offset(cx, cy - h * 0.28f))
+                }
+            }
+
             else -> {
                 // Goblin, Star Owl, Lava Turtle, Boss Math Lord, Eng Word Owl
                 drawCircle(
