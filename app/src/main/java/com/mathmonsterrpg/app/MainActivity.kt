@@ -174,6 +174,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
             faceAccessory = progress.equippedFaceAccessory,
             capeColor = progress.equippedCapeColor,
             equippedWeaponId = progress.equippedWeaponId,
+            currentSubject = progress.selectedSubject,
             potionCount = progress.potionCount,
             battle = battle,
             onSubmitAnswer = { viewModel.submitAnswer(it) },
@@ -182,6 +183,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
             onRevealHint = { viewModel.revealHint() },
             onNextStage = { viewModel.startBattle(battle.mode) },
             onRetry = { viewModel.startBattle(battle.mode, customStage = battle.stageNumber) },
+            onSwitchSubject = { viewModel.switchSubjectAndStartBattle(it) },
             onExitToHome = handleLeaveBattleOrMiniGame
         )
         return

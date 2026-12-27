@@ -348,7 +348,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val p = _progress.value
         val b = _battle.value
         if (b.battleResult != BattleResult.ONGOING || p.potionCount <= 0) return
-        if (b.playerCurrentHearts >= b.playerMaxHearts) {
+        if (b.playerCurrentHalfHearts >= b.playerMaxHalfHearts) {
             _battle.update { it.copy(lastFeedback = "❤️ 하트가 이미 가득 차 있어요!") }
             return
         }
@@ -358,7 +358,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         repository.saveProgress(updatedProgress)
         _battle.update {
             it.copy(
-                playerCurrentHearts = (it.playerCurrentHearts + 1).coerceAtMost(it.playerMaxHearts),
+                playerCurrentHalfHearts = (it.playerCurrentHalfHearts + 2).coerceAtMost(it.playerMaxHalfHearts),
                 lastFeedback = "🧪 회복 포션 사용! 하트 +1 회복했어요!"
             )
         }
@@ -368,10 +368,18 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val b = _battle.value
         if (b.battleResult != BattleResult.ONGOING || b.isAwaitingNextConfirm || b.showHint) return
         soundManager.playCardFlip()
+        val newHalfHearts = (b.playerCurrentHalfHearts - 1).coerceAtLeast(0)
+        val defeated = newHalfHearts == 0
         _battle.update {
             it.copy(
+                playerCurrentHalfHearts = newHalfHearts,
                 showHint = true,
-                lastFeedback = "💡 힌트를 확인하고 천천히 풀어보세요!"
+                battleResult = if (defeated) BattleResult.DEFEAT else BattleResult.ONGOING,
+                lastFeedback = if (defeated) {
+                    "💔 힌트 사용으로 하트가 절반 사라져 5개를 모두 잃었어요!"
+                } else {
+                    "💡 힌트를 확인했어요! 하트가 절반(0.5개) 사라졌어요."
+                }
             )
         }
     }
@@ -747,15 +755,15 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             isBoss = monster.isBoss || mode == GameMode.BOSS_RUSH
         )
 
-        val maxHearts = currentProgress.heroMaxHearts
+        val maxHalfHearts = currentProgress.heroMaxHearts * 2
         _battle.value = BattleState(
             mode = mode,
             stageNumber = stage,
             monster = monster,
             monsterMaxHp = maxHp,
             monsterCurrentHp = maxHp,
-            playerMaxHearts = maxHearts,
-            playerCurrentHearts = maxHearts,
+            playerMaxHalfHearts = maxHalfHearts,
+            playerCurrentHalfHearts = maxHalfHearts,
             combo = 0,
             currentProblem = problem,
             showHint = false,
@@ -765,6 +773,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             dailyTargetCount = 10
         )
         _currentScreen.value = AppScreen.BATTLE
+    }
+
+    fun switchSubjectAndStartBattle(newSubject: LearningSubject) {
+        selectSubject(newSubject)
+        startBattle(GameMode.ADVENTURE)
     }
 
     fun submitAnswer(selectedChoice: String) {
@@ -893,8 +906,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             }
         } else {
             soundManager.playWrong()
-            val newHearts = (b.playerCurrentHearts - 1).coerceAtLeast(0)
-            val defeated = newHearts == 0
+            val newHalfHearts = (b.playerCurrentHalfHearts - 2).coerceAtLeast(0)
+            val defeated = newHalfHearts == 0
 
             val updatedProgress = p.copy(
                 totalSolved = p.totalSolved + 1,
@@ -904,13 +917,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             repository.saveProgress(updatedProgress)
 
             _battle.value = b.copy(
-                playerCurrentHearts = newHearts,
+                playerCurrentHalfHearts = newHalfHearts,
                 combo = 0,
                 selectedChoice = selectedChoice,
                 isAwaitingNextConfirm = false,
                 wrongShakeTrigger = b.wrongShakeTrigger + 1,
                 showHint = true,
-                lastFeedback = if (defeated) "아쉬워요! 힌트를 보고 다시 도전해 볼까요?" else "틀렸어요! 흔들흔들~ 아래 힌트를 보고 다시 풀어보세요!",
+                lastFeedback = if (defeated) "💔 하트 5개를 모두 잃었어요! 10초 후 진행하거나 다른 과목으로 이동해 보세요." else "틀렸어요! 흔들흔들~ 아래 힌트를 보고 다시 풀어보세요!",
                 lastDamageDealt = 0,
                 isCriticalHit = false,
                 isMonsterHitAnim = false,

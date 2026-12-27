@@ -168,7 +168,7 @@ class MathProblemGeneratorTest {
             equippedHat = HeroHat.STAR_BAND,
             equippedFaceAccessory = HeroFaceAccessory.SUNGLASSES
         )
-        assertEquals(3, base.heroMaxHearts)
+        assertEquals(5, base.heroMaxHearts)
         assertEquals(wand.bonusAttack, base.effectiveWeaponAttack(wand))
         assertEquals(wand.baseEnhanceCost, base.nextEnhanceCost(wand))
 
@@ -176,7 +176,7 @@ class MathProblemGeneratorTest {
             heroEnhanceLevel = 5,
             weaponEnhancements = mapOf(wand.id to 2)
         )
-        assertEquals(4, enhanced.heroMaxHearts)
+        assertEquals(5, enhanced.heroMaxHearts)
         assertEquals(20, enhanced.heroEnhanceAttackBonus)
         assertEquals(wand.bonusAttack + 2 * wand.attackPerEnhance, enhanced.effectiveWeaponAttack(wand))
         assertEquals(wand.baseEnhanceCost * 3, enhanced.nextEnhanceCost(wand))

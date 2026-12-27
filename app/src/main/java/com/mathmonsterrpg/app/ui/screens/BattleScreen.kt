@@ -3,6 +3,7 @@ package com.mathmonsterrpg.app.ui.screens
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -31,7 +34,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +56,7 @@ import com.mathmonsterrpg.app.model.HeroCapeColor
 import com.mathmonsterrpg.app.model.HeroCharacter
 import com.mathmonsterrpg.app.model.HeroFaceAccessory
 import com.mathmonsterrpg.app.model.HeroHat
+import com.mathmonsterrpg.app.model.LearningSubject
 import com.mathmonsterrpg.app.ui.components.HeroAvatar
 import com.mathmonsterrpg.app.ui.components.MonsterAvatar
 import com.mathmonsterrpg.app.ui.theme.AccentEmerald
@@ -59,6 +67,7 @@ import com.mathmonsterrpg.app.ui.theme.PrimaryIndigo
 import com.mathmonsterrpg.app.ui.theme.SecondaryAmber
 import com.mathmonsterrpg.app.ui.theme.TextDark
 import com.mathmonsterrpg.app.ui.theme.TextMuted
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
@@ -69,6 +78,7 @@ fun BattleScreen(
     faceAccessory: HeroFaceAccessory,
     capeColor: HeroCapeColor,
     equippedWeaponId: String,
+    currentSubject: LearningSubject,
     potionCount: Int,
     battle: BattleState,
     onSubmitAnswer: (String) -> Unit,
@@ -77,10 +87,12 @@ fun BattleScreen(
     onRevealHint: () -> Unit,
     onNextStage: () -> Unit,
     onRetry: () -> Unit,
+    onSwitchSubject: (LearningSubject) -> Unit,
     onExitToHome: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val problem = battle.currentProblem
+    var showHintConfirmDialog by remember { mutableStateOf(false) }
 
     // Horizontal shake animation triggered every time the player picks a wrong answer
     val shakeOffset = remember { Animatable(0f) }
@@ -118,7 +130,7 @@ fun BattleScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // Header: Back + Stage/Mode + Hearts
+                // Header: Back + Stage/Mode + 5 Hearts (supports half hearts!)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -139,13 +151,25 @@ fun BattleScreen(
                         },
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
+                        fontSize = 15.sp
                     )
-                    Text(
-                        text = "❤️".repeat(battle.playerCurrentHearts) +
-                            "🤍".repeat((battle.playerMaxHearts - battle.playerCurrentHearts).coerceAtLeast(0)),
-                        fontSize = 18.sp
-                    )
+                    val fullHearts = battle.playerCurrentHalfHearts / 2
+                    val hasHalfHeart = battle.playerCurrentHalfHearts % 2 == 1
+                    val emptyHearts = (battle.playerMaxHearts - fullHearts - if (hasHalfHeart) 1 else 0).coerceAtLeast(0)
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = "❤️".repeat(fullHearts) +
+                                (if (hasHalfHeart) "💔" else "") +
+                                "🤍".repeat(emptyHearts),
+                            fontSize = 15.sp
+                        )
+                        Text(
+                            text = "하트 ${battle.playerCurrentHeartsText}",
+                            color = Color(0xFFFDE68A),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
 
                 // Hero (Cat / Dog / Rabbit) vs Monster Arena
@@ -355,7 +379,7 @@ fun BattleScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Quick RPG Action Row: Free Hint & Heart Potion
+            // Quick RPG Action Row: Hint (costs 0.5 heart) & Heart Potion
             if (battle.battleResult == BattleResult.ONGOING && !battle.isAwaitingNextConfirm) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -363,7 +387,7 @@ fun BattleScreen(
                 ) {
                     if (!battle.showHint) {
                         Button(
-                            onClick = onRevealHint,
+                            onClick = { showHintConfirmDialog = true },
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFFFEF3C7),
@@ -372,10 +396,10 @@ fun BattleScreen(
                             contentPadding = PaddingValues(vertical = 8.dp, horizontal = 12.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("💡 힌트 보기", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("💡 힌트 보기 (-0.5❤️)", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                    if (potionCount > 0 && battle.playerCurrentHearts < battle.playerMaxHearts) {
+                    if (potionCount > 0 && battle.playerCurrentHalfHearts < battle.playerMaxHalfHearts) {
                         Button(
                             onClick = onUsePotion,
                             shape = RoundedCornerShape(14.dp),
@@ -468,20 +492,125 @@ fun BattleScreen(
         }
     }
 
+    // Hint Confirmation Dialog: warns that half a heart will disappear!
+    if (showHintConfirmDialog && battle.battleResult == BattleResult.ONGOING) {
+        AlertDialog(
+            onDismissRequest = { showHintConfirmDialog = false },
+            title = { Text("💡 힌트를 볼까요?", fontWeight = FontWeight.ExtraBold) },
+            text = {
+                Text(
+                    text = "힌트는 하트가 절반이 사라져요!\n그래도 힌트를 확인할까요? (현재 하트: ${battle.playerCurrentHeartsText})",
+                    fontSize = 14.sp
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showHintConfirmDialog = false
+                        onRevealHint()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = SecondaryAmber)
+                ) {
+                    Text("힌트 보기 (-0.5❤️)", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showHintConfirmDialog = false }) {
+                    Text("취소", fontWeight = FontWeight.Bold)
+                }
+            }
+        )
+    }
+
     // Victory / Defeat / Daily Completed Dialog
-    if (battle.battleResult != BattleResult.ONGOING) {
+    if (battle.battleResult == BattleResult.DEFEAT) {
+        var countdownSeconds by remember(battle.battleResult) { mutableIntStateOf(10) }
+        val otherSubjects = remember(currentSubject) {
+            LearningSubject.entries.filter { it != currentSubject }
+        }
+
+        LaunchedEffect(battle.battleResult) {
+            for (sec in 10 downTo 1) {
+                countdownSeconds = sec
+                delay(1000L)
+            }
+            countdownSeconds = 0
+            onRetry()
+        }
+
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text("💔 하트 5개를 모두 잃었어요!", fontWeight = FontWeight.ExtraBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "⏱️ ${countdownSeconds}초 후에 자동으로 다시 진행돼요!\n기다리지 않고 다른 커리큘럼(과목)으로 바로 넘어갈 수도 있어요.",
+                        fontSize = 14.sp,
+                        color = TextDark
+                    )
+                    LinearProgressIndicator(
+                        progress = { countdownSeconds / 10f },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        color = DangerRose,
+                        trackColor = Color(0xFFE2E8F0)
+                    )
+                    Text(
+                        text = "📚 다른 커리큘럼으로 바로 넘어가기",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = PrimaryIndigo
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(otherSubjects, key = { it.id }) { subject ->
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Color(0xFFEEF2FF))
+                                    .clickable { onSwitchSubject(subject) }
+                                    .padding(horizontal = 10.dp, vertical = 7.dp)
+                            ) {
+                                Text(
+                                    text = "${subject.emoji} ${subject.displayName}",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = PrimaryIndigo
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = onRetry,
+                    enabled = countdownSeconds == 0
+                ) {
+                    Text(
+                        text = if (countdownSeconds > 0) "⏱️ ${countdownSeconds}초 후 진행" else "⚔️ 다시 도전",
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onExitToHome) {
+                    Text("홈으로", fontWeight = FontWeight.Bold)
+                }
+            }
+        )
+    } else if (battle.battleResult != BattleResult.ONGOING) {
         val title = when (battle.battleResult) {
             BattleResult.VICTORY -> if (battle.leveledUp) "🎉 승리 & 레벨 업!" else "🏆 몬스터 처치!"
             BattleResult.DAILY_COMPLETED -> "🎯 일일 도전 완료!"
-            BattleResult.DEFEAT -> "💪 다시 도전해 볼까요?"
-            BattleResult.ONGOING -> ""
+            else -> ""
         }
         val solvedLine = problem?.let { "마지막 문제 정답: ${it.correctAnswer}\n" }.orEmpty()
         val body = when (battle.battleResult) {
             BattleResult.VICTORY -> "${solvedLine}${battle.monster.name}을(를) 물리쳤어요!\n경험치 +${battle.earnedExp} EXP\n골드 +${battle.earnedGold} G"
             BattleResult.DAILY_COMPLETED -> "${solvedLine}오늘의 10문제를 모두 풀었어요!\n보너스 경험치 +${battle.earnedExp} EXP\n보너스 골드 +${battle.earnedGold} G"
-            BattleResult.DEFEAT -> "하트가 모두 소진되었어요.\n그래도 여기까지 아주 잘 풀었어요!"
-            BattleResult.ONGOING -> ""
+            else -> ""
         }
 
         AlertDialog(
@@ -493,18 +622,16 @@ fun BattleScreen(
                     onClick = {
                         when (battle.battleResult) {
                             BattleResult.VICTORY -> onNextStage()
-                            BattleResult.DEFEAT -> onRetry()
                             BattleResult.DAILY_COMPLETED -> onExitToHome()
-                            BattleResult.ONGOING -> Unit
+                            else -> Unit
                         }
                     }
                 ) {
                     Text(
                         when (battle.battleResult) {
                             BattleResult.VICTORY -> "다음 몬스터!"
-                            BattleResult.DEFEAT -> "다시 도전"
                             BattleResult.DAILY_COMPLETED -> "홈으로"
-                            BattleResult.ONGOING -> ""
+                            else -> ""
                         }
                     )
                 }

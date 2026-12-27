@@ -785,11 +785,7 @@ data class PlayerProgress(
         get() = heroEnhanceLevel.coerceIn(0, maxHeroEnhanceLevel) * 4
 
     val heroMaxHearts: Int
-        get() = when {
-            heroEnhanceLevel >= 10 -> 5
-            heroEnhanceLevel >= 5 -> 4
-            else -> 3
-        }
+        get() = 5
 
     val nextHeroEnhanceCost: Int
         get() = 30 * (heroEnhanceLevel + 1)
@@ -847,8 +843,8 @@ data class BattleState(
     val monster: MonsterTemplate = GameData.normalMonsters.first(),
     val monsterMaxHp: Int = 30,
     val monsterCurrentHp: Int = 30,
-    val playerMaxHearts: Int = 3,
-    val playerCurrentHearts: Int = 3,
+    val playerMaxHalfHearts: Int = 10,
+    val playerCurrentHalfHearts: Int = 10,
     val combo: Int = 0,
     val currentProblem: MathProblem? = null,
     val selectedChoice: String? = null,
@@ -866,7 +862,17 @@ data class BattleState(
     val leveledUp: Boolean = false,
     val dailyProgressCount: Int = 0,
     val dailyTargetCount: Int = 10
-)
+) {
+    val playerMaxHearts: Int
+        get() = playerMaxHalfHearts / 2
+
+    val playerCurrentHeartsText: String
+        get() = if (playerCurrentHalfHearts % 2 == 0) {
+            "${playerCurrentHalfHearts / 2}/$playerMaxHearts"
+        } else {
+            "${playerCurrentHalfHearts / 2}.5/$playerMaxHearts"
+        }
+}
 
 enum class FeedbackCategory(val id: String, val displayName: String, val emoji: String) {
     FEATURE("feature", "기능 제안", "💡"),
