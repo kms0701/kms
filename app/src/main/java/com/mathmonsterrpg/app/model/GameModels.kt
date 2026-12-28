@@ -5,6 +5,7 @@ enum class HeroSpecies(val displayName: String, val emoji: String) {
     DOG("강아지", "🐶"),
     RABBIT("토끼", "🐰"),
     SPECIAL("동물 친구", "🐼"),
+    FOOD_MIX("음식 믹스", "🍔"),
     MYTHICAL("상상속 동물", "🦄")
 }
 
@@ -417,6 +418,116 @@ enum class HeroCharacter(
         secondaryColorHex = 0xFFEC4899,
         isMythical = true,
         mythicalBonusAttack = 55
+    ),
+
+    // 음식 믹스 캐릭터 12종!
+    FOOD_PIZZA_CAT(
+        id = "food_pizza_cat",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "피자 고양이",
+        subtitle = "치즈가 쭉 늘어나는 고소한 피자 고양이",
+        primaryColorHex = 0xFFFDE047,
+        accentColorHex = 0xFFEF4444,
+        secondaryColorHex = 0xFFD97706
+    ),
+    FOOD_STRAWBERRY_RABBIT(
+        id = "food_strawberry_rabbit",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "딸기 케이크 토끼",
+        subtitle = "생크림과 새콤달콤 딸기가 올라간 케이크 토끼",
+        primaryColorHex = 0xFFFFFBEB,
+        accentColorHex = 0xFFEF4444,
+        secondaryColorHex = 0xFFF9A8D4
+    ),
+    FOOD_BURGER_DOG(
+        id = "food_burger_dog",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "햄버거 강아지",
+        subtitle = "참깨 빵과 패티가 층층이 쌓인 버거 멍멍이",
+        primaryColorHex = 0xFFF59E0B,
+        accentColorHex = 0xFF22C55E,
+        secondaryColorHex = 0xFF78350F
+    ),
+    FOOD_SUSHI_CAT(
+        id = "food_sushi_cat",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "연어 초밥 고양이",
+        subtitle = "신선한 연어와 김 띠를 두른 냠냠 초밥 고양이",
+        primaryColorHex = 0xFFFFFFFF,
+        accentColorHex = 0xFFFB7185,
+        secondaryColorHex = 0xFF1E293B
+    ),
+    FOOD_ICE_CREAM_BEAR(
+        id = "food_ice_cream_bear",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "민트초코 곰",
+        subtitle = "시원한 민트초코와 와플 콘의 달콤한 아기곰",
+        primaryColorHex = 0xFF6EE7B7,
+        accentColorHex = 0xFF78350F,
+        secondaryColorHex = 0xFFD97706
+    ),
+    FOOD_DONUT_HAMSTER(
+        id = "food_donut_hamster",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "도넛 햄스터",
+        subtitle = "알록달록 스프링클이 뿌려진 달콤 도넛 햄찌",
+        primaryColorHex = 0xFFFDBA74,
+        accentColorHex = 0xFFEC4899,
+        secondaryColorHex = 0xFF38BDF8
+    ),
+    FOOD_TACO_FOX(
+        id = "food_taco_fox",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "타코 여우",
+        subtitle = "바삭한 타코 껍질 속에 쏙 들어간 사막여우",
+        primaryColorHex = 0xFFFACC15,
+        accentColorHex = 0xFF22C55E,
+        secondaryColorHex = 0xFFEF4444
+    ),
+    FOOD_RAMEN_PANDA(
+        id = "food_ramen_panda",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "라멘 판다",
+        subtitle = "따끈한 어묵과 면발이 어우러진 라멘 판다",
+        primaryColorHex = 0xFFFEF3C7,
+        accentColorHex = 0xFFEF4444,
+        secondaryColorHex = 0xFF1E293B
+    ),
+    FOOD_WATERMELON_FROG(
+        id = "food_watermelon_frog",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "수박 개구리",
+        subtitle = "시원한 수박 줄무늬와 까만 씨앗이 콕콕 수박 개구리",
+        primaryColorHex = 0xFF22C55E,
+        accentColorHex = 0xFFEF4444,
+        secondaryColorHex = 0xFF14532D
+    ),
+    FOOD_MACARON_BUNNY(
+        id = "food_macaron_bunny",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "마카롱 토끼",
+        subtitle = "파스텔 보라·핑크 꼬끄가 폭신한 마카롱 토끼",
+        primaryColorHex = 0xFFD8B4FE,
+        accentColorHex = 0xFFF472B6,
+        secondaryColorHex = 0xFFFFFBEB
+    ),
+    FOOD_ONIGIRI_PENGUIN(
+        id = "food_onigiri_penguin",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "삼각김밥 펭귄",
+        subtitle = "바삭한 김옷을 입은 든든한 삼각김밥 펭귄",
+        primaryColorHex = 0xFFFFFFFF,
+        accentColorHex = 0xFF1E293B,
+        secondaryColorHex = 0xFFF97316
+    ),
+    FOOD_PUDDING_CORGI(
+        id = "food_pudding_corgi",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "카라멜 푸딩 코기",
+        subtitle = "탱글탱글 카라멜 시럽이 흐르는 달콤 푸딩 코기",
+        primaryColorHex = 0xFFFEF08A,
+        accentColorHex = 0xFF92400E,
+        secondaryColorHex = 0xFFF59E0B
     );
 
     companion object {

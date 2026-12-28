@@ -58,7 +58,7 @@ class MathProblemGeneratorTest {
         assertEquals(4, HeroCharacter.bySpecies(HeroSpecies.RABBIT).size)
         assertEquals(14, HeroCharacter.bySpecies(HeroSpecies.SPECIAL).size)
         assertEquals(6, HeroCharacter.bySpecies(HeroSpecies.MYTHICAL).size)
-        assertEquals(42, HeroCharacter.entries.size)
+        assertEquals(54, HeroCharacter.entries.size)
         assertEquals(6, GameData.heroFusionRecipes.size)
         assertEquals(HeroCharacter.DOG_SHIBA, HeroCharacter.fromId("dog_shiba"))
         assertEquals(HeroCharacter.DOG_BICHON, HeroCharacter.fromId("dog_bichon"))
@@ -66,6 +66,8 @@ class MathProblemGeneratorTest {
         assertEquals(HeroCharacter.RABBIT_WHITE, HeroCharacter.fromId("rabbit"))
         assertEquals(HeroCharacter.SPEC_PANDA, HeroCharacter.fromId("spec_panda"))
         assertEquals(HeroCharacter.SPEC_CAPYBARA, HeroCharacter.fromId("spec_capybara"))
+        assertEquals(HeroCharacter.FOOD_PIZZA_CAT, HeroCharacter.fromId("food_pizza_cat"))
+        assertEquals(12, HeroCharacter.bySpecies(HeroSpecies.FOOD_MIX).size)
         assertEquals(HeroCharacter.MYTH_UNICORN, HeroCharacter.fromId("myth_unicorn"))
         assertTrue(!defaultProgress.isHeroUnlocked(HeroCharacter.MYTH_UNICORN))
         val fused = defaultProgress.copy(

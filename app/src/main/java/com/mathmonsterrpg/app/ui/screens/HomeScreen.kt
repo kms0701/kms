@@ -274,7 +274,7 @@ fun HomeScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                // Species Tabs (5종족 가로 스크롤)
+                // Species Tabs (6종족 가로 스크롤)
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -286,8 +286,10 @@ fun HomeScreen(
                                 .background(
                                     when {
                                         active && species == HeroSpecies.MYTHICAL -> Color(0xFF9333EA)
+                                        active && species == HeroSpecies.FOOD_MIX -> Color(0xFFEA580C)
                                         active -> PrimaryIndigo
                                         species == HeroSpecies.MYTHICAL -> Color(0xFFF3E8FF)
+                                        species == HeroSpecies.FOOD_MIX -> Color(0xFFFFEDD5)
                                         else -> Color(0xFFEEF2FF)
                                     }
                                 )
@@ -300,6 +302,7 @@ fun HomeScreen(
                                 color = when {
                                     active -> Color.White
                                     species == HeroSpecies.MYTHICAL -> Color(0xFF7E22CE)
+                                    species == HeroSpecies.FOOD_MIX -> Color(0xFFC2410C)
                                     else -> PrimaryIndigo
                                 },
                                 fontWeight = FontWeight.Bold,

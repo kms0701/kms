@@ -1119,6 +1119,201 @@ fun HeroAvatar(
                     }
                 }
             }
+
+            HeroSpecies.FOOD_MIX -> {
+                when (hero) {
+                    HeroCharacter.FOOD_PIZZA_CAT -> {
+                        // Pizza crust cat ears + cheesy head + pepperoni dots
+                        val earL = Path().apply {
+                            moveTo(cx - w * 0.25f, cy - h * 0.10f)
+                            lineTo(cx - w * 0.29f, cy - h * 0.36f)
+                            lineTo(cx - w * 0.06f, cy - h * 0.22f)
+                            close()
+                        }
+                        val earR = Path().apply {
+                            moveTo(cx + w * 0.25f, cy - h * 0.10f)
+                            lineTo(cx + w * 0.29f, cy - h * 0.36f)
+                            lineTo(cx + w * 0.06f, cy - h * 0.22f)
+                            close()
+                        }
+                        drawPath(earL, secondaryColor)
+                        drawPath(earR, secondaryColor)
+                        drawCircle(secondaryColor, w * 0.30f, Offset(cx, cy))
+                        drawCircle(furColor, w * 0.25f, Offset(cx, cy))
+                        // Pepperoni toppings on forehead & cheeks
+                        drawCircle(accentColor, w * 0.045f, Offset(cx - w * 0.12f, cy - h * 0.14f))
+                        drawCircle(accentColor, w * 0.042f, Offset(cx + w * 0.11f, cy - h * 0.13f))
+                        drawCircle(accentColor, w * 0.036f, Offset(cx, cy - h * 0.20f))
+                    }
+                    HeroCharacter.FOOD_STRAWBERRY_RABBIT -> {
+                        // Tall cream bunny ears + whipped cream head + bright strawberry on top
+                        drawOval(furColor, Offset(cx - w * 0.20f, cy - h * 0.48f), Size(w * 0.13f, h * 0.30f))
+                        drawOval(furColor, Offset(cx + w * 0.07f, cy - h * 0.48f), Size(w * 0.13f, h * 0.30f))
+                        drawOval(secondaryColor, Offset(cx - w * 0.17f, cy - h * 0.43f), Size(w * 0.07f, h * 0.21f))
+                        drawOval(secondaryColor, Offset(cx + w * 0.10f, cy - h * 0.43f), Size(w * 0.07f, h * 0.21f))
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        // Pink cream drip & red strawberry crown
+                        drawArc(secondaryColor, 180f, 180f, true, Offset(cx - w * 0.25f, cy - h * 0.26f), Size(w * 0.50f, h * 0.18f))
+                        drawCircle(accentColor, w * 0.075f, Offset(cx, cy - h * 0.25f))
+                        drawCircle(Color(0xFF22C55E), w * 0.030f, Offset(cx, cy - h * 0.31f))
+                    }
+                    HeroCharacter.FOOD_BURGER_DOG -> {
+                        // Floppy bun ears + burger bun head + sesame seeds + lettuce & patty collar
+                        drawOval(secondaryColor, Offset(cx - w * 0.36f, cy - h * 0.10f), Size(w * 0.14f, h * 0.24f))
+                        drawOval(secondaryColor, Offset(cx + w * 0.22f, cy - h * 0.10f), Size(w * 0.14f, h * 0.24f))
+                        drawOval(accentColor, Offset(cx - w * 0.30f, cy + h * 0.12f), Size(w * 0.60f, h * 0.11f))
+                        drawOval(secondaryColor, Offset(cx - w * 0.28f, cy + h * 0.17f), Size(w * 0.56f, h * 0.10f))
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        // Sesame seeds on bun top
+                        drawOval(Color(0xFFFEF3C7), Offset(cx - w * 0.12f, cy - h * 0.20f), Size(w * 0.045f, h * 0.024f))
+                        drawOval(Color(0xFFFEF3C7), Offset(cx + w * 0.06f, cy - h * 0.21f), Size(w * 0.045f, h * 0.024f))
+                        drawOval(Color(0xFFFEF3C7), Offset(cx - w * 0.02f, cy - h * 0.15f), Size(w * 0.045f, h * 0.024f))
+                    }
+                    HeroCharacter.FOOD_SUSHI_CAT -> {
+                        // White rice cat head + bright salmon slice on top + black nori band
+                        val earL = Path().apply {
+                            moveTo(cx - w * 0.24f, cy - h * 0.10f)
+                            lineTo(cx - w * 0.28f, cy - h * 0.34f)
+                            lineTo(cx - w * 0.06f, cy - h * 0.22f)
+                            close()
+                        }
+                        val earR = Path().apply {
+                            moveTo(cx + w * 0.24f, cy - h * 0.10f)
+                            lineTo(cx + w * 0.28f, cy - h * 0.34f)
+                            lineTo(cx + w * 0.06f, cy - h * 0.22f)
+                            close()
+                        }
+                        drawPath(earL, furColor)
+                        drawPath(earR, furColor)
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        // Salmon fillet cap with white stripes
+                        drawRoundRect(accentColor, Offset(cx - w * 0.25f, cy - h * 0.28f), Size(w * 0.50f, h * 0.14f), CornerRadius(w * 0.08f))
+                        drawLine(Color.White.copy(alpha = 0.7f), Offset(cx - w * 0.14f, cy - h * 0.27f), Offset(cx - w * 0.08f, cy - h * 0.15f), strokeWidth = w * 0.022f)
+                        drawLine(Color.White.copy(alpha = 0.7f), Offset(cx + w * 0.08f, cy - h * 0.27f), Offset(cx + w * 0.14f, cy - h * 0.15f), strokeWidth = w * 0.022f)
+                        // Nori seaweed ribbon around middle
+                        drawRoundRect(secondaryColor, Offset(cx - w * 0.055f, cy - h * 0.29f), Size(w * 0.11f, h * 0.16f), CornerRadius(w * 0.02f))
+                    }
+                    HeroCharacter.FOOD_ICE_CREAM_BEAR -> {
+                        // Round mint bear ears + mint scoop head + choco chips + waffle cone top
+                        drawCircle(furColor, w * 0.11f, Offset(cx - w * 0.22f, cy - h * 0.21f))
+                        drawCircle(furColor, w * 0.11f, Offset(cx + w * 0.22f, cy - h * 0.21f))
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        // Waffle cone tilted on top
+                        val cone = Path().apply {
+                            moveTo(cx + w * 0.04f, cy - h * 0.44f)
+                            lineTo(cx - w * 0.12f, cy - h * 0.22f)
+                            lineTo(cx + w * 0.16f, cy - h * 0.22f)
+                            close()
+                        }
+                        drawPath(cone, secondaryColor)
+                        // Choco chips
+                        drawCircle(accentColor, w * 0.026f, Offset(cx - w * 0.14f, cy - h * 0.12f))
+                        drawCircle(accentColor, w * 0.026f, Offset(cx + w * 0.13f, cy - h * 0.11f))
+                        drawCircle(accentColor, w * 0.024f, Offset(cx - w * 0.04f, cy - h * 0.18f))
+                    }
+                    HeroCharacter.FOOD_DONUT_HAMSTER -> {
+                        // Round hamster ears + golden donut head + pink icing glaze + colorful sprinkles
+                        drawCircle(furColor, w * 0.10f, Offset(cx - w * 0.22f, cy - h * 0.20f))
+                        drawCircle(furColor, w * 0.10f, Offset(cx + w * 0.22f, cy - h * 0.20f))
+                        drawCircle(furColor, w * 0.29f, Offset(cx, cy))
+                        drawArc(accentColor, 180f, 180f, true, Offset(cx - w * 0.28f, cy - h * 0.28f), Size(w * 0.56f, h * 0.30f))
+                        // Colorful sprinkles
+                        drawLine(Color(0xFFFDE047), Offset(cx - w * 0.14f, cy - h * 0.19f), Offset(cx - w * 0.08f, cy - h * 0.16f), strokeWidth = w * 0.022f, cap = StrokeCap.Round)
+                        drawLine(secondaryColor, Offset(cx + w * 0.06f, cy - h * 0.20f), Offset(cx + w * 0.12f, cy - h * 0.17f), strokeWidth = w * 0.022f, cap = StrokeCap.Round)
+                        drawLine(Color.White, Offset(cx - w * 0.02f, cy - h * 0.24f), Offset(cx + w * 0.03f, cy - h * 0.21f), strokeWidth = w * 0.022f, cap = StrokeCap.Round)
+                    }
+                    HeroCharacter.FOOD_TACO_FOX -> {
+                        // Big crispy taco fox ears + lettuce & salsa trim + golden fox head
+                        val earL = Path().apply {
+                            moveTo(cx - w * 0.22f, cy - h * 0.08f)
+                            lineTo(cx - w * 0.36f, cy - h * 0.40f)
+                            lineTo(cx - w * 0.04f, cy - h * 0.22f)
+                            close()
+                        }
+                        val earR = Path().apply {
+                            moveTo(cx + w * 0.22f, cy - h * 0.08f)
+                            lineTo(cx + w * 0.36f, cy - h * 0.40f)
+                            lineTo(cx + w * 0.04f, cy - h * 0.22f)
+                            close()
+                        }
+                        drawPath(earL, furColor)
+                        drawPath(earR, furColor)
+                        // Lettuce & tomato salsa halo behind head
+                        drawCircle(accentColor, w * 0.30f, Offset(cx, cy - h * 0.03f))
+                        drawCircle(secondaryColor, w * 0.055f, Offset(cx - w * 0.16f, cy - h * 0.24f))
+                        drawCircle(secondaryColor, w * 0.055f, Offset(cx + w * 0.16f, cy - h * 0.24f))
+                        drawCircle(furColor, w * 0.27f, Offset(cx, cy))
+                    }
+                    HeroCharacter.FOOD_RAMEN_PANDA -> {
+                        // Black panda ears + creamy ramen head + pink swirl narutomaki on forehead
+                        drawCircle(secondaryColor, w * 0.11f, Offset(cx - w * 0.22f, cy - h * 0.21f))
+                        drawCircle(secondaryColor, w * 0.11f, Offset(cx + w * 0.22f, cy - h * 0.21f))
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        // Red ramen bowl rim collar
+                        drawArc(accentColor, 0f, 180f, true, Offset(cx - w * 0.28f, cy + h * 0.08f), Size(w * 0.56f, h * 0.24f))
+                        // Narutomaki fish cake on top
+                        drawCircle(Color.White, w * 0.085f, Offset(cx, cy - h * 0.22f))
+                        drawCircle(Color(0xFFEC4899), w * 0.045f, Offset(cx, cy - h * 0.22f), style = Stroke(width = w * 0.022f))
+                    }
+                    HeroCharacter.FOOD_WATERMELON_FROG -> {
+                        // Frog top eyes bumps + green watermelon rind head + red melon cheeks & black seeds
+                        drawCircle(furColor, w * 0.12f, Offset(cx - w * 0.15f, cy - h * 0.22f))
+                        drawCircle(furColor, w * 0.12f, Offset(cx + w * 0.15f, cy - h * 0.22f))
+                        drawCircle(furColor, w * 0.29f, Offset(cx, cy))
+                        drawCircle(accentColor, w * 0.22f, Offset(cx, cy + h * 0.02f))
+                        // Dark green rind stripes + black watermelon seeds
+                        drawLine(secondaryColor, Offset(cx, cy - h * 0.28f), Offset(cx, cy - h * 0.16f), strokeWidth = w * 0.03f, cap = StrokeCap.Round)
+                        drawCircle(Color(0xFF1E293B), w * 0.018f, Offset(cx - w * 0.13f, cy - h * 0.09f))
+                        drawCircle(Color(0xFF1E293B), w * 0.018f, Offset(cx + w * 0.13f, cy - h * 0.09f))
+                        drawCircle(Color(0xFF1E293B), w * 0.018f, Offset(cx, cy - h * 0.14f))
+                    }
+                    HeroCharacter.FOOD_MACARON_BUNNY -> {
+                        // Pastel macaron bunny ears + layered macaron shell & cream center
+                        drawOval(accentColor, Offset(cx - w * 0.20f, cy - h * 0.46f), Size(w * 0.13f, h * 0.28f))
+                        drawOval(accentColor, Offset(cx + w * 0.07f, cy - h * 0.46f), Size(w * 0.13f, h * 0.28f))
+                        drawOval(secondaryColor, Offset(cx - w * 0.17f, cy - h * 0.41f), Size(w * 0.07f, h * 0.19f))
+                        drawOval(secondaryColor, Offset(cx + w * 0.10f, cy - h * 0.41f), Size(w * 0.07f, h * 0.19f))
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        // Cream macaron filling stripe
+                        drawRoundRect(secondaryColor, Offset(cx - w * 0.28f, cy + h * 0.14f), Size(w * 0.56f, h * 0.07f), CornerRadius(w * 0.04f))
+                    }
+                    HeroCharacter.FOOD_ONIGIRI_PENGUIN -> {
+                        // Rounded triangular rice ball head + dark nori wrap at bottom + cute beak accent
+                        val onigiri = Path().apply {
+                            moveTo(cx, cy - h * 0.34f)
+                            lineTo(cx + w * 0.31f, cy + h * 0.22f)
+                            lineTo(cx - w * 0.31f, cy + h * 0.22f)
+                            close()
+                        }
+                        drawPath(onigiri, furColor)
+                        drawCircle(furColor, w * 0.25f, Offset(cx, cy + h * 0.02f))
+                        // Nori seaweed wrapper at bottom
+                        drawRoundRect(accentColor, Offset(cx - w * 0.16f, cy + h * 0.12f), Size(w * 0.32f, h * 0.14f), CornerRadius(w * 0.03f))
+                    }
+                    else -> {
+                        // FOOD_PUDDING_CORGI: corgi ears + creamy yellow pudding head + glossy caramel syrup cap
+                        val earL = Path().apply {
+                            moveTo(cx - w * 0.24f, cy - h * 0.08f)
+                            lineTo(cx - w * 0.31f, cy - h * 0.38f)
+                            lineTo(cx - w * 0.05f, cy - h * 0.22f)
+                            close()
+                        }
+                        val earR = Path().apply {
+                            moveTo(cx + w * 0.24f, cy - h * 0.08f)
+                            lineTo(cx + w * 0.31f, cy - h * 0.38f)
+                            lineTo(cx + w * 0.05f, cy - h * 0.22f)
+                            close()
+                        }
+                        drawPath(earL, secondaryColor)
+                        drawPath(earR, secondaryColor)
+                        drawCircle(furColor, w * 0.28f, Offset(cx, cy))
+                        // Glossy caramel syrup cap on top
+                        drawArc(accentColor, 180f, 180f, true, Offset(cx - w * 0.26f, cy - h * 0.29f), Size(w * 0.52f, h * 0.24f))
+                        drawCircle(accentColor, w * 0.045f, Offset(cx - w * 0.12f, cy - h * 0.15f))
+                        drawCircle(accentColor, w * 0.038f, Offset(cx + w * 0.10f, cy - h * 0.16f))
+                    }
+                }
+            }
         }
 
         // Cute rosy cheeks
