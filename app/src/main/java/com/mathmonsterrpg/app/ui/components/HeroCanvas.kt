@@ -149,6 +149,7 @@ fun HeroAvatar(
     isAttacking: Boolean = false,
     isHit: Boolean = false,
     isCrying: Boolean = false,
+    isVictory: Boolean = false,
     animate: Boolean = true
 ) {
     val bounce = if (animate) {
@@ -461,6 +462,46 @@ fun HeroAvatar(
     val combatJumpY = remember { Animatable(0f) }
     val combatRotation = remember { Animatable(0f) }
     val tearFall = remember { Animatable(0f) }
+    val victoryPhase = remember { Animatable(0f) }
+
+    // Joyful continuous Victory Pose & Cheer Dance when defeating a monster!
+    LaunchedEffect(isVictory) {
+        if (isVictory) {
+            val fxJob = launch {
+                while (true) {
+                    victoryPhase.snapTo(0f)
+                    victoryPhase.animateTo(1f, tween(900))
+                }
+            }
+            val danceJob = launch {
+                while (true) {
+                    launch { equipScale.animateTo(1.14f, tween(130)) }
+                    combatJumpY.animateTo(-24f, tween(140, easing = FastOutSlowInEasing))
+                    combatRotation.animateTo(-14f, tween(110))
+                    combatJumpY.animateTo(0f, tween(130))
+                    launch { equipScale.animateTo(1.0f, tween(100)) }
+                    combatRotation.animateTo(0f, tween(90))
+                    delay(80L)
+                    launch { equipScale.animateTo(1.14f, tween(130)) }
+                    combatJumpY.animateTo(-24f, tween(140, easing = FastOutSlowInEasing))
+                    combatRotation.animateTo(14f, tween(110))
+                    combatJumpY.animateTo(0f, tween(130))
+                    launch { equipScale.animateTo(1.0f, tween(100)) }
+                    combatRotation.animateTo(0f, tween(90))
+                    delay(120L)
+                }
+            }
+            try {
+                fxJob.join()
+                danceJob.join()
+            } finally {
+                fxJob.cancel()
+                danceJob.cancel()
+            }
+        } else {
+            victoryPhase.snapTo(0f)
+        }
+    }
 
     // Dynamic dash-slash forward when hero attacks a monster!
     LaunchedEffect(isAttacking) {
@@ -1511,6 +1552,26 @@ fun HeroAvatar(
             drawCircle(Color(0xFF0EA5E9).copy(alpha = dropAlpha), w * 0.030f, Offset(cx + eyeSpread, dropY))
             drawCircle(Color.White.copy(alpha = dropAlpha), w * 0.011f, Offset(cx - eyeSpread - w * 0.008f, dropY - h * 0.008f))
             drawCircle(Color.White.copy(alpha = dropAlpha), w * 0.011f, Offset(cx + eyeSpread - w * 0.008f, dropY - h * 0.008f))
+        } else if (isVictory) {
+            // Super happy smiling ^_^ victory eyes!
+            drawArc(
+                color = Color(0xFF1E293B),
+                startAngle = 200f,
+                sweepAngle = 140f,
+                useCenter = false,
+                topLeft = Offset(cx - eyeSpread - w * 0.055f, eyeY - h * 0.045f),
+                size = Size(w * 0.11f, h * 0.09f),
+                style = Stroke(width = w * 0.028f, cap = StrokeCap.Round)
+            )
+            drawArc(
+                color = Color(0xFF1E293B),
+                startAngle = 200f,
+                sweepAngle = 140f,
+                useCenter = false,
+                topLeft = Offset(cx + eyeSpread - w * 0.055f, eyeY - h * 0.045f),
+                size = Size(w * 0.11f, h * 0.09f),
+                style = Stroke(width = w * 0.028f, cap = StrokeCap.Round)
+            )
         } else if (isSurprised) {
             drawCircle(Color.White, w * 0.072f, Offset(cx - eyeSpread, eyeY))
             drawCircle(Color.White, w * 0.072f, Offset(cx + eyeSpread, eyeY))
@@ -2412,6 +2473,29 @@ fun HeroAvatar(
                         )
                     }
                 }
+            }
+        }
+
+        // Golden victory halo & orbiting celebration confetti when hero wins!
+        if (isVictory) {
+            val vp = victoryPhase.value
+            val haloAlpha = (0.45f + 0.35f * sin(vp * Math.PI).toFloat()).coerceIn(0.2f, 0.9f)
+            drawCircle(
+                color = Color(0xFFFACC15).copy(alpha = haloAlpha),
+                radius = w * (0.34f + 0.05f * sin(vp * Math.PI).toFloat()),
+                center = Offset(w / 2f, h * 0.50f),
+                style = Stroke(width = w * 0.032f)
+            )
+            for (i in 0 until 10) {
+                val angle = (i * 36.0 + vp * 360.0) * Math.PI / 180.0
+                val dist = w * (0.36f + (i % 2) * 0.07f)
+                val sx = w / 2f + (cos(angle) * dist).toFloat()
+                val sy = h * 0.48f + (sin(angle) * dist).toFloat()
+                drawCircle(
+                    color = CONFETTI_COLORS[i % CONFETTI_COLORS.size].copy(alpha = 0.92f),
+                    radius = w * (if (i % 2 == 0) 0.034f else 0.024f),
+                    center = Offset(sx, sy)
+                )
             }
         }
     }

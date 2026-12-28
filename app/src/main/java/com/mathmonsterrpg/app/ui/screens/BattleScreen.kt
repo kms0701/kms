@@ -211,6 +211,7 @@ fun BattleScreen(
                             isAttacking = battle.isMonsterHitAnim,
                             isHit = battle.isPlayerHitAnim,
                             isCrying = battle.battleResult == BattleResult.DEFEAT,
+                            isVictory = battle.battleResult == BattleResult.VICTORY || battle.battleResult == BattleResult.DAILY_COMPLETED,
                             modifier = Modifier.clickable {
                                 if (battle.battleResult == BattleResult.ONGOING) {
                                     val next = com.mathmonsterrpg.app.ui.components.HeroReactions.nextRandom(heroReactionType)
@@ -734,7 +735,36 @@ fun BattleScreen(
         AlertDialog(
             onDismissRequest = {},
             title = { Text(title, fontWeight = FontWeight.ExtraBold) },
-            text = { Text(body, fontSize = 15.sp) },
+            text = {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    HeroAvatar(
+                        hero = hero,
+                        hat = hat,
+                        faceAccessory = faceAccessory,
+                        capeColor = capeColor,
+                        capeEnhanceLevel = capeEnhanceLevel,
+                        weaponDyeColor = weaponDyeColor,
+                        shieldDyeColor = shieldDyeColor,
+                        necklaceDyeColor = necklaceDyeColor,
+                        hatDyeColor = hatDyeColor,
+                        equippedWeaponId = equippedWeaponId,
+                        size = 96.dp,
+                        isVictory = true
+                    )
+                    Text(
+                        text = "🎉 만세!! ${heroName}(이)가 멋진 승리 포즈를 취하고 있어요!",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = PrimaryIndigo,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(body, fontSize = 14.sp, textAlign = TextAlign.Center)
+                }
+            },
             confirmButton = {
                 Button(
                     onClick = {

@@ -186,16 +186,25 @@ class SoundEffectManager {
         )
     }
 
+    /** Full triumphant 14-note RPG Victory Fanfare Song when defeating a monster! */
     fun playVictory() {
         playCached(
-            "victory",
+            "victory_song",
             listOf(
-                Note(523.25, 70, Timbre.BRASS_FANFARE),
-                Note(659.25, 70, Timbre.BRASS_FANFARE),
-                Note(783.99, 70, Timbre.BRASS_FANFARE),
-                Note(1046.50, 110, Timbre.BRASS_FANFARE),
-                Note(783.99, 65, Timbre.BELL_CHIME),
-                Note(1046.50, 210, Timbre.SYNTH_SPARKLE, volume = 0.72)
+                Note(523.25, 85, Timbre.BRASS_FANFARE),   // 빠
+                Note(523.25, 85, Timbre.BRASS_FANFARE),   // 빠
+                Note(523.25, 85, Timbre.BRASS_FANFARE),   // 빠
+                Note(523.25, 220, Timbre.BRASS_FANFARE),  // 밤~
+                Note(415.30, 180, Timbre.BRASS_FANFARE),  // 빠
+                Note(466.16, 180, Timbre.BRASS_FANFARE),  // 밤
+                Note(523.25, 130, Timbre.BRASS_FANFARE),  // 빠
+                Note(466.16, 90, Timbre.BELL_CHIME),      // 바
+                Note(523.25, 280, Timbre.BRASS_FANFARE, volume = 0.70), // 밤!!
+                Note(659.25, 95, Timbre.BELL_CHIME),      // 띠
+                Note(783.99, 95, Timbre.BELL_CHIME),      // 리
+                Note(1046.50, 120, Timbre.SYNTH_SPARKLE), // 링
+                Note(1318.51, 130, Timbre.SYNTH_SPARKLE), // 반짝
+                Note(1046.50, 320, Timbre.SYNTH_SPARKLE, volume = 0.74) // 짜잔~!!
             )
         )
     }
