@@ -3,13 +3,13 @@ package com.mathmonsterrpg.app.audio
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.util.LruCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.PI
 import kotlin.math.exp
@@ -17,8 +17,7 @@ import kotlin.math.sin
 
 /**
  * 100% offline multi-timbre procedural RPG synthesizer & gentle polyphonic BGM engine.
- * All SFX PCM buffers and the seamless BGM loop are synthesized once and cached in memory
- * for ultra-low CPU usage and instant playback.
+ * Uses a bounded LRU cache for SFX and a memory-optimized 16kHz seamless BGM loop.
  */
 class SoundEffectManager {
     private enum class Timbre {
@@ -39,8 +38,9 @@ class SoundEffectManager {
     )
 
     private val sampleRate = 22050
+    private val bgmSampleRate = 16000
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val pcmCache = ConcurrentHashMap<String, ShortArray>()
+    private val pcmCache = object : LruCache<String, ShortArray>(16) {}
     private val correctCounter = AtomicInteger(0)
 
     private val bgmLock = Any()
@@ -79,6 +79,9 @@ class SoundEffectManager {
             synchronized(bgmLock) {
                 if (!shouldPlay) {
                     stopBgmLocked()
+                    if (!enabled || !bgmEnabled) {
+                        bgmPcm = null // Reclaim BGM buffer immediately when user disables BGM/sound
+                    }
                     return@launch
                 }
                 if (bgmTrack?.playState == AudioTrack.PLAYSTATE_PLAYING) {
@@ -98,7 +101,7 @@ class SoundEffectManager {
                         .setAudioFormat(
                             AudioFormat.Builder()
                                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                .setSampleRate(sampleRate)
+                                .setSampleRate(bgmSampleRate)
                                 .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                                 .build()
                         )
@@ -282,50 +285,42 @@ class SoundEffectManager {
             stopBgmLocked()
         }
         scope.cancel()
-        pcmCache.clear()
+        pcmCache.evictAll()
         bgmPcm = null
     }
 
     /**
-     * Synthesizes a peaceful, gentle 16-second music-box & warm electric piano BGM loop.
-     * Progression: C -> Am -> F -> G -> C -> Em -> F -> G (8 soothing bars, soft 22% volume).
+     * Synthesizes a peaceful, gentle 16-second music-box & warm electric piano BGM loop at 16kHz.
+     * Uses FloatArray instead of DoubleArray to cut peak synthesis heap by ~68%.
      */
     private fun synthesizeCalmBgm(): ShortArray {
-        val stepMs = 500 // calm 120 eighth-notes / 60 quarter-note pulse (~2s per bar, 8 bars = 16s)
+        val sr = bgmSampleRate
+        val stepMs = 500
         val totalSteps = 32
-        val stepSamples = (sampleRate * stepMs) / 1000
+        val stepSamples = (sr * stepMs) / 1000
         val totalSamples = totalSteps * stepSamples
-        val mix = DoubleArray(totalSamples)
+        val mix = FloatArray(totalSamples)
 
-        // Gentle pentatonic/diatonic music-box melody (0.0 = rest)
         val melody = doubleArrayOf(
-            523.25, 659.25, 783.99, 659.25,   // Bar 1: C
-            587.33, 523.25, 440.00, 523.25,   // Bar 2: Am
-            698.46, 659.25, 587.33, 523.25,   // Bar 3: F
-            587.33, 0.0,    659.25, 587.33,   // Bar 4: G
-            523.25, 659.25, 783.99, 1046.50,  // Bar 5: C
-            987.77, 783.99, 659.25, 783.99,   // Bar 6: Em
-            880.00, 783.99, 698.46, 659.25,   // Bar 7: F
-            587.33, 659.25, 587.33, 0.0       // Bar 8: G -> resolves cleanly to C
+            523.25, 659.25, 783.99, 659.25,
+            587.33, 523.25, 440.00, 523.25,
+            698.46, 659.25, 587.33, 523.25,
+            587.33, 0.0,    659.25, 587.33,
+            523.25, 659.25, 783.99, 1046.50,
+            987.77, 783.99, 659.25, 783.99,
+            880.00, 783.99, 698.46, 659.25,
+            587.33, 659.25, 587.33, 0.0
         )
 
-        // Soft warm piano chord root + fifth every bar (4 steps per bar)
         val bassRoots = doubleArrayOf(
-            130.81, // C3
-            110.00, // A2
-            174.61, // F3
-            196.00, // G3
-            130.81, // C3
-            164.81, // E3
-            174.61, // F3
-            196.00  // G3
+            130.81, 110.00, 174.61, 196.00,
+            130.81, 164.81, 174.61, 196.00
         )
         val chordMids = doubleArrayOf(
             261.63, 220.00, 261.63, 293.66,
             261.63, 246.94, 261.63, 293.66
         )
 
-        // Render soft sustained warm-piano accompaniment pad (8 bars)
         val barSamples = stepSamples * 4
         for (bar in 0 until 8) {
             val baseIdx = bar * barSamples
@@ -333,40 +328,38 @@ class SoundEffectManager {
             val mid = chordMids[bar]
             val fifth = root * 1.5
             for (i in 0 until barSamples) {
-                val t = i.toDouble() / sampleRate
-                val attack = (i / 1800.0).coerceAtMost(1.0)
-                val release = ((barSamples - i) / 2400.0).coerceIn(0.0, 1.0)
+                val t = i.toDouble() / sr
+                val attack = (i / 1300.0).coerceAtMost(1.0)
+                val release = ((barSamples - i) / 1800.0).coerceIn(0.0, 1.0)
                 val decay = exp(-t * 0.65)
                 val env = attack * release * decay
                 val pad = sin(2.0 * PI * root * t) * 0.24 +
                     sin(2.0 * PI * fifth * t) * 0.14 +
                     sin(2.0 * PI * mid * t) * 0.12
-                mix[baseIdx + i] += pad * env * 0.34
+                mix[baseIdx + i] += (pad * env * 0.34).toFloat()
             }
         }
 
-        // Render delicate music-box bell melody on top with smooth note overlap tail
-        val noteTailSamples = (sampleRate * 0.85).toInt()
+        val noteTailSamples = (sr * 0.85).toInt()
         for (step in 0 until totalSteps) {
             val freq = melody[step]
             if (freq <= 0.0) continue
             val start = step * stepSamples
             for (i in 0 until noteTailSamples) {
-                val idx = (start + i) % totalSamples // wrap tail seamlessly around loop boundary!
-                val t = i.toDouble() / sampleRate
-                val attack = (i / 160.0).coerceAtMost(1.0)
+                val idx = (start + i) % totalSamples
+                val t = i.toDouble() / sr
+                val attack = (i / 120.0).coerceAtMost(1.0)
                 val decay = exp(-t * 4.2)
                 val bell = sin(2.0 * PI * freq * t) * 0.42 +
                     sin(2.0 * PI * freq * 2.0 * t) * 0.12 * exp(-t * 6.0) +
                     sin(2.0 * PI * freq * 3.0 * t) * 0.04 * exp(-t * 9.0)
-                mix[idx] += bell * attack * decay * 0.26
+                mix[idx] += (bell * attack * decay * 0.26).toFloat()
             }
         }
 
-        // Convert to 16-bit PCM at calm ~24% master BGM level
         val pcm = ShortArray(totalSamples)
         for (i in 0 until totalSamples) {
-            val sample = (mix[i] * Short.MAX_VALUE * 0.52).toInt()
+            val sample = (mix[i] * Short.MAX_VALUE * 0.52f).toInt()
                 .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
             pcm[i] = sample.toShort()
         }
@@ -388,7 +381,7 @@ class SoundEffectManager {
                 val t = i.toDouble() / sampleRate
                 val freq = note.freq + (note.endFreq - note.freq) * frac
                 phase += 2.0 * PI * freq / sampleRate
-                phase2 += 2.0 * PI * (freq * 1.006) / sampleRate // subtle chorus detune
+                phase2 += 2.0 * PI * (freq * 1.006) / sampleRate
 
                 val attack = (i / 75.0).coerceAtMost(1.0)
                 val release = ((count - i).coerceAtLeast(0) / 140.0).coerceAtMost(1.0)
@@ -433,7 +426,9 @@ class SoundEffectManager {
         scope.launch {
             var track: AudioTrack? = null
             try {
-                val pcm = pcmCache.getOrPut(key) { synthesize(notes) }
+                val pcm = pcmCache.get(key) ?: synthesize(notes).also {
+                    if (it.isNotEmpty()) pcmCache.put(key, it)
+                }
                 if (pcm.isEmpty()) return@launch
 
                 track = AudioTrack.Builder()

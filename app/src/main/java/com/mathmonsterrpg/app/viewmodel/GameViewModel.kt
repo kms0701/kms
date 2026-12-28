@@ -55,18 +55,18 @@ enum class AppScreen {
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = GameRepository(application)
-    private val problemGenerator = MathProblemGenerator()
-    private val scienceGenerator = ScienceProblemGenerator()
-    private val englishGenerator = EnglishProblemGenerator()
-    private val hanjaGenerator = HanjaProblemGenerator()
-    private val animalGenerator = AnimalProblemGenerator()
-    private val capitalGenerator = CapitalProblemGenerator()
-    private val historyGenerator = HistoryProblemGenerator()
-    private val koreanGenerator = KoreanProblemGenerator()
-    private val idiomProverbGenerator = IdiomProverbProblemGenerator()
-    private val socialGenerator = SocialProblemGenerator()
-    private val artsGenerator = ArtsProblemGenerator()
-    private val ethicsTechGenerator = EthicsTechProblemGenerator()
+    private val problemGenerator by lazy { MathProblemGenerator() }
+    private val scienceGenerator by lazy { ScienceProblemGenerator() }
+    private val englishGenerator by lazy { EnglishProblemGenerator() }
+    private val hanjaGenerator by lazy { HanjaProblemGenerator() }
+    private val animalGenerator by lazy { AnimalProblemGenerator() }
+    private val capitalGenerator by lazy { CapitalProblemGenerator() }
+    private val historyGenerator by lazy { HistoryProblemGenerator() }
+    private val koreanGenerator by lazy { KoreanProblemGenerator() }
+    private val idiomProverbGenerator by lazy { IdiomProverbProblemGenerator() }
+    private val socialGenerator by lazy { SocialProblemGenerator() }
+    private val artsGenerator by lazy { ArtsProblemGenerator() }
+    private val ethicsTechGenerator by lazy { EthicsTechProblemGenerator() }
     private val soundManager = SoundEffectManager()
 
     private val _currentScreen = MutableStateFlow(AppScreen.HOME)

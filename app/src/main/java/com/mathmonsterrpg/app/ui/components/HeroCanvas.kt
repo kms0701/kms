@@ -111,6 +111,24 @@ private val BLOOM_COLORS = listOf(
 private val BEANIE_COLORS = listOf(Color(0xFFEC4899), Color(0xFFFACC15), Color(0xFF38BDF8))
 private val TIARA_COLORS = listOf(Color(0xFF38BDF8), Color(0xFFA855F7), Color(0xFFEC4899))
 
+/** Reuses native Skia Path objects across 60fps Canvas draw frames to avoid C++ heap churn. */
+internal class CanvasPathPool(capacity: Int = 8) {
+    private val paths = Array(capacity) { Path() }
+    private var cursor = 0
+
+    fun reset() {
+        cursor = 0
+    }
+
+    fun next(block: Path.() -> Unit): Path {
+        val p = paths[cursor % paths.size]
+        cursor++
+        p.reset()
+        p.block()
+        return p
+    }
+}
+
 @Composable
 fun HeroAvatar(
     hero: HeroCharacter,
@@ -440,8 +458,10 @@ fun HeroAvatar(
     val cape = Color(capeColor.colorHex)
     val attackOffsetX = if (isAttacking) 18f else 0f
     val hitOffsetX = if (isHit) -10f else 0f
+    val pathPool = remember { CanvasPathPool() }
 
     Canvas(modifier = modifier.size(size)) {
+        pathPool.reset()
         val w = this.size.width
         val h = this.size.height
         val cx = w / 2f + attackOffsetX + hitOffsetX + reactionOffsetX.value
@@ -502,13 +522,13 @@ fun HeroAvatar(
         when (hero.species) {
             HeroSpecies.CAT -> {
                 // Pointed cat ears
-                val leftEar = Path().apply {
+                val leftEar = pathPool.next {
                     moveTo(cx - w * 0.26f, cy - h * 0.08f)
                     lineTo(cx - w * 0.30f, cy - h * 0.36f)
                     lineTo(cx - w * 0.06f, cy - h * 0.22f)
                     close()
                 }
-                val rightEar = Path().apply {
+                val rightEar = pathPool.next {
                     moveTo(cx + w * 0.26f, cy - h * 0.08f)
                     lineTo(cx + w * 0.30f, cy - h * 0.36f)
                     lineTo(cx + w * 0.06f, cy - h * 0.22f)
@@ -518,13 +538,13 @@ fun HeroAvatar(
                 drawPath(rightEar, if (hero == HeroCharacter.CAT_CALICO) Color(0xFF334155) else furColor)
 
                 // Inner ears
-                val leftInner = Path().apply {
+                val leftInner = pathPool.next {
                     moveTo(cx - w * 0.23f, cy - h * 0.12f)
                     lineTo(cx - w * 0.26f, cy - h * 0.30f)
                     lineTo(cx - w * 0.11f, cy - h * 0.21f)
                     close()
                 }
-                val rightInner = Path().apply {
+                val rightInner = pathPool.next {
                     moveTo(cx + w * 0.23f, cy - h * 0.12f)
                     lineTo(cx + w * 0.26f, cy - h * 0.30f)
                     lineTo(cx + w * 0.11f, cy - h * 0.21f)
@@ -606,13 +626,13 @@ fun HeroAvatar(
                     HeroCharacter.DOG_POMERANIAN -> {
                         // Fluffy mane ruff + tiny perky ears
                         drawCircle(accentColor, w * 0.33f, Offset(cx, cy + h * 0.03f))
-                        val earL = Path().apply {
+                        val earL = pathPool.next {
                             moveTo(cx - w * 0.20f, cy - h * 0.14f)
                             lineTo(cx - w * 0.22f, cy - h * 0.34f)
                             lineTo(cx - w * 0.07f, cy - h * 0.22f)
                             close()
                         }
-                        val earR = Path().apply {
+                        val earR = pathPool.next {
                             moveTo(cx + w * 0.20f, cy - h * 0.14f)
                             lineTo(cx + w * 0.22f, cy - h * 0.34f)
                             lineTo(cx + w * 0.07f, cy - h * 0.22f)
@@ -650,13 +670,13 @@ fun HeroAvatar(
 
                     HeroCharacter.DOG_HUSKY -> {
                         // Pointed husky ears + white face mask
-                        val earL = Path().apply {
+                        val earL = pathPool.next {
                             moveTo(cx - w * 0.25f, cy - h * 0.10f)
                             lineTo(cx - w * 0.29f, cy - h * 0.38f)
                             lineTo(cx - w * 0.07f, cy - h * 0.22f)
                             close()
                         }
-                        val earR = Path().apply {
+                        val earR = pathPool.next {
                             moveTo(cx + w * 0.25f, cy - h * 0.10f)
                             lineTo(cx + w * 0.29f, cy - h * 0.38f)
                             lineTo(cx + w * 0.07f, cy - h * 0.22f)
@@ -751,13 +771,13 @@ fun HeroAvatar(
                     HeroCharacter.DOG_SAMOYED -> {
                         // Fluffy white cloud fur + perky white ears
                         drawCircle(accentColor, w * 0.32f, Offset(cx, cy + h * 0.01f))
-                        val earL = Path().apply {
+                        val earL = pathPool.next {
                             moveTo(cx - w * 0.24f, cy - h * 0.12f)
                             lineTo(cx - w * 0.27f, cy - h * 0.35f)
                             lineTo(cx - w * 0.07f, cy - h * 0.22f)
                             close()
                         }
-                        val earR = Path().apply {
+                        val earR = pathPool.next {
                             moveTo(cx + w * 0.24f, cy - h * 0.12f)
                             lineTo(cx + w * 0.27f, cy - h * 0.35f)
                             lineTo(cx + w * 0.07f, cy - h * 0.22f)
@@ -791,13 +811,13 @@ fun HeroAvatar(
 
                     HeroCharacter.DOG_CORGI -> {
                         // Big perky corgi ears
-                        val earL = Path().apply {
+                        val earL = pathPool.next {
                             moveTo(cx - w * 0.25f, cy - h * 0.08f)
                             lineTo(cx - w * 0.36f, cy - h * 0.40f)
                             lineTo(cx - w * 0.06f, cy - h * 0.22f)
                             close()
                         }
-                        val earR = Path().apply {
+                        val earR = pathPool.next {
                             moveTo(cx + w * 0.25f, cy - h * 0.08f)
                             lineTo(cx + w * 0.36f, cy - h * 0.40f)
                             lineTo(cx + w * 0.06f, cy - h * 0.22f)
@@ -821,13 +841,13 @@ fun HeroAvatar(
 
                     else -> {
                         // DOG_SHIBA: triangular ears + cream cheeks + cute dot eyebrows
-                        val earL = Path().apply {
+                        val earL = pathPool.next {
                             moveTo(cx - w * 0.25f, cy - h * 0.10f)
                             lineTo(cx - w * 0.28f, cy - h * 0.35f)
                             lineTo(cx - w * 0.07f, cy - h * 0.22f)
                             close()
                         }
-                        val earR = Path().apply {
+                        val earR = pathPool.next {
                             moveTo(cx + w * 0.25f, cy - h * 0.10f)
                             lineTo(cx + w * 0.28f, cy - h * 0.35f)
                             lineTo(cx + w * 0.07f, cy - h * 0.22f)
@@ -908,13 +928,13 @@ fun HeroAvatar(
                         drawOval(accentColor, Offset(cx + w * 0.04f, cy - h * 0.10f), Size(w * 0.15f, h * 0.16f))
                     }
                     HeroCharacter.SPEC_FOX -> {
-                        val leftEar = Path().apply {
+                        val leftEar = pathPool.next {
                             moveTo(cx - w * 0.22f, cy - h * 0.08f)
                             lineTo(cx - w * 0.42f, cy - h * 0.42f)
                             lineTo(cx - w * 0.04f, cy - h * 0.22f)
                             close()
                         }
-                        val rightEar = Path().apply {
+                        val rightEar = pathPool.next {
                             moveTo(cx + w * 0.22f, cy - h * 0.08f)
                             lineTo(cx + w * 0.42f, cy - h * 0.42f)
                             lineTo(cx + w * 0.04f, cy - h * 0.22f)
@@ -937,7 +957,7 @@ fun HeroAvatar(
                         // Cute penguin head + white face heart + orange beak
                         drawCircle(furColor, w * 0.28f, Offset(cx, cy))
                         drawOval(accentColor, Offset(cx - w * 0.20f, cy - h * 0.10f), Size(w * 0.40f, h * 0.34f))
-                        val beak = Path().apply {
+                        val beak = pathPool.next {
                             moveTo(cx - w * 0.06f, cy + h * 0.02f)
                             lineTo(cx + w * 0.06f, cy + h * 0.02f)
                             lineTo(cx, cy + h * 0.11f)
@@ -1049,7 +1069,7 @@ fun HeroAvatar(
                 when (hero) {
                     HeroCharacter.MYTH_UNICORN -> {
                         // Golden spiraling horn + pink mane + pure white head
-                        val horn = Path().apply {
+                        val horn = pathPool.next {
                             moveTo(cx - w * 0.06f, cy - h * 0.22f)
                             lineTo(cx, cy - h * 0.48f)
                             lineTo(cx + w * 0.06f, cy - h * 0.22f)
@@ -1071,7 +1091,7 @@ fun HeroAvatar(
                     HeroCharacter.MYTH_PHOENIX -> {
                         // Blazing golden-red wings + flame crest
                         drawOval(accentColor, Offset(cx - w * 0.46f, cy - h * 0.20f), Size(w * 0.92f, h * 0.28f))
-                        val crest = Path().apply {
+                        val crest = pathPool.next {
                             moveTo(cx - w * 0.10f, cy - h * 0.22f)
                             lineTo(cx, cy - h * 0.46f)
                             lineTo(cx + w * 0.10f, cy - h * 0.22f)
@@ -1082,13 +1102,13 @@ fun HeroAvatar(
                     }
                     HeroCharacter.MYTH_DRAGON -> {
                         // Emerald dragon horns + dragon wings + glowing forehead gem
-                        val hornL = Path().apply {
+                        val hornL = pathPool.next {
                             moveTo(cx - w * 0.16f, cy - h * 0.20f)
                             lineTo(cx - w * 0.28f, cy - h * 0.44f)
                             lineTo(cx - w * 0.04f, cy - h * 0.24f)
                             close()
                         }
-                        val hornR = Path().apply {
+                        val hornR = pathPool.next {
                             moveTo(cx + w * 0.16f, cy - h * 0.20f)
                             lineTo(cx + w * 0.28f, cy - h * 0.44f)
                             lineTo(cx + w * 0.04f, cy - h * 0.24f)
@@ -1118,13 +1138,13 @@ fun HeroAvatar(
                                 Offset(cx + (cos(rad) * w * 0.34f).toFloat(), cy + (sin(rad) * h * 0.34f).toFloat())
                             )
                         }
-                        val earL = Path().apply {
+                        val earL = pathPool.next {
                             moveTo(cx - w * 0.22f, cy - h * 0.08f)
                             lineTo(cx - w * 0.34f, cy - h * 0.42f)
                             lineTo(cx - w * 0.04f, cy - h * 0.22f)
                             close()
                         }
-                        val earR = Path().apply {
+                        val earR = pathPool.next {
                             moveTo(cx + w * 0.22f, cy - h * 0.08f)
                             lineTo(cx + w * 0.34f, cy - h * 0.42f)
                             lineTo(cx + w * 0.04f, cy - h * 0.22f)
@@ -1142,13 +1162,13 @@ fun HeroAvatar(
                 when (hero) {
                     HeroCharacter.FOOD_PIZZA_CAT -> {
                         // Pizza crust cat ears + cheesy head + pepperoni dots
-                        val earL = Path().apply {
+                        val earL = pathPool.next {
                             moveTo(cx - w * 0.25f, cy - h * 0.10f)
                             lineTo(cx - w * 0.29f, cy - h * 0.36f)
                             lineTo(cx - w * 0.06f, cy - h * 0.22f)
                             close()
                         }
-                        val earR = Path().apply {
+                        val earR = pathPool.next {
                             moveTo(cx + w * 0.25f, cy - h * 0.10f)
                             lineTo(cx + w * 0.29f, cy - h * 0.36f)
                             lineTo(cx + w * 0.06f, cy - h * 0.22f)
@@ -1189,13 +1209,13 @@ fun HeroAvatar(
                     }
                     HeroCharacter.FOOD_SUSHI_CAT -> {
                         // White rice cat head + bright salmon slice on top + black nori band
-                        val earL = Path().apply {
+                        val earL = pathPool.next {
                             moveTo(cx - w * 0.24f, cy - h * 0.10f)
                             lineTo(cx - w * 0.28f, cy - h * 0.34f)
                             lineTo(cx - w * 0.06f, cy - h * 0.22f)
                             close()
                         }
-                        val earR = Path().apply {
+                        val earR = pathPool.next {
                             moveTo(cx + w * 0.24f, cy - h * 0.10f)
                             lineTo(cx + w * 0.28f, cy - h * 0.34f)
                             lineTo(cx + w * 0.06f, cy - h * 0.22f)
@@ -1217,7 +1237,7 @@ fun HeroAvatar(
                         drawCircle(furColor, w * 0.11f, Offset(cx + w * 0.22f, cy - h * 0.21f))
                         drawCircle(furColor, w * 0.28f, Offset(cx, cy))
                         // Waffle cone tilted on top
-                        val cone = Path().apply {
+                        val cone = pathPool.next {
                             moveTo(cx + w * 0.04f, cy - h * 0.44f)
                             lineTo(cx - w * 0.12f, cy - h * 0.22f)
                             lineTo(cx + w * 0.16f, cy - h * 0.22f)
@@ -1242,13 +1262,13 @@ fun HeroAvatar(
                     }
                     HeroCharacter.FOOD_TACO_FOX -> {
                         // Big crispy taco fox ears + lettuce & salsa trim + golden fox head
-                        val earL = Path().apply {
+                        val earL = pathPool.next {
                             moveTo(cx - w * 0.22f, cy - h * 0.08f)
                             lineTo(cx - w * 0.36f, cy - h * 0.40f)
                             lineTo(cx - w * 0.04f, cy - h * 0.22f)
                             close()
                         }
-                        val earR = Path().apply {
+                        val earR = pathPool.next {
                             moveTo(cx + w * 0.22f, cy - h * 0.08f)
                             lineTo(cx + w * 0.36f, cy - h * 0.40f)
                             lineTo(cx + w * 0.04f, cy - h * 0.22f)
@@ -1297,7 +1317,7 @@ fun HeroAvatar(
                     }
                     HeroCharacter.FOOD_ONIGIRI_PENGUIN -> {
                         // Rounded triangular rice ball head + dark nori wrap at bottom + cute beak accent
-                        val onigiri = Path().apply {
+                        val onigiri = pathPool.next {
                             moveTo(cx, cy - h * 0.34f)
                             lineTo(cx + w * 0.31f, cy + h * 0.22f)
                             lineTo(cx - w * 0.31f, cy + h * 0.22f)
@@ -1363,13 +1383,13 @@ fun HeroAvatar(
                     }
                     else -> {
                         // FOOD_PUDDING_CORGI: corgi ears + creamy yellow pudding head + glossy caramel syrup cap
-                        val earL = Path().apply {
+                        val earL = pathPool.next {
                             moveTo(cx - w * 0.24f, cy - h * 0.08f)
                             lineTo(cx - w * 0.31f, cy - h * 0.38f)
                             lineTo(cx - w * 0.05f, cy - h * 0.22f)
                             close()
                         }
-                        val earR = Path().apply {
+                        val earR = pathPool.next {
                             moveTo(cx + w * 0.24f, cy - h * 0.08f)
                             lineTo(cx + w * 0.31f, cy - h * 0.38f)
                             lineTo(cx + w * 0.05f, cy - h * 0.22f)
@@ -1429,7 +1449,7 @@ fun HeroAvatar(
             drawLine(Color(0xFFEF4444), Offset(cx, cy - h * 0.42f), Offset(cx, cy - h * 0.54f), strokeWidth = w * 0.038f, cap = StrokeCap.Round)
             drawLine(shockColor, Offset(cx + w * 0.34f, cy - h * 0.34f), Offset(cx + w * 0.42f, cy - h * 0.46f), strokeWidth = w * 0.035f, cap = StrokeCap.Round)
         } else {
-            val mouth = Path().apply {
+            val mouth = pathPool.next {
                 val my = cy + h * 0.07f
                 moveTo(cx - w * 0.06f, my)
                 quadraticTo(cx - w * 0.03f, my + h * 0.04f, cx, my)
@@ -1478,7 +1498,7 @@ fun HeroAvatar(
                 val hy = cy + h * 0.05f
                 drawCircle(Color(0xFFEC4899), w * 0.026f, Offset(hx - w * 0.02f, hy))
                 drawCircle(Color(0xFFEC4899), w * 0.026f, Offset(hx + w * 0.02f, hy))
-                val tip = Path().apply {
+                val tip = pathPool.next {
                     moveTo(hx - w * 0.044f, hy + h * 0.01f)
                     lineTo(hx, hy + h * 0.065f)
                     lineTo(hx + w * 0.044f, hy + h * 0.01f)
@@ -1522,7 +1542,7 @@ fun HeroAvatar(
             HeroFaceAccessory.ROYAL_GEM -> {
                 val gx = cx
                 val gy = eyeY - h * 0.10f
-                val diamond = Path().apply {
+                val diamond = pathPool.next {
                     moveTo(gx, gy - h * 0.055f)
                     lineTo(gx + w * 0.045f, gy)
                     lineTo(gx, gy + h * 0.055f)
@@ -1578,7 +1598,7 @@ fun HeroAvatar(
 
             HeroFaceAccessory.STAR_GLASSES -> {
                 listOf(cx - eyeSpread, cx + eyeSpread).forEach { sx ->
-                    val star = Path().apply {
+                    val star = pathPool.next {
                         moveTo(sx, eyeY - h * 0.08f)
                         lineTo(sx + w * 0.03f, eyeY - h * 0.02f)
                         lineTo(sx + w * 0.09f, eyeY - h * 0.01f)
@@ -1598,13 +1618,13 @@ fun HeroAvatar(
             }
 
             HeroFaceAccessory.BUTTERFLY_MASK -> {
-                val leftWing = Path().apply {
+                val leftWing = pathPool.next {
                     moveTo(cx, eyeY)
                     lineTo(cx - w * 0.24f, eyeY - h * 0.09f)
                     lineTo(cx - w * 0.22f, eyeY + h * 0.07f)
                     close()
                 }
-                val rightWing = Path().apply {
+                val rightWing = pathPool.next {
                     moveTo(cx, eyeY)
                     lineTo(cx + w * 0.24f, eyeY - h * 0.09f)
                     lineTo(cx + w * 0.22f, eyeY + h * 0.07f)
@@ -1641,13 +1661,13 @@ fun HeroAvatar(
             HeroHat.RIBBON -> {
                 val rx = cx + w * 0.14f
                 val ry = topY + h * 0.03f
-                val leftBow = Path().apply {
+                val leftBow = pathPool.next {
                     moveTo(rx, ry)
                     lineTo(rx - w * 0.11f, ry - h * 0.07f)
                     lineTo(rx - w * 0.11f, ry + h * 0.07f)
                     close()
                 }
-                val rightBow = Path().apply {
+                val rightBow = pathPool.next {
                     moveTo(rx, ry)
                     lineTo(rx + w * 0.11f, ry - h * 0.07f)
                     lineTo(rx + w * 0.11f, ry + h * 0.07f)
@@ -1763,7 +1783,7 @@ fun HeroAvatar(
                     topLeft = Offset(cx - w * 0.24f, topY - h * 0.05f),
                     size = Size(w * 0.48f, h * 0.10f)
                 )
-                val cone = Path().apply {
+                val cone = pathPool.next {
                     moveTo(cx - w * 0.16f, topY)
                     lineTo(cx + w * 0.04f, topY - h * 0.28f)
                     lineTo(cx + w * 0.16f, topY)
@@ -1774,7 +1794,7 @@ fun HeroAvatar(
             }
 
             HeroHat.GRADUATION_CAP -> {
-                val board = Path().apply {
+                val board = pathPool.next {
                     moveTo(cx, topY - h * 0.18f)
                     lineTo(cx + w * 0.24f, topY - h * 0.09f)
                     lineTo(cx, topY)
@@ -1797,7 +1817,7 @@ fun HeroAvatar(
             }
 
             HeroHat.CROWN -> {
-                val crown = Path().apply {
+                val crown = pathPool.next {
                     moveTo(cx - w * 0.16f, topY + h * 0.01f)
                     lineTo(cx - w * 0.19f, topY - h * 0.15f)
                     lineTo(cx - w * 0.07f, topY - h * 0.06f)
@@ -1859,7 +1879,7 @@ fun HeroAvatar(
             }
 
             HeroHat.PARTY_HAT -> {
-                val cone = Path().apply {
+                val cone = pathPool.next {
                     moveTo(cx, topY - h * 0.24f)
                     lineTo(cx - w * 0.15f, topY + h * 0.02f)
                     lineTo(cx + w * 0.15f, topY + h * 0.02f)
@@ -1881,13 +1901,13 @@ fun HeroAvatar(
                     size = Size(w * 0.46f, h * 0.28f)
                 )
                 drawRoundRect(Color(0xFFF59E0B), Offset(cx - w * 0.24f, topY - h * 0.02f), Size(w * 0.48f, h * 0.05f), CornerRadius(w * 0.02f))
-                val leftHorn = Path().apply {
+                val leftHorn = pathPool.next {
                     moveTo(cx - w * 0.20f, topY - h * 0.04f)
                     lineTo(cx - w * 0.34f, topY - h * 0.18f)
                     lineTo(cx - w * 0.16f, topY - h * 0.10f)
                     close()
                 }
-                val rightHorn = Path().apply {
+                val rightHorn = pathPool.next {
                     moveTo(cx + w * 0.20f, topY - h * 0.04f)
                     lineTo(cx + w * 0.34f, topY - h * 0.18f)
                     lineTo(cx + w * 0.16f, topY - h * 0.10f)
@@ -1916,13 +1936,13 @@ fun HeroAvatar(
             }
 
             HeroHat.DEVIL_HORNS -> {
-                val leftH = Path().apply {
+                val leftH = pathPool.next {
                     moveTo(cx - w * 0.16f, topY + h * 0.01f)
                     lineTo(cx - w * 0.22f, topY - h * 0.18f)
                     lineTo(cx - w * 0.06f, topY - h * 0.03f)
                     close()
                 }
-                val rightH = Path().apply {
+                val rightH = pathPool.next {
                     moveTo(cx + w * 0.16f, topY + h * 0.01f)
                     lineTo(cx + w * 0.22f, topY - h * 0.18f)
                     lineTo(cx + w * 0.06f, topY - h * 0.03f)
@@ -1933,7 +1953,7 @@ fun HeroAvatar(
             }
 
             HeroHat.GALAXY_TIARA -> {
-                val tiara = Path().apply {
+                val tiara = pathPool.next {
                     moveTo(cx - w * 0.20f, topY + h * 0.01f)
                     lineTo(cx - w * 0.14f, topY - h * 0.12f)
                     lineTo(cx - w * 0.06f, topY - h * 0.06f)
@@ -2071,7 +2091,7 @@ fun HeroAvatar(
         // 🛡️ Knight Shield on the left side (colored with shieldDyeColor!)
         val sx = cx - w * 0.32f
         val sy = cy + h * 0.14f
-        val shieldPath = Path().apply {
+        val shieldPath = pathPool.next {
             moveTo(sx - w * 0.095f, sy - h * 0.09f)
             lineTo(sx + w * 0.095f, sy - h * 0.09f)
             lineTo(sx + w * 0.095f, sy + h * 0.03f)

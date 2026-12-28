@@ -10,6 +10,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -59,8 +60,10 @@ fun MonsterAvatar(
         else -> Color(monster.accentColorHex)
     }
     val shakeX = if (isHit) 12f else 0f
+    val pathPool = remember { CanvasPathPool() }
 
     Canvas(modifier = modifier.size(size)) {
+        pathPool.reset()
         val w = this.size.width
         val h = this.size.height
         val cx = w / 2f + shakeX
@@ -76,7 +79,7 @@ fun MonsterAvatar(
         when (monster.type) {
             MonsterType.SLIME, MonsterType.BOSS_KING_SLIME -> {
                 // Cute blob body
-                val bodyPath = Path().apply {
+                val bodyPath = pathPool.next {
                     moveTo(cx - w * 0.34f, cy + h * 0.25f)
                     cubicTo(
                         cx - w * 0.38f, cy - h * 0.22f,
@@ -97,7 +100,7 @@ fun MonsterAvatar(
                 }
                 // Crown for King Slime
                 if (monster.isBoss) {
-                    val crown = Path().apply {
+                    val crown = pathPool.next {
                         moveTo(cx - w * 0.18f, cy - h * 0.16f)
                         lineTo(cx - w * 0.22f, cy - h * 0.34f)
                         lineTo(cx - w * 0.08f, cy - h * 0.24f)
@@ -137,13 +140,13 @@ fun MonsterAvatar(
 
             MonsterType.BAT -> {
                 // Wings
-                val leftWing = Path().apply {
+                val leftWing = pathPool.next {
                     moveTo(cx - w * 0.12f, cy)
                     lineTo(cx - w * 0.44f, cy - h * 0.20f)
                     lineTo(cx - w * 0.34f, cy + h * 0.12f)
                     close()
                 }
-                val rightWing = Path().apply {
+                val rightWing = pathPool.next {
                     moveTo(cx + w * 0.12f, cy)
                     lineTo(cx + w * 0.44f, cy - h * 0.20f)
                     lineTo(cx + w * 0.34f, cy + h * 0.12f)
@@ -154,13 +157,13 @@ fun MonsterAvatar(
                 // Body
                 drawCircle(mainColor, w * 0.22f, Offset(cx, cy + h * 0.02f))
                 // Ears
-                val leftEar = Path().apply {
+                val leftEar = pathPool.next {
                     moveTo(cx - w * 0.15f, cy - h * 0.12f)
                     lineTo(cx - w * 0.22f, cy - h * 0.30f)
                     lineTo(cx - w * 0.04f, cy - h * 0.18f)
                     close()
                 }
-                val rightEar = Path().apply {
+                val rightEar = pathPool.next {
                     moveTo(cx + w * 0.15f, cy - h * 0.12f)
                     lineTo(cx + w * 0.22f, cy - h * 0.30f)
                     lineTo(cx + w * 0.04f, cy - h * 0.18f)
@@ -194,13 +197,13 @@ fun MonsterAvatar(
 
             MonsterType.BABY_DRAGON, MonsterType.BOSS_COSMIC_DRAGON -> {
                 // Dragon wings
-                val wingL = Path().apply {
+                val wingL = pathPool.next {
                     moveTo(cx - w * 0.15f, cy - h * 0.02f)
                     lineTo(cx - w * 0.44f, cy - h * 0.26f)
                     lineTo(cx - w * 0.30f, cy + h * 0.14f)
                     close()
                 }
-                val wingR = Path().apply {
+                val wingR = pathPool.next {
                     moveTo(cx + w * 0.15f, cy - h * 0.02f)
                     lineTo(cx + w * 0.44f, cy - h * 0.26f)
                     lineTo(cx + w * 0.30f, cy + h * 0.14f)
@@ -247,7 +250,7 @@ fun MonsterAvatar(
                     size = Size(w * 0.20f, h * 0.18f),
                     cornerRadius = CornerRadius(w * 0.04f)
                 )
-                val flask = Path().apply {
+                val flask = pathPool.next {
                     moveTo(cx - w * 0.10f, cy - h * 0.18f)
                     lineTo(cx - w * 0.32f, cy + h * 0.26f)
                     lineTo(cx + w * 0.32f, cy + h * 0.26f)
@@ -314,7 +317,7 @@ fun MonsterAvatar(
                     style = Stroke(width = w * 0.03f)
                 )
                 if (monster.isBoss) {
-                    val crown = Path().apply {
+                    val crown = pathPool.next {
                         moveTo(cx - w * 0.16f, cy - h * 0.24f)
                         lineTo(cx - w * 0.20f, cy - h * 0.39f)
                         lineTo(cx, cy - h * 0.30f)
@@ -347,13 +350,13 @@ fun MonsterAvatar(
                 // Mystical Hanja spirit / dragon with golden aura
                 drawCircle(mainColor, w * 0.27f, Offset(cx, cy + h * 0.02f))
                 // Horns / fox ears
-                val earL = Path().apply {
+                val earL = pathPool.next {
                     moveTo(cx - w * 0.22f, cy - h * 0.10f)
                     lineTo(cx - w * 0.30f, cy - h * 0.36f)
                     lineTo(cx - w * 0.06f, cy - h * 0.20f)
                     close()
                 }
-                val earR = Path().apply {
+                val earR = pathPool.next {
                     moveTo(cx + w * 0.22f, cy - h * 0.10f)
                     lineTo(cx + w * 0.30f, cy - h * 0.36f)
                     lineTo(cx + w * 0.06f, cy - h * 0.20f)
@@ -392,7 +395,7 @@ fun MonsterAvatar(
                 drawOval(mainColor, Offset(cx - w * 0.27f, cy - h * 0.26f), Size(w * 0.54f, h * 0.56f))
                 if (!isSilhouette) {
                     drawOval(Color.White, Offset(cx - w * 0.19f, cy - h * 0.08f), Size(w * 0.38f, h * 0.34f))
-                    val beak = Path().apply {
+                    val beak = pathPool.next {
                         moveTo(cx - w * 0.06f, cy + h * 0.05f)
                         lineTo(cx + w * 0.06f, cy + h * 0.05f)
                         lineTo(cx, cy + h * 0.13f)
@@ -411,7 +414,7 @@ fun MonsterAvatar(
                     drawCircle(accentColor, w * 0.11f, Offset(mx, my))
                 }
                 drawCircle(mainColor, w * 0.25f, Offset(cx, cy + h * 0.02f))
-                val crown = Path().apply {
+                val crown = pathPool.next {
                     moveTo(cx - w * 0.15f, cy - h * 0.23f)
                     lineTo(cx - w * 0.18f, cy - h * 0.38f)
                     lineTo(cx, cy - h * 0.29f)
@@ -431,7 +434,7 @@ fun MonsterAvatar(
                     drawOval(Color(0xFF22C55E), Offset(cx - w * 0.10f, cy + h * 0.12f), Size(w * 0.18f, h * 0.11f))
                 }
                 if (monster.isBoss) {
-                    val crown = Path().apply {
+                    val crown = pathPool.next {
                         moveTo(cx - w * 0.16f, cy - h * 0.27f)
                         lineTo(cx - w * 0.20f, cy - h * 0.42f)
                         lineTo(cx, cy - h * 0.33f)
@@ -448,7 +451,7 @@ fun MonsterAvatar(
                 drawCircle(accentColor, w * 0.31f, Offset(cx, cy + h * 0.02f))
                 drawCircle(mainColor, w * 0.25f, Offset(cx, cy + h * 0.02f))
                 // North pointer triangle at top
-                val northTip = Path().apply {
+                val northTip = pathPool.next {
                     moveTo(cx - w * 0.08f, cy - h * 0.26f)
                     lineTo(cx, cy - h * 0.40f)
                     lineTo(cx + w * 0.08f, cy - h * 0.26f)
@@ -470,7 +473,7 @@ fun MonsterAvatar(
                 drawCircle(mainColor, w * 0.17f, Offset(cx + w * 0.18f, cy + h * 0.02f))
                 drawCircle(mainColor, w * 0.22f, Offset(cx, cy - h * 0.08f))
                 if (!isSilhouette) {
-                    val bolt = Path().apply {
+                    val bolt = pathPool.next {
                         moveTo(cx + w * 0.02f, cy + h * 0.18f)
                         lineTo(cx - w * 0.06f, cy + h * 0.30f)
                         lineTo(cx + w * 0.02f, cy + h * 0.30f)
@@ -497,13 +500,13 @@ fun MonsterAvatar(
 
             MonsterType.ENG_STAR_PARROT, MonsterType.HANJA_CLOUD_CRANE, MonsterType.BOSS_PHOENIX_SAGE -> {
                 // Wings + proud bird body + crest
-                val wingL = Path().apply {
+                val wingL = pathPool.next {
                     moveTo(cx - w * 0.16f, cy)
                     lineTo(cx - w * 0.44f, cy - h * 0.18f)
                     lineTo(cx - w * 0.32f, cy + h * 0.16f)
                     close()
                 }
-                val wingR = Path().apply {
+                val wingR = pathPool.next {
                     moveTo(cx + w * 0.16f, cy)
                     lineTo(cx + w * 0.44f, cy - h * 0.18f)
                     lineTo(cx + w * 0.32f, cy + h * 0.16f)
@@ -546,7 +549,7 @@ fun MonsterAvatar(
 
             MonsterType.CAP_PYRAMID_SPHINX, MonsterType.BOSS_EIFFEL_KNIGHT -> {
                 // Golden pyramid / tower silhouette
-                val tower = Path().apply {
+                val tower = pathPool.next {
                     moveTo(cx, cy - h * 0.36f)
                     lineTo(cx - w * 0.34f, cy + h * 0.26f)
                     lineTo(cx + w * 0.34f, cy + h * 0.26f)
@@ -591,7 +594,7 @@ fun MonsterAvatar(
             MonsterType.HIST_CROWN_SPIRIT -> {
                 // Floating golden spirit body + Silla tree-shaped golden crown
                 drawCircle(mainColor, w * 0.26f, Offset(cx, cy + h * 0.04f))
-                val crown = Path().apply {
+                val crown = pathPool.next {
                     moveTo(cx - w * 0.22f, cy - h * 0.16f)
                     lineTo(cx - w * 0.26f, cy - h * 0.38f)
                     lineTo(cx - w * 0.10f, cy - h * 0.24f)
@@ -611,7 +614,7 @@ fun MonsterAvatar(
 
             MonsterType.HIST_BELL_GOLEM -> {
                 // Traditional Korean bronze bell silhouette
-                val bell = Path().apply {
+                val bell = pathPool.next {
                     moveTo(cx - w * 0.20f, cy - h * 0.26f)
                     quadraticTo(cx, cy - h * 0.34f, cx + w * 0.20f, cy - h * 0.26f)
                     lineTo(cx + w * 0.32f, cy + h * 0.26f)
@@ -627,13 +630,13 @@ fun MonsterAvatar(
 
             MonsterType.HIST_CELADON_CAT -> {
                 // Jade celadon vase body + cute cat ears
-                val leftEar = Path().apply {
+                val leftEar = pathPool.next {
                     moveTo(cx - w * 0.20f, cy - h * 0.16f)
                     lineTo(cx - w * 0.26f, cy - h * 0.34f)
                     lineTo(cx - w * 0.06f, cy - h * 0.22f)
                     close()
                 }
-                val rightEar = Path().apply {
+                val rightEar = pathPool.next {
                     moveTo(cx + w * 0.20f, cy - h * 0.16f)
                     lineTo(cx + w * 0.26f, cy - h * 0.34f)
                     lineTo(cx + w * 0.06f, cy - h * 0.22f)
@@ -675,7 +678,7 @@ fun MonsterAvatar(
                     drawCircle(accentColor.copy(alpha = 0.25f), w * 0.38f, Offset(cx, cy))
                 }
                 drawCircle(mainColor, w * 0.30f, Offset(cx, cy + h * 0.02f))
-                val royalCrown = Path().apply {
+                val royalCrown = pathPool.next {
                     moveTo(cx - w * 0.22f, cy - h * 0.20f)
                     lineTo(cx - w * 0.28f, cy - h * 0.40f)
                     lineTo(cx - w * 0.10f, cy - h * 0.28f)
@@ -714,13 +717,13 @@ fun MonsterAvatar(
 
             MonsterType.KOR_PENCIL_FOX, MonsterType.CAP_AURORA_WOLF -> {
                 // Pointed fox/wolf ears + sleek face
-                val earL = Path().apply {
+                val earL = pathPool.next {
                     moveTo(cx - w * 0.24f, cy - h * 0.08f)
                     lineTo(cx - w * 0.32f, cy - h * 0.38f)
                     lineTo(cx - w * 0.06f, cy - h * 0.20f)
                     close()
                 }
-                val earR = Path().apply {
+                val earR = pathPool.next {
                     moveTo(cx + w * 0.24f, cy - h * 0.08f)
                     lineTo(cx + w * 0.32f, cy - h * 0.38f)
                     lineTo(cx + w * 0.06f, cy - h * 0.20f)
@@ -760,13 +763,13 @@ fun MonsterAvatar(
 
             MonsterType.ENG_CROWN_DRAGON, MonsterType.BOSS_STORY_DRAGON -> {
                 // Dragon wings + crowned head
-                val wingL = Path().apply {
+                val wingL = pathPool.next {
                     moveTo(cx - w * 0.22f, cy)
                     lineTo(cx - w * 0.44f, cy - h * 0.24f)
                     lineTo(cx - w * 0.36f, cy + h * 0.14f)
                     close()
                 }
-                val wingR = Path().apply {
+                val wingR = pathPool.next {
                     moveTo(cx + w * 0.22f, cy)
                     lineTo(cx + w * 0.44f, cy - h * 0.24f)
                     lineTo(cx + w * 0.36f, cy + h * 0.14f)
@@ -845,13 +848,13 @@ fun MonsterAvatar(
 
             MonsterType.IDIOM_JADE_FOX -> {
                 // Mystical jade fox ears + glowing crescent mark
-                val earL = Path().apply {
+                val earL = pathPool.next {
                     moveTo(cx - w * 0.24f, cy - h * 0.08f)
                     lineTo(cx - w * 0.34f, cy - h * 0.40f)
                     lineTo(cx - w * 0.06f, cy - h * 0.22f)
                     close()
                 }
-                val earR = Path().apply {
+                val earR = pathPool.next {
                     moveTo(cx + w * 0.24f, cy - h * 0.08f)
                     lineTo(cx + w * 0.34f, cy - h * 0.40f)
                     lineTo(cx + w * 0.06f, cy - h * 0.22f)
@@ -873,7 +876,7 @@ fun MonsterAvatar(
                 drawCircle(mainColor, w * 0.11f, Offset(cx - w * 0.24f, cy - h * 0.22f))
                 drawCircle(mainColor, w * 0.11f, Offset(cx + w * 0.24f, cy - h * 0.22f))
                 drawCircle(mainColor, w * 0.30f, Offset(cx, cy + h * 0.02f))
-                val crown = Path().apply {
+                val crown = pathPool.next {
                     moveTo(cx - w * 0.20f, cy - h * 0.22f)
                     lineTo(cx - w * 0.26f, cy - h * 0.42f)
                     lineTo(cx, cy - h * 0.32f)
@@ -893,8 +896,8 @@ fun MonsterAvatar(
 
             MonsterType.SOC_MAP_FOX -> {
                 drawCircle(mainColor, w * 0.28f, Offset(cx, cy + h * 0.03f))
-                val earL = Path().apply { moveTo(cx - w * 0.24f, cy - h * 0.08f); lineTo(cx - w * 0.28f, cy - h * 0.34f); lineTo(cx - w * 0.06f, cy - h * 0.20f); close() }
-                val earR = Path().apply { moveTo(cx + w * 0.24f, cy - h * 0.08f); lineTo(cx + w * 0.28f, cy - h * 0.34f); lineTo(cx + w * 0.06f, cy - h * 0.20f); close() }
+                val earL = pathPool.next { moveTo(cx - w * 0.24f, cy - h * 0.08f); lineTo(cx - w * 0.28f, cy - h * 0.34f); lineTo(cx - w * 0.06f, cy - h * 0.20f); close() }
+                val earR = pathPool.next { moveTo(cx + w * 0.24f, cy - h * 0.08f); lineTo(cx + w * 0.28f, cy - h * 0.34f); lineTo(cx + w * 0.06f, cy - h * 0.20f); close() }
                 drawPath(earL, mainColor); drawPath(earR, mainColor)
                 drawRoundRect(accentColor, Offset(cx - w * 0.16f, cy + h * 0.18f), Size(w * 0.32f, h * 0.12f), CornerRadius(w * 0.03f))
             }
@@ -920,7 +923,7 @@ fun MonsterAvatar(
                 drawCircle(mainColor, w * 0.32f, Offset(cx, cy + h * 0.03f))
                 drawOval(accentColor, Offset(cx - w * 0.22f, cy - h * 0.10f), Size(w * 0.16f, h * 0.12f))
                 drawOval(accentColor, Offset(cx + w * 0.08f, cy + h * 0.06f), Size(w * 0.14f, h * 0.10f))
-                val crown = Path().apply {
+                val crown = pathPool.next {
                     moveTo(cx - w * 0.20f, cy - h * 0.24f); lineTo(cx - w * 0.26f, cy - h * 0.42f); lineTo(cx, cy - h * 0.32f); lineTo(cx + w * 0.26f, cy - h * 0.42f); lineTo(cx + w * 0.20f, cy - h * 0.24f); close()
                 }
                 drawPath(crown, Color(0xFFFACC15))
@@ -959,8 +962,8 @@ fun MonsterAvatar(
                 if (!isSilhouette) {
                     drawCircle(accentColor.copy(alpha = 0.30f), w * 0.42f, Offset(cx, cy))
                 }
-                val wingL = Path().apply { moveTo(cx - w * 0.22f, cy); lineTo(cx - w * 0.44f, cy - h * 0.22f); lineTo(cx - w * 0.36f, cy + h * 0.16f); close() }
-                val wingR = Path().apply { moveTo(cx + w * 0.22f, cy); lineTo(cx + w * 0.44f, cy - h * 0.22f); lineTo(cx + w * 0.36f, cy + h * 0.16f); close() }
+                val wingL = pathPool.next { moveTo(cx - w * 0.22f, cy); lineTo(cx - w * 0.44f, cy - h * 0.22f); lineTo(cx - w * 0.36f, cy + h * 0.16f); close() }
+                val wingR = pathPool.next { moveTo(cx + w * 0.22f, cy); lineTo(cx + w * 0.44f, cy - h * 0.22f); lineTo(cx + w * 0.36f, cy + h * 0.16f); close() }
                 drawPath(wingL, accentColor); drawPath(wingR, accentColor)
                 drawCircle(mainColor, w * 0.29f, Offset(cx, cy + h * 0.02f))
                 drawCircle(Color(0xFFFACC15), w * 0.07f, Offset(cx, cy - h * 0.30f))
@@ -976,7 +979,7 @@ fun MonsterAvatar(
             MonsterType.TECH_HEART_FAIRY -> {
                 drawCircle(mainColor, w * 0.20f, Offset(cx - w * 0.12f, cy - h * 0.04f))
                 drawCircle(mainColor, w * 0.20f, Offset(cx + w * 0.12f, cy - h * 0.04f))
-                val heartTip = Path().apply {
+                val heartTip = pathPool.next {
                     moveTo(cx - w * 0.30f, cy + h * 0.04f)
                     lineTo(cx, cy + h * 0.32f)
                     lineTo(cx + w * 0.30f, cy + h * 0.04f)
@@ -1008,7 +1011,7 @@ fun MonsterAvatar(
                 }
                 drawRoundRect(mainColor, Offset(cx - w * 0.32f, cy - h * 0.24f), Size(w * 0.64f, h * 0.54f), CornerRadius(w * 0.14f))
                 drawRoundRect(accentColor, Offset(cx - w * 0.22f, cy - h * 0.06f), Size(w * 0.44f, h * 0.14f), CornerRadius(w * 0.05f))
-                val crown = Path().apply {
+                val crown = pathPool.next {
                     moveTo(cx - w * 0.20f, cy - h * 0.24f); lineTo(cx - w * 0.26f, cy - h * 0.42f); lineTo(cx, cy - h * 0.32f); lineTo(cx + w * 0.26f, cy - h * 0.42f); lineTo(cx + w * 0.20f, cy - h * 0.24f); close()
                 }
                 drawPath(crown, Color(0xFFFACC15))
@@ -1024,7 +1027,7 @@ fun MonsterAvatar(
                 drawCircle(accentColor, w * 0.09f, Offset(cx - w * 0.24f, cy - h * 0.14f))
                 drawCircle(accentColor, w * 0.09f, Offset(cx + w * 0.24f, cy - h * 0.14f))
                 if (monster.isBoss) {
-                    val crown = Path().apply {
+                    val crown = pathPool.next {
                         moveTo(cx - w * 0.16f, cy - h * 0.22f)
                         lineTo(cx - w * 0.20f, cy - h * 0.38f)
                         lineTo(cx, cy - h * 0.28f)
@@ -1047,7 +1050,7 @@ fun MonsterAvatar(
             drawCircle(Color(0xFF0F172A), w * 0.035f, Offset(cx + eyeSpread, eyeY))
 
             // Smile or battle expression
-            val mouthPath = Path().apply {
+            val mouthPath = pathPool.next {
                 val my = eyeY + h * 0.10f
                 moveTo(cx - w * 0.07f, my)
                 if (isHit) {

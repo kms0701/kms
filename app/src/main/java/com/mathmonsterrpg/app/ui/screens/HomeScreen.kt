@@ -432,7 +432,7 @@ fun HomeScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                val subjectRows = LearningSubject.entries.chunked(3)
+                val subjectRows = remember { LearningSubject.entries.chunked(3) }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     subjectRows.forEach { rowItems ->
                         Row(
