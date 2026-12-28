@@ -81,6 +81,21 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
     var showExitAppDialog by remember { mutableStateOf(false) }
     var showLeaveActivityDialog by remember { mutableStateOf(false) }
 
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> viewModel.setAppPaused(true)
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> viewModel.setAppPaused(false)
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
     if (showSplash) {
         SplashLoadingScreen(
             progress = progress,
@@ -325,6 +340,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 progress = progress,
                 feedbackPosts = feedbackPosts,
                 onToggleSound = { viewModel.toggleSound() },
+                onToggleBgm = { viewModel.toggleBgm() },
                 onSelectGrade = { viewModel.selectGrade(it) },
                 onUpdateHeroName = { viewModel.updateHeroName(it) },
                 onUpdateTimeLimit = { viewModel.updateTimeLimitMinutes(it) },

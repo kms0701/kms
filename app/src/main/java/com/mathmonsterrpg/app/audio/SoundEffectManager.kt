@@ -7,112 +7,420 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.PI
+import kotlin.math.exp
 import kotlin.math.sin
 
 /**
- * 100% offline procedural retro RPG sound effects synthesizer (no external audio assets required).
- * Synthesized PCM buffers are cached in memory for zero-CPU replay.
+ * 100% offline multi-timbre procedural RPG synthesizer & gentle polyphonic BGM engine.
+ * All SFX PCM buffers and the seamless BGM loop are synthesized once and cached in memory
+ * for ultra-low CPU usage and instant playback.
  */
 class SoundEffectManager {
+    private enum class Timbre {
+        BELL_CHIME,      // 맑은 오르골·실로폰 벨
+        WARM_PIANO,      // 따뜻한 일렉트릭 피아노
+        MARIMBA,         // 통통 튀는 우드 마림바
+        BRASS_FANFARE,   // 경쾌한 팡파레 브라스
+        SYNTH_SPARKLE,   // 반짝이는 마법 신스 하프
+        SOFT_BASS_BOING  // 부드러운 코믹 보잉
+    }
+
+    private data class Note(
+        val freq: Double,
+        val durationMs: Int,
+        val timbre: Timbre = Timbre.BELL_CHIME,
+        val endFreq: Double = freq,
+        val volume: Double = 0.62
+    )
+
+    private val sampleRate = 22050
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val pcmCache = ConcurrentHashMap<String, ShortArray>()
+    private val correctCounter = AtomicInteger(0)
+
+    private val bgmLock = Any()
+    @Volatile
+    private var bgmPcm: ShortArray? = null
+    private var bgmTrack: AudioTrack? = null
+    @Volatile
+    private var isAppPaused: Boolean = false
 
     @Volatile
     var enabled: Boolean = true
+        set(value) {
+            field = value
+            refreshBgmState()
+        }
 
+    @Volatile
+    var bgmEnabled: Boolean = true
+        set(value) {
+            field = value
+            refreshBgmState()
+        }
+
+    fun startBgm() {
+        refreshBgmState()
+    }
+
+    fun setAppPaused(paused: Boolean) {
+        isAppPaused = paused
+        refreshBgmState()
+    }
+
+    private fun refreshBgmState() {
+        val shouldPlay = enabled && bgmEnabled && !isAppPaused
+        scope.launch {
+            synchronized(bgmLock) {
+                if (!shouldPlay) {
+                    stopBgmLocked()
+                    return@launch
+                }
+                if (bgmTrack?.playState == AudioTrack.PLAYSTATE_PLAYING) {
+                    return@launch
+                }
+                try {
+                    val pcm = bgmPcm ?: synthesizeCalmBgm().also { bgmPcm = it }
+                    if (pcm.isEmpty()) return@launch
+                    stopBgmLocked()
+                    val track = AudioTrack.Builder()
+                        .setAudioAttributes(
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_GAME)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                                .build()
+                        )
+                        .setAudioFormat(
+                            AudioFormat.Builder()
+                                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                                .setSampleRate(sampleRate)
+                                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                                .build()
+                        )
+                        .setBufferSizeInBytes(pcm.size * 2)
+                        .setTransferMode(AudioTrack.MODE_STATIC)
+                        .build()
+
+                    track.write(pcm, 0, pcm.size)
+                    track.setLoopPoints(0, pcm.size, -1)
+                    track.play()
+                    bgmTrack = track
+                } catch (_: Exception) {
+                    // Ignore audio errors on headless/muted devices
+                }
+            }
+        }
+    }
+
+    private fun stopBgmLocked() {
+        val track = bgmTrack ?: return
+        bgmTrack = null
+        try {
+            if (track.playState == AudioTrack.PLAYSTATE_PLAYING) {
+                track.stop()
+            }
+        } catch (_: Exception) {
+        }
+        try {
+            track.release()
+        } catch (_: Exception) {
+        }
+    }
+
+    /** 4 rotating cheerful chime variations so repeated correct answers feel fresh & lively! */
     fun playCorrect() {
-        playCached("correct", listOf(523.25 to 70, 659.25 to 90))
+        val variant = correctCounter.getAndIncrement() % 4
+        val notes = when (variant) {
+            0 -> listOf(
+                Note(523.25, 65, Timbre.BELL_CHIME),
+                Note(659.25, 70, Timbre.BELL_CHIME),
+                Note(783.99, 115, Timbre.BELL_CHIME)
+            )
+            1 -> listOf(
+                Note(587.33, 65, Timbre.MARIMBA),
+                Note(739.99, 70, Timbre.BELL_CHIME),
+                Note(880.00, 115, Timbre.BELL_CHIME)
+            )
+            2 -> listOf(
+                Note(659.25, 60, Timbre.SYNTH_SPARKLE),
+                Note(783.99, 65, Timbre.SYNTH_SPARKLE),
+                Note(1046.50, 120, Timbre.BELL_CHIME)
+            )
+            else -> listOf(
+                Note(523.25, 55, Timbre.MARIMBA),
+                Note(783.99, 65, Timbre.BELL_CHIME),
+                Note(1046.50, 125, Timbre.SYNTH_SPARKLE)
+            )
+        }
+        playCached("correct_$variant", notes)
     }
 
     fun playCritical() {
-        playCached("critical", listOf(523.25 to 60, 659.25 to 60, 783.99 to 70, 1046.50 to 120))
+        playCached(
+            "critical",
+            listOf(
+                Note(523.25, 55, Timbre.BRASS_FANFARE),
+                Note(659.25, 55, Timbre.BRASS_FANFARE),
+                Note(783.99, 65, Timbre.SYNTH_SPARKLE),
+                Note(1046.50, 80, Timbre.SYNTH_SPARKLE),
+                Note(1318.51, 145, Timbre.BELL_CHIME, volume = 0.70)
+            )
+        )
     }
 
     fun playWrong() {
-        playCached("wrong", listOf(240.0 to 110, 185.0 to 150))
+        playCached(
+            "wrong",
+            listOf(
+                Note(310.0, 95, Timbre.SOFT_BASS_BOING, endFreq = 250.0, volume = 0.55),
+                Note(235.0, 155, Timbre.SOFT_BASS_BOING, endFreq = 175.0, volume = 0.55)
+            )
+        )
     }
 
     fun playVictory() {
-        playCached("victory", listOf(523.25 to 80, 659.25 to 80, 783.99 to 80, 1046.50 to 200))
+        playCached(
+            "victory",
+            listOf(
+                Note(523.25, 70, Timbre.BRASS_FANFARE),
+                Note(659.25, 70, Timbre.BRASS_FANFARE),
+                Note(783.99, 70, Timbre.BRASS_FANFARE),
+                Note(1046.50, 110, Timbre.BRASS_FANFARE),
+                Note(783.99, 65, Timbre.BELL_CHIME),
+                Note(1046.50, 210, Timbre.SYNTH_SPARKLE, volume = 0.72)
+            )
+        )
     }
 
     fun playPurchase() {
-        playCached("purchase", listOf(659.25 to 60, 880.0 to 110))
+        playCached(
+            "purchase",
+            listOf(
+                Note(987.77, 55, Timbre.BELL_CHIME),
+                Note(1318.51, 130, Timbre.BELL_CHIME, volume = 0.68)
+            )
+        )
     }
 
     fun playEquip() {
-        playCached("equip", listOf(587.33 to 55, 783.99 to 65, 1174.66 to 110))
+        playCached(
+            "equip",
+            listOf(
+                Note(523.25, 45, Timbre.SYNTH_SPARKLE),
+                Note(659.25, 45, Timbre.SYNTH_SPARKLE),
+                Note(783.99, 55, Timbre.SYNTH_SPARKLE),
+                Note(1046.50, 65, Timbre.BELL_CHIME),
+                Note(1318.51, 125, Timbre.BELL_CHIME, volume = 0.68)
+            )
+        )
     }
 
     fun playSurprise() {
-        playCached("surprise", listOf(392.0 to 40, 659.25 to 50, 987.77 to 90))
+        playCached(
+            "surprise",
+            listOf(
+                Note(392.0, 45, Timbre.MARIMBA, endFreq = 523.25),
+                Note(659.25, 50, Timbre.BELL_CHIME),
+                Note(987.77, 95, Timbre.SYNTH_SPARKLE)
+            )
+        )
     }
 
-    /** 24 distinct musical jingles & dynamic SFX when the player taps their hero! */
+    /** 24 distinct multi-timbre musical jingles & dynamic SFX when the player taps their hero! */
     fun playHeroReaction(index: Int) {
         val safeIdx = ((index % 24) + 24) % 24
-        val notes: List<Pair<Double, Int>> = when (safeIdx) {
-            0 -> listOf(392.0 to 45, 659.25 to 55, 987.77 to 95) // 깜짝 놀람
-            1 -> listOf(523.25 to 45, 659.25 to 45, 783.99 to 45, 1046.50 to 55, 1318.51 to 110) // 360° 공중제비
-            2 -> listOf(523.25 to 60, 659.25 to 60, 783.99 to 60, 880.0 to 60, 783.99 to 100) // 흥겨운 댄스
-            3 -> listOf(293.66 to 45, 440.0 to 45, 587.33 to 45, 880.0 to 55, 1174.66 to 120) // 로켓 발사 점프
-            4 -> listOf(523.25 to 80, 523.25 to 45, 783.99 to 150) // 슈퍼 히어로 팡파레
-            5 -> listOf(880.0 to 65, 783.99 to 65, 880.0 to 65, 1046.50 to 120) // 하트 뿅뿅 애교
-            6 -> listOf(523.25 to 40, 587.33 to 40, 659.25 to 40, 783.99 to 40, 880.0 to 40, 1046.50 to 100) // 별빛 마법 하프
-            7 -> listOf(659.25 to 75, 587.33 to 75, 659.25 to 110) // 부끄부끄 쑥스러움
-            8 -> listOf(329.63 to 80, 392.0 to 80, 493.88 to 80, 587.33 to 120) // 기지개 쭉쭉
-            9 -> listOf(1174.66 to 35, 880.0 to 35, 1318.51 to 35, 1567.98 to 90) // 번개 대시 질주
-            10 -> listOf(587.33 to 100, 493.88 to 100, 392.0 to 140) // 졸림 하품
-            11 -> listOf(196.0 to 70, 246.94 to 70, 293.66 to 110) // 웅장한 용사의 포효
-            12 -> listOf(1046.50 to 45, 1318.51 to 95) // 윙크 찡긋
-            13 -> listOf(587.33 to 35, 698.46 to 35, 587.33 to 35, 698.46 to 35, 880.0 to 90) // 720° 팽이 회전
-            14 -> listOf(659.25 to 45, 783.99 to 45, 1046.50 to 45, 783.99 to 45, 1318.51 to 120) // 폭죽 팡팡 축제
-            15 -> listOf(523.25 to 35, 587.33 to 35, 659.25 to 35, 698.46 to 35, 783.99 to 35, 880.0 to 35, 987.77 to 35, 1046.50 to 95) // 무지개 도레미파솔라시도!
-            16 -> listOf(880.0 to 30, 440.0 to 30, 1174.66 to 80) // 닌자 분신술
-            17 -> listOf(523.25 to 100, 659.25 to 100, 493.88 to 130) // 달빛 세레나데
-            18 -> listOf(349.23 to 45, 440.0 to 45, 523.25 to 45, 698.46 to 55, 880.0 to 110) // 파워업 충전
-            19 -> listOf(783.99 to 50, 987.77 to 50, 783.99 to 50, 1046.50 to 90) // 재잘재잘 노래
-            20 -> listOf(587.33 to 70, 783.99 to 70, 987.77 to 70, 1174.66 to 140) // 황금 왕관 행진
-            21 -> listOf(440.0 to 60, 554.37 to 60, 659.25 to 60, 554.37 to 60, 880.0 to 110) // 우주 무중력 둥실
-            22 -> listOf(261.63 to 45, 523.25 to 45, 392.0 to 45, 659.25 to 45, 783.99 to 95) // 리듬 비트박스
-            else -> listOf(783.99 to 55, 1046.50 to 130) // 천재 번뜩임 유레카!
+        val notes: List<Note> = when (safeIdx) {
+            0 -> listOf(Note(392.0, 45, Timbre.MARIMBA, endFreq = 523.25), Note(659.25, 55, Timbre.BELL_CHIME), Note(987.77, 95, Timbre.BELL_CHIME)) // 깜짝 놀람
+            1 -> listOf(Note(523.25, 45, Timbre.SYNTH_SPARKLE), Note(659.25, 45, Timbre.SYNTH_SPARKLE), Note(783.99, 45, Timbre.SYNTH_SPARKLE), Note(1046.50, 55, Timbre.BELL_CHIME), Note(1318.51, 115, Timbre.BELL_CHIME)) // 360° 공중제비
+            2 -> listOf(Note(523.25, 60, Timbre.MARIMBA), Note(659.25, 60, Timbre.MARIMBA), Note(783.99, 60, Timbre.MARIMBA), Note(880.0, 60, Timbre.MARIMBA), Note(783.99, 105, Timbre.BELL_CHIME)) // 흥겨운 댄스
+            3 -> listOf(Note(261.63, 70, Timbre.SYNTH_SPARKLE, endFreq = 523.25), Note(587.33, 60, Timbre.SYNTH_SPARKLE, endFreq = 880.0), Note(1174.66, 130, Timbre.BRASS_FANFARE)) // 로켓 발사 점프
+            4 -> listOf(Note(523.25, 80, Timbre.BRASS_FANFARE), Note(523.25, 45, Timbre.BRASS_FANFARE), Note(783.99, 165, Timbre.BRASS_FANFARE)) // 슈퍼 히어로 팡파레
+            5 -> listOf(Note(880.0, 65, Timbre.BELL_CHIME), Note(783.99, 65, Timbre.BELL_CHIME), Note(880.0, 65, Timbre.BELL_CHIME), Note(1046.50, 130, Timbre.WARM_PIANO)) // 하트 뿅뿅 애교
+            6 -> listOf(Note(523.25, 40, Timbre.SYNTH_SPARKLE), Note(587.33, 40, Timbre.SYNTH_SPARKLE), Note(659.25, 40, Timbre.SYNTH_SPARKLE), Note(783.99, 40, Timbre.SYNTH_SPARKLE), Note(880.0, 40, Timbre.SYNTH_SPARKLE), Note(1046.50, 110, Timbre.BELL_CHIME)) // 별빛 마법 하프
+            7 -> listOf(Note(659.25, 75, Timbre.WARM_PIANO), Note(587.33, 75, Timbre.WARM_PIANO), Note(659.25, 115, Timbre.BELL_CHIME)) // 부끄부끄 쑥스러움
+            8 -> listOf(Note(329.63, 85, Timbre.WARM_PIANO, endFreq = 392.0), Note(493.88, 85, Timbre.WARM_PIANO, endFreq = 587.33), Note(659.25, 125, Timbre.BELL_CHIME)) // 기지개 쭉쭉
+            9 -> listOf(Note(1174.66, 35, Timbre.SYNTH_SPARKLE), Note(880.0, 35, Timbre.SYNTH_SPARKLE), Note(1318.51, 35, Timbre.SYNTH_SPARKLE), Note(1567.98, 95, Timbre.BELL_CHIME)) // 번개 대시 질주
+            10 -> listOf(Note(523.25, 110, Timbre.SOFT_BASS_BOING, endFreq = 440.0), Note(440.0, 110, Timbre.SOFT_BASS_BOING, endFreq = 349.23), Note(329.63, 150, Timbre.WARM_PIANO)) // 졸림 하품
+            11 -> listOf(Note(196.0, 75, Timbre.BRASS_FANFARE), Note(246.94, 75, Timbre.BRASS_FANFARE), Note(293.66, 130, Timbre.BRASS_FANFARE)) // 웅장한 용사의 포효
+            12 -> listOf(Note(1046.50, 45, Timbre.BELL_CHIME), Note(1318.51, 105, Timbre.BELL_CHIME)) // 윙크 찡긋
+            13 -> listOf(Note(587.33, 35, Timbre.MARIMBA), Note(698.46, 35, Timbre.MARIMBA), Note(587.33, 35, Timbre.MARIMBA), Note(698.46, 35, Timbre.MARIMBA), Note(880.0, 95, Timbre.SYNTH_SPARKLE)) // 720° 팽이 회전
+            14 -> listOf(Note(659.25, 45, Timbre.BELL_CHIME), Note(783.99, 45, Timbre.BELL_CHIME), Note(1046.50, 45, Timbre.SYNTH_SPARKLE), Note(783.99, 45, Timbre.BELL_CHIME), Note(1318.51, 130, Timbre.SYNTH_SPARKLE)) // 폭죽 팡팡 축제
+            15 -> listOf(Note(523.25, 35, Timbre.BELL_CHIME), Note(587.33, 35, Timbre.BELL_CHIME), Note(659.25, 35, Timbre.BELL_CHIME), Note(698.46, 35, Timbre.BELL_CHIME), Note(783.99, 35, Timbre.BELL_CHIME), Note(880.0, 35, Timbre.BELL_CHIME), Note(987.77, 35, Timbre.BELL_CHIME), Note(1046.50, 105, Timbre.SYNTH_SPARKLE)) // 무지개 도레미파솔라시도!
+            16 -> listOf(Note(880.0, 35, Timbre.MARIMBA, endFreq = 440.0), Note(440.0, 35, Timbre.MARIMBA), Note(1174.66, 85, Timbre.SYNTH_SPARKLE)) // 닌자 분신술
+            17 -> listOf(Note(523.25, 105, Timbre.WARM_PIANO), Note(659.25, 105, Timbre.WARM_PIANO), Note(493.88, 140, Timbre.BELL_CHIME)) // 달빛 세레나데
+            18 -> listOf(Note(349.23, 45, Timbre.SYNTH_SPARKLE), Note(440.0, 45, Timbre.SYNTH_SPARKLE), Note(523.25, 45, Timbre.SYNTH_SPARKLE), Note(698.46, 55, Timbre.BRASS_FANFARE), Note(880.0, 120, Timbre.BRASS_FANFARE)) // 파워업 충전
+            19 -> listOf(Note(783.99, 50, Timbre.MARIMBA), Note(987.77, 50, Timbre.MARIMBA), Note(783.99, 50, Timbre.MARIMBA), Note(1046.50, 95, Timbre.BELL_CHIME)) // 재잘재잘 노래
+            20 -> listOf(Note(587.33, 70, Timbre.BRASS_FANFARE), Note(783.99, 70, Timbre.BRASS_FANFARE), Note(987.77, 70, Timbre.BRASS_FANFARE), Note(1174.66, 150, Timbre.BRASS_FANFARE)) // 황금 왕관 행진
+            21 -> listOf(Note(440.0, 65, Timbre.SYNTH_SPARKLE), Note(554.37, 65, Timbre.SYNTH_SPARKLE), Note(659.25, 65, Timbre.SYNTH_SPARKLE), Note(554.37, 65, Timbre.WARM_PIANO), Note(880.0, 120, Timbre.BELL_CHIME)) // 우주 무중력 둥실
+            22 -> listOf(Note(261.63, 45, Timbre.SOFT_BASS_BOING), Note(523.25, 45, Timbre.MARIMBA), Note(392.0, 45, Timbre.SOFT_BASS_BOING), Note(659.25, 45, Timbre.MARIMBA), Note(783.99, 100, Timbre.BELL_CHIME)) // 리듬 비트박스
+            else -> listOf(Note(783.99, 55, Timbre.BELL_CHIME), Note(1046.50, 140, Timbre.SYNTH_SPARKLE)) // 천재 번뜩임 유레카!
         }
         playCached("hero_react_$safeIdx", notes)
     }
 
     fun playCardFlip() {
-        playCached("card_flip", listOf(440.0 to 45))
+        playCached("card_flip", listOf(Note(520.0, 42, Timbre.MARIMBA, endFreq = 640.0, volume = 0.50)))
     }
 
     fun playCardMatch() {
-        playCached("card_match", listOf(587.33 to 65, 880.0 to 100))
+        playCached(
+            "card_match",
+            listOf(
+                Note(659.25, 65, Timbre.BELL_CHIME),
+                Note(987.77, 115, Timbre.BELL_CHIME)
+            )
+        )
     }
 
     fun release() {
+        synchronized(bgmLock) {
+            stopBgmLocked()
+        }
         scope.cancel()
         pcmCache.clear()
+        bgmPcm = null
     }
 
-    private fun synthesize(notes: List<Pair<Double, Int>>): ShortArray {
-        val sampleRate = 22050
-        val totalSamples = notes.sumOf { (sampleRate * it.second) / 1000 }
+    /**
+     * Synthesizes a peaceful, gentle 16-second music-box & warm electric piano BGM loop.
+     * Progression: C -> Am -> F -> G -> C -> Em -> F -> G (8 soothing bars, soft 22% volume).
+     */
+    private fun synthesizeCalmBgm(): ShortArray {
+        val stepMs = 500 // calm 120 eighth-notes / 60 quarter-note pulse (~2s per bar, 8 bars = 16s)
+        val totalSteps = 32
+        val stepSamples = (sampleRate * stepMs) / 1000
+        val totalSamples = totalSteps * stepSamples
+        val mix = DoubleArray(totalSamples)
+
+        // Gentle pentatonic/diatonic music-box melody (0.0 = rest)
+        val melody = doubleArrayOf(
+            523.25, 659.25, 783.99, 659.25,   // Bar 1: C
+            587.33, 523.25, 440.00, 523.25,   // Bar 2: Am
+            698.46, 659.25, 587.33, 523.25,   // Bar 3: F
+            587.33, 0.0,    659.25, 587.33,   // Bar 4: G
+            523.25, 659.25, 783.99, 1046.50,  // Bar 5: C
+            987.77, 783.99, 659.25, 783.99,   // Bar 6: Em
+            880.00, 783.99, 698.46, 659.25,   // Bar 7: F
+            587.33, 659.25, 587.33, 0.0       // Bar 8: G -> resolves cleanly to C
+        )
+
+        // Soft warm piano chord root + fifth every bar (4 steps per bar)
+        val bassRoots = doubleArrayOf(
+            130.81, // C3
+            110.00, // A2
+            174.61, // F3
+            196.00, // G3
+            130.81, // C3
+            164.81, // E3
+            174.61, // F3
+            196.00  // G3
+        )
+        val chordMids = doubleArrayOf(
+            261.63, 220.00, 261.63, 293.66,
+            261.63, 246.94, 261.63, 293.66
+        )
+
+        // Render soft sustained warm-piano accompaniment pad (8 bars)
+        val barSamples = stepSamples * 4
+        for (bar in 0 until 8) {
+            val baseIdx = bar * barSamples
+            val root = bassRoots[bar]
+            val mid = chordMids[bar]
+            val fifth = root * 1.5
+            for (i in 0 until barSamples) {
+                val t = i.toDouble() / sampleRate
+                val attack = (i / 1800.0).coerceAtMost(1.0)
+                val release = ((barSamples - i) / 2400.0).coerceIn(0.0, 1.0)
+                val decay = exp(-t * 0.65)
+                val env = attack * release * decay
+                val pad = sin(2.0 * PI * root * t) * 0.24 +
+                    sin(2.0 * PI * fifth * t) * 0.14 +
+                    sin(2.0 * PI * mid * t) * 0.12
+                mix[baseIdx + i] += pad * env * 0.34
+            }
+        }
+
+        // Render delicate music-box bell melody on top with smooth note overlap tail
+        val noteTailSamples = (sampleRate * 0.85).toInt()
+        for (step in 0 until totalSteps) {
+            val freq = melody[step]
+            if (freq <= 0.0) continue
+            val start = step * stepSamples
+            for (i in 0 until noteTailSamples) {
+                val idx = (start + i) % totalSamples // wrap tail seamlessly around loop boundary!
+                val t = i.toDouble() / sampleRate
+                val attack = (i / 160.0).coerceAtMost(1.0)
+                val decay = exp(-t * 4.2)
+                val bell = sin(2.0 * PI * freq * t) * 0.42 +
+                    sin(2.0 * PI * freq * 2.0 * t) * 0.12 * exp(-t * 6.0) +
+                    sin(2.0 * PI * freq * 3.0 * t) * 0.04 * exp(-t * 9.0)
+                mix[idx] += bell * attack * decay * 0.26
+            }
+        }
+
+        // Convert to 16-bit PCM at calm ~24% master BGM level
+        val pcm = ShortArray(totalSamples)
+        for (i in 0 until totalSamples) {
+            val sample = (mix[i] * Short.MAX_VALUE * 0.52).toInt()
+                .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+            pcm[i] = sample.toShort()
+        }
+        return pcm
+    }
+
+    private fun synthesize(notes: List<Note>): ShortArray {
+        val totalSamples = notes.sumOf { (sampleRate * it.durationMs) / 1000 }
         if (totalSamples <= 0) return ShortArray(0)
         val pcm = ShortArray(totalSamples)
         var offset = 0
-        for ((freq, durationMs) in notes) {
-            val count = (sampleRate * durationMs) / 1000
+        for (note in notes) {
+            val count = (sampleRate * note.durationMs) / 1000
+            if (count <= 0) continue
+            var phase = 0.0
+            var phase2 = 0.0
             for (i in 0 until count) {
+                val frac = i.toDouble() / count
                 val t = i.toDouble() / sampleRate
-                val env = when {
-                    i < 80 -> i / 80.0
-                    i > count - 120 -> ((count - i).coerceAtLeast(0)) / 120.0
-                    else -> 1.0
+                val freq = note.freq + (note.endFreq - note.freq) * frac
+                phase += 2.0 * PI * freq / sampleRate
+                phase2 += 2.0 * PI * (freq * 1.006) / sampleRate // subtle chorus detune
+
+                val attack = (i / 75.0).coerceAtMost(1.0)
+                val release = ((count - i).coerceAtLeast(0) / 140.0).coerceAtMost(1.0)
+
+                val wave = when (note.timbre) {
+                    Timbre.BELL_CHIME -> {
+                        val decay = exp(-t * 7.5)
+                        (sin(phase) * 0.55 + sin(phase * 2.0) * 0.25 + sin(phase * 3.0) * 0.10) * decay
+                    }
+                    Timbre.WARM_PIANO -> {
+                        val decay = exp(-t * 3.5)
+                        (sin(phase) * 0.62 + sin(phase * 2.0) * 0.20 + sin(phase * 0.5) * 0.12) * decay
+                    }
+                    Timbre.MARIMBA -> {
+                        val decay = exp(-t * 14.0)
+                        (sin(phase) * 0.72 + sin(phase * 4.0) * 0.18) * decay
+                    }
+                    Timbre.BRASS_FANFARE -> {
+                        val sustain = 0.75 + 0.25 * exp(-t * 4.0)
+                        (sin(phase) * 0.50 + sin(phase * 2.0) * 0.28 + sin(phase * 3.0) * 0.14 + sin(phase * 4.0) * 0.06) * sustain
+                    }
+                    Timbre.SYNTH_SPARKLE -> {
+                        val decay = exp(-t * 5.0)
+                        (sin(phase) * 0.42 + sin(phase2) * 0.35 + sin(phase * 2.0) * 0.18) * decay
+                    }
+                    Timbre.SOFT_BASS_BOING -> {
+                        val decay = exp(-t * 4.5)
+                        (sin(phase) * 0.68 + sin(phase * 2.0) * 0.16) * decay
+                    }
                 }
-                val wave = sin(2.0 * PI * freq * t) * 0.35 + sin(4.0 * PI * freq * t) * 0.12
-                pcm[offset + i] = (wave * env * Short.MAX_VALUE * 0.6).toInt()
+
+                pcm[offset + i] = (wave * attack * release * Short.MAX_VALUE * note.volume).toInt()
                     .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
             }
             offset += count
@@ -120,12 +428,11 @@ class SoundEffectManager {
         return pcm
     }
 
-    private fun playCached(key: String, notes: List<Pair<Double, Int>>) {
+    private fun playCached(key: String, notes: List<Note>) {
         if (!enabled) return
         scope.launch {
             var track: AudioTrack? = null
             try {
-                val sampleRate = 22050
                 val pcm = pcmCache.getOrPut(key) { synthesize(notes) }
                 if (pcm.isEmpty()) return@launch
 
@@ -149,8 +456,8 @@ class SoundEffectManager {
 
                 track.write(pcm, 0, pcm.size)
                 track.play()
-                val totalMs = notes.sumOf { it.second }.toLong()
-                kotlinx.coroutines.delay(totalMs + 60L)
+                val totalMs = notes.sumOf { it.durationMs }.toLong()
+                delay(totalMs + 60L)
                 track.stop()
             } catch (_: Exception) {
                 // Ignore audio errors on headless/muted devices

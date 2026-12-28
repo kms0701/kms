@@ -62,6 +62,7 @@ fun SettingsScreen(
     progress: PlayerProgress,
     feedbackPosts: List<FeedbackPost>,
     onToggleSound: () -> Unit,
+    onToggleBgm: () -> Unit,
     onSelectGrade: (Int) -> Unit,
     onUpdateHeroName: (String) -> Unit,
     onUpdateTimeLimit: (Int) -> Unit,
@@ -198,6 +199,43 @@ fun SettingsScreen(
                             Switch(
                                 checked = progress.soundEnabled,
                                 onCheckedChange = { onToggleSound() }
+                            )
+                        }
+                    }
+                }
+
+                // Calm BGM setting
+                item {
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "🎵 잔잔한 배경음악 (BGM)",
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 15.sp,
+                                    color = TextDark
+                                )
+                                Text(
+                                    text = "공부에 집중할 수 있는 부드러운 오르골·피아노 배경음악이에요.",
+                                    fontSize = 12.sp,
+                                    color = TextMuted
+                                )
+                            }
+                            Switch(
+                                checked = progress.bgmEnabled && progress.soundEnabled,
+                                enabled = progress.soundEnabled,
+                                onCheckedChange = { onToggleBgm() }
                             )
                         }
                     }

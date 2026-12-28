@@ -89,6 +89,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         soundManager.enabled = _progress.value.soundEnabled
+        soundManager.bgmEnabled = _progress.value.bgmEnabled
+        soundManager.startBgm()
         repository.saveProgress(_progress.value)
         startPlayTimeTracker()
     }
@@ -155,6 +157,20 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             repository.saveProgress(updated)
             updated
         }
+    }
+
+    fun toggleBgm() {
+        _progress.update {
+            val next = !it.bgmEnabled
+            soundManager.bgmEnabled = next
+            val updated = it.copy(bgmEnabled = next)
+            repository.saveProgress(updated)
+            updated
+        }
+    }
+
+    fun setAppPaused(paused: Boolean) {
+        soundManager.setAppPaused(paused)
     }
 
     fun playHeroSurpriseSound() {
@@ -1262,6 +1278,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         repository.resetProgress()
         val fresh = syncDateFields(PlayerProgress())
         soundManager.enabled = fresh.soundEnabled
+        soundManager.bgmEnabled = fresh.bgmEnabled
         _progress.value = fresh
         repository.saveProgress(fresh)
     }

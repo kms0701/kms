@@ -210,6 +210,7 @@ class GameRepository(context: Context) {
                 hatDyeColor = safeHatDye,
                 ownedHatDyeIds = ownedHatDyes,
                 soundEnabled = json.optBoolean("soundEnabled", true),
+                bgmEnabled = json.optBoolean("bgmEnabled", true),
                 selectedSubject = com.mathmonsterrpg.app.model.LearningSubject.fromId(json.optString("selectedSubject", "math")),
                 selectedGrade = json.optInt("selectedGrade", 1).coerceIn(1, 6),
                 level = json.optInt("level", 1).coerceAtLeast(1),
@@ -263,6 +264,7 @@ class GameRepository(context: Context) {
             put("hatDyeColor", progress.hatDyeColor.id)
             put("ownedHatDyeIds", JSONArray(progress.ownedHatDyeIds.toList()))
             put("soundEnabled", progress.soundEnabled)
+            put("bgmEnabled", progress.bgmEnabled)
             put("selectedSubject", progress.selectedSubject.id)
             put("selectedGrade", progress.selectedGrade)
             put("level", progress.level)

@@ -944,6 +944,7 @@ data class PlayerProgress(
     val hatDyeColor: EquipmentDyeColor = EquipmentDyeColor.GRAY,
     val ownedHatDyeIds: Set<String> = setOf(EquipmentDyeColor.GRAY.id),
     val soundEnabled: Boolean = true,
+    val bgmEnabled: Boolean = true,
     val selectedSubject: LearningSubject = LearningSubject.MATH,
     val selectedGrade: Int = 1,
     val level: Int = 1,
