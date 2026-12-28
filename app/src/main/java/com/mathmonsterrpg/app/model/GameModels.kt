@@ -927,6 +927,8 @@ data class CharacterProfile(
 
 data class PlayerProgress(
     val heroName: String = "",
+    val schoolName: String = "",
+    val heroBio: String = "",
     val selectedHero: HeroCharacter = HeroCharacter.CAT_CHEESE,
     val equippedHat: HeroHat = HeroHat.NONE,
     val ownedHatIds: Set<String> = setOf(HeroHat.NONE.id),

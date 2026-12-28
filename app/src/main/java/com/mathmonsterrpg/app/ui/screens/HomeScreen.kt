@@ -63,7 +63,7 @@ import com.mathmonsterrpg.app.ui.theme.TextMuted
 @Composable
 fun HomeScreen(
     progress: PlayerProgress,
-    onUpdateHeroName: (String) -> Unit,
+    onUpdateProfile: (String, String, String) -> Unit,
     onSelectHero: (HeroCharacter) -> Unit,
     onSelectSubject: (LearningSubject) -> Unit,
     onSelectGrade: (Int) -> Unit,
@@ -81,6 +81,8 @@ fun HomeScreen(
     var selectedSpecies by remember(progress.selectedHero) { mutableStateOf(progress.selectedHero.species) }
     var showNameDialog by remember { mutableStateOf(false) }
     var nameInput by remember { mutableStateOf(progress.heroName) }
+    var schoolInput by remember { mutableStateOf(progress.schoolName) }
+    var bioInput by remember { mutableStateOf(progress.heroBio) }
     var heroSurpriseTrigger by remember { mutableStateOf(0) }
     var heroReactionType by remember { mutableStateOf(0) }
     var heroSpeechBubble by remember(progress.selectedHero) { mutableStateOf("") }
@@ -158,6 +160,8 @@ fun HomeScreen(
                                 .background(Color.White.copy(alpha = 0.14f))
                                 .clickable {
                                     nameInput = progress.heroName
+                                    schoolInput = progress.schoolName
+                                    bioInput = progress.heroBio
                                     showNameDialog = true
                                 }
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -167,6 +171,23 @@ fun HomeScreen(
                                 color = Color.White,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
+                            )
+                        }
+                        if (progress.schoolName.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "🏫 ${progress.schoolName}",
+                                color = Color(0xFFBAE6FD),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        if (progress.heroBio.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "💬 ${progress.heroBio}",
+                                color = Color(0xFFE0E7FF),
+                                fontSize = 11.sp
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
@@ -263,12 +284,14 @@ fun HomeScreen(
                         color = TextDark
                     )
                     Text(
-                        text = "이름 바꾸기 ✏️",
+                        text = "프로필 수정 ✏️",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = PrimaryIndigo,
                         modifier = Modifier.clickable {
                             nameInput = progress.heroName
+                            schoolInput = progress.schoolName
+                            bioInput = progress.heroBio
                             showNameDialog = true
                         }
                     )
@@ -735,16 +758,33 @@ fun HomeScreen(
     if (showNameDialog) {
         AlertDialog(
             onDismissRequest = { showNameDialog = false },
-            title = { Text("✏️ 캐릭터 이름 정하기", fontWeight = FontWeight.ExtraBold) },
+            title = { Text("✏️ 내 프로필 꾸미기", fontWeight = FontWeight.ExtraBold) },
             text = {
-                Column {
-                    Text("나만의 멋진 용사 이름을 지어주세요! (최대 10글자)", fontSize = 13.sp, color = TextMuted)
-                    Spacer(modifier = Modifier.height(10.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("이름, 다니는 학교, 한 줄 자기소개를 적어보세요!", fontSize = 12.sp, color = TextMuted)
                     OutlinedTextField(
                         value = nameInput,
                         onValueChange = { if (it.length <= 10) nameInput = it },
+                        label = { Text("용사 이름 (최대 10글자)") },
                         placeholder = { Text(progress.selectedHero.displayName) },
                         singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = schoolInput,
+                        onValueChange = { if (it.length <= 20) schoolInput = it },
+                        label = { Text("학교 (선택 · 최대 20글자)") },
+                        placeholder = { Text("예: 서울하늘초등학교 3학년") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = bioInput,
+                        onValueChange = { if (it.length <= 40) bioInput = it },
+                        label = { Text("자기소개 (선택 · 최대 40글자)") },
+                        placeholder = { Text("예: 수학왕을 꿈꾸는 용사입니다!") },
+                        minLines = 2,
+                        maxLines = 2,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -752,7 +792,7 @@ fun HomeScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        onUpdateHeroName(nameInput.trim())
+                        onUpdateProfile(nameInput.trim(), schoolInput.trim(), bioInput.trim())
                         showNameDialog = false
                     }
                 ) {

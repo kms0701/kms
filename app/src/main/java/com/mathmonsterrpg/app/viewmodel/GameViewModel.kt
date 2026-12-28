@@ -198,6 +198,23 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updatePlayerProfile(heroName: String, schoolName: String, heroBio: String) {
+        val trimmedName = heroName.trim().take(10)
+        val trimmedSchool = schoolName.trim().take(20)
+        val trimmedBio = heroBio.trim().take(40)
+        _progress.update {
+            val updated = syncActiveProfile(
+                it.copy(
+                    heroName = trimmedName,
+                    schoolName = trimmedSchool,
+                    heroBio = trimmedBio
+                )
+            )
+            repository.saveProgress(updated)
+            updated
+        }
+    }
+
     fun selectSubject(subject: LearningSubject) {
         soundManager.playCardFlip()
         _progress.update {

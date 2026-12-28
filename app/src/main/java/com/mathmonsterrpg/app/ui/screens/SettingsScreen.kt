@@ -57,6 +57,28 @@ import com.mathmonsterrpg.app.ui.theme.SecondaryAmber
 import com.mathmonsterrpg.app.ui.theme.TextDark
 import com.mathmonsterrpg.app.ui.theme.TextMuted
 
+private const val FEEDBACK_EMAIL = "koyuote1024@gmail.com"
+
+private fun sendFeedbackEmail(context: android.content.Context, subject: String, body: String) {
+    val mailtoIntent = Intent(Intent.ACTION_SENDTO).apply {
+        data = android.net.Uri.parse("mailto:$FEEDBACK_EMAIL")
+        putExtra(Intent.EXTRA_EMAIL, arrayOf(FEEDBACK_EMAIL))
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+        putExtra(Intent.EXTRA_TEXT, body)
+    }
+    try {
+        context.startActivity(Intent.createChooser(mailtoIntent, "피드백 이메일 보내기 ($FEEDBACK_EMAIL)"))
+    } catch (_: Exception) {
+        val fallback = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(FEEDBACK_EMAIL))
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, body)
+        }
+        context.startActivity(Intent.createChooser(fallback, "피드백 보내기 ($FEEDBACK_EMAIL)"))
+    }
+}
+
 @Composable
 fun SettingsScreen(
     progress: PlayerProgress,
@@ -64,7 +86,7 @@ fun SettingsScreen(
     onToggleSound: () -> Unit,
     onToggleBgm: () -> Unit,
     onSelectGrade: (Int) -> Unit,
-    onUpdateHeroName: (String) -> Unit,
+    onUpdateProfile: (heroName: String, schoolName: String, heroBio: String) -> Unit,
     onUpdateTimeLimit: (Int) -> Unit,
     onResetProgress: () -> Unit,
     onAddFeedback: (FeedbackCategory, String, String, String) -> String,
@@ -76,6 +98,8 @@ fun SettingsScreen(
     var selectedTab by remember { mutableIntStateOf(0) }
     var showResetDialog by remember { mutableStateOf(false) }
     var nameInput by remember(progress.heroName) { mutableStateOf(progress.heroName) }
+    var schoolInput by remember(progress.schoolName) { mutableStateOf(progress.schoolName) }
+    var bioInput by remember(progress.heroBio) { mutableStateOf(progress.heroBio) }
     var settingsNotice by remember { mutableStateOf("") }
 
     // Feedback board states
@@ -241,7 +265,7 @@ fun SettingsScreen(
                     }
                 }
 
-                // Hero name setting
+                // Hero profile setting (이름 · 학교 · 자기소개)
                 item {
                     Card(
                         shape = RoundedCornerShape(18.dp),
@@ -254,33 +278,45 @@ fun SettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "✏️ 내 캐릭터 이름",
+                                text = "✏️ 내 프로필 (이름 · 학교 · 소개)",
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 15.sp,
                                 color = TextDark
                             )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            OutlinedTextField(
+                                value = nameInput,
+                                onValueChange = { if (it.length <= 10) nameInput = it },
+                                singleLine = true,
+                                label = { Text("캐릭터 이름 (최대 10자)") },
+                                placeholder = { Text(progress.selectedHero.displayName) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = schoolInput,
+                                onValueChange = { if (it.length <= 20) schoolInput = it },
+                                singleLine = true,
+                                label = { Text("🏫 내 학교 (예: 행복초등학교)") },
+                                placeholder = { Text("학교 이름을 입력해요") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = bioInput,
+                                onValueChange = { if (it.length <= 40) bioInput = it },
+                                singleLine = true,
+                                label = { Text("💬 한 줄 자기소개 (최대 40자)") },
+                                placeholder = { Text("예: 수학 왕이 되고 싶은 3학년!") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Button(
+                                onClick = {
+                                    onUpdateProfile(nameInput, schoolInput, bioInput)
+                                    settingsNotice = "이름·학교·자기소개가 저장되었어요!"
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryIndigo),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                OutlinedTextField(
-                                    value = nameInput,
-                                    onValueChange = { if (it.length <= 10) nameInput = it },
-                                    singleLine = true,
-                                    placeholder = { Text(progress.selectedHero.displayName) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Button(
-                                    onClick = {
-                                        onUpdateHeroName(nameInput)
-                                        settingsNotice = "캐릭터 이름이 저장되었어요!"
-                                    },
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryIndigo)
-                                ) {
-                                    Text("저장", fontWeight = FontWeight.Bold)
-                                }
+                                Text("프로필 저장", fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -518,25 +554,52 @@ fun SettingsScreen(
                                 )
                             }
 
-                            Button(
-                                onClick = {
-                                    val result = onAddFeedback(
-                                        selectedCategory,
-                                        authorInput,
-                                        titleInput,
-                                        contentInput
-                                    )
-                                    boardNotice = result
-                                    if (titleInput.isNotBlank() && contentInput.isNotBlank()) {
-                                        titleInput = ""
-                                        contentInput = ""
-                                    }
-                                },
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryIndigo),
-                                modifier = Modifier.fillMaxWidth()
+                            Text(
+                                text = "📧 피드백·문의 수신 이메일: $FEEDBACK_EMAIL",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = PrimaryIndigo
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text("📮 게시판에 등록하기", fontWeight = FontWeight.ExtraBold)
+                                Button(
+                                    onClick = {
+                                        val result = onAddFeedback(
+                                            selectedCategory,
+                                            authorInput,
+                                            titleInput,
+                                            contentInput
+                                        )
+                                        boardNotice = result
+                                        if (titleInput.isNotBlank() && contentInput.isNotBlank()) {
+                                            titleInput = ""
+                                            contentInput = ""
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryIndigo),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("📮 게시판 등록", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                }
+                                Button(
+                                    onClick = {
+                                        val subj = "[에듀몬스터 ${selectedCategory.displayName}] ${titleInput.ifBlank { "피드백·문의" }}"
+                                        val schoolLine = if (progress.schoolName.isNotBlank()) "학교: ${progress.schoolName}\n" else ""
+                                        val body = "분류: ${selectedCategory.displayName}\n작성자: ${authorInput.ifBlank { progress.displayHeroName }}\n${schoolLine}내용:\n${contentInput.ifBlank { "(내용을 입력해 주세요)" }}"
+                                        if (titleInput.isNotBlank() && contentInput.isNotBlank()) {
+                                            onAddFeedback(selectedCategory, authorInput, titleInput, contentInput)
+                                        }
+                                        sendFeedbackEmail(context, subj, body)
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = AccentEmerald),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("📧 메일 전송", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                                }
                             }
                         }
                     }
@@ -560,18 +623,16 @@ fun SettingsScreen(
                                 onClick = {
                                     val summary = buildString {
                                         appendLine("[에듀몬스터 피드백·문의 목록]")
+                                        if (progress.schoolName.isNotBlank()) {
+                                            appendLine("학교: ${progress.schoolName}")
+                                        }
                                         feedbackPosts.forEachIndexed { idx, p ->
                                             val status = if (p.isResolved) "확인완료" else "접수됨"
                                             appendLine("${idx + 1}. [${p.category.displayName}/$status] ${p.title} (${p.author}, ${p.createdDate})")
                                             appendLine("   ${p.content}")
                                         }
                                     }
-                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_SUBJECT, "에듀몬스터 피드백·문의 모음")
-                                        putExtra(Intent.EXTRA_TEXT, summary)
-                                    }
-                                    context.startActivity(Intent.createChooser(shareIntent, "피드백·문의 내보내기"))
+                                    sendFeedbackEmail(context, "에듀몬스터 피드백·문의 모음", summary)
                                 }
                             ) {
                                 Text("📤 전체 내보내기", fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -724,22 +785,16 @@ fun SettingsScreen(
                                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                         TextButton(
                                             onClick = {
-                                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                                    type = "text/plain"
-                                                    putExtra(
-                                                        Intent.EXTRA_SUBJECT,
-                                                        "[에듀몬스터 ${post.category.displayName}] ${post.title}"
-                                                    )
-                                                    putExtra(
-                                                        Intent.EXTRA_TEXT,
-                                                        "분류: ${post.category.displayName}\n작성자: ${post.author}\n날짜: ${post.createdDate}\n제목: ${post.title}\n\n${post.content}"
-                                                    )
-                                                }
-                                                context.startActivity(Intent.createChooser(shareIntent, "문의 내용 공유"))
+                                                val schoolLine = if (progress.schoolName.isNotBlank()) "학교: ${progress.schoolName}\n" else ""
+                                                sendFeedbackEmail(
+                                                    context = context,
+                                                    subject = "[에듀몬스터 ${post.category.displayName}] ${post.title}",
+                                                    body = "분류: ${post.category.displayName}\n작성자: ${post.author}\n${schoolLine}날짜: ${post.createdDate}\n제목: ${post.title}\n\n${post.content}"
+                                                )
                                             },
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                                         ) {
-                                            Text("📤 공유", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            Text("📧 메일", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         }
                                         TextButton(
                                             onClick = { onDeleteFeedback(post.id) },

@@ -193,6 +193,8 @@ class GameRepository(context: Context) {
 
             PlayerProgress(
                 heroName = json.optString("heroName", ""),
+                schoolName = json.optString("schoolName", ""),
+                heroBio = json.optString("heroBio", ""),
                 selectedHero = HeroCharacter.fromId(json.optString("selectedHero", "cat")),
                 equippedHat = HeroHat.fromId(json.optString("equippedHat", "none")),
                 ownedHatIds = ownedHats,
@@ -247,6 +249,8 @@ class GameRepository(context: Context) {
     fun saveProgress(progress: PlayerProgress) {
         val json = JSONObject().apply {
             put("heroName", progress.heroName)
+            put("schoolName", progress.schoolName)
+            put("heroBio", progress.heroBio)
             put("selectedHero", progress.selectedHero.id)
             put("equippedHat", progress.equippedHat.id)
             put("ownedHatIds", JSONArray(progress.ownedHatIds.toList()))

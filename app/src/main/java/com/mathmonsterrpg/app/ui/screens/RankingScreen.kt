@@ -113,6 +113,21 @@ fun RankingScreen(
                         fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
+                    if (progress.schoolName.isNotBlank()) {
+                        Text(
+                            text = "🏫 ${progress.schoolName}",
+                            color = Color(0xFFBAE6FD),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    if (progress.heroBio.isNotBlank()) {
+                        Text(
+                            text = "💬 ${progress.heroBio}",
+                            color = Color(0xFFFDE68A),
+                            fontSize = 11.sp
+                        )
+                    }
                     Text(
                         text = "종합 점수 ${progress.rankingScore}점 (정답률 ${progress.overallAccuracyPercent}%)",
                         color = Color(0xFFE0E7FF),

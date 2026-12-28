@@ -292,7 +292,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
         when (currentScreen) {
             AppScreen.HOME -> HomeScreen(
                 progress = progress,
-                onUpdateHeroName = { viewModel.updateHeroName(it) },
+                onUpdateProfile = { name, school, bio -> viewModel.updatePlayerProfile(name, school, bio) },
                 onSelectHero = { viewModel.selectHero(it) },
                 onSelectSubject = { viewModel.selectSubject(it) },
                 onSelectGrade = { viewModel.selectGrade(it) },
@@ -345,7 +345,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 onToggleSound = { viewModel.toggleSound() },
                 onToggleBgm = { viewModel.toggleBgm() },
                 onSelectGrade = { viewModel.selectGrade(it) },
-                onUpdateHeroName = { viewModel.updateHeroName(it) },
+                onUpdateProfile = { name, school, bio -> viewModel.updatePlayerProfile(name, school, bio) },
                 onUpdateTimeLimit = { viewModel.updateTimeLimitMinutes(it) },
                 onResetProgress = { viewModel.resetAllProgress() },
                 onAddFeedback = { cat, author, title, content ->
