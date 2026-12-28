@@ -257,7 +257,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "🐾 동물 친구 & 상상속 동물 (42종)",
+                        text = "🐾 동물·음식 믹스 & 상상속 친구 (${HeroCharacter.entries.size}종)",
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
                         color = TextDark
@@ -419,7 +419,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "🎯 과목 몬스터 선택 (9개 영역)",
+                        text = "🎯 과목 몬스터 선택 (${LearningSubject.entries.size}개 영역)",
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
                         color = TextDark

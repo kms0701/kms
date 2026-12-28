@@ -1013,6 +1013,24 @@ fun HeroAvatar(
                         drawCircle(accentColor, w * 0.085f, Offset(cx, cy - h * 0.30f))
                         drawOval(secondaryColor, Offset(cx, cy - h * 0.40f), Size(w * 0.08f, h * 0.045f))
                     }
+                    HeroCharacter.SPEC_FLYING_SQUIRREL -> {
+                        // Fluffy big curled squirrel tail behind right side
+                        drawOval(furColor, Offset(cx + w * 0.14f, cy - h * 0.28f), Size(w * 0.28f, h * 0.44f))
+                        drawOval(secondaryColor, Offset(cx + w * 0.22f, cy - h * 0.22f), Size(w * 0.12f, h * 0.30f))
+                        // Rounded squirrel ears + chubby cheeks
+                        drawOval(furColor, Offset(cx - w * 0.25f, cy - h * 0.31f), Size(w * 0.13f, h * 0.16f))
+                        drawOval(furColor, Offset(cx + w * 0.12f, cy - h * 0.31f), Size(w * 0.13f, h * 0.16f))
+                        drawOval(accentColor, Offset(cx - w * 0.22f, cy - h * 0.28f), Size(w * 0.07f, h * 0.09f))
+                        drawOval(accentColor, Offset(cx + w * 0.15f, cy - h * 0.28f), Size(w * 0.07f, h * 0.09f))
+                        drawCircle(furColor, w * 0.27f, Offset(cx, cy))
+                        // Chubby acorn-stuffed lower cheeks
+                        drawOval(accentColor, Offset(cx - w * 0.27f, cy + h * 0.01f), Size(w * 0.22f, h * 0.17f))
+                        drawOval(accentColor, Offset(cx + w * 0.05f, cy + h * 0.01f), Size(w * 0.22f, h * 0.17f))
+                        // Cute squirrel forehead stripes
+                        drawLine(secondaryColor, Offset(cx, cy - h * 0.26f), Offset(cx, cy - h * 0.15f), strokeWidth = w * 0.032f, cap = StrokeCap.Round)
+                        drawLine(secondaryColor, Offset(cx - w * 0.08f, cy - h * 0.24f), Offset(cx - w * 0.06f, cy - h * 0.15f), strokeWidth = w * 0.024f, cap = StrokeCap.Round)
+                        drawLine(secondaryColor, Offset(cx + w * 0.08f, cy - h * 0.24f), Offset(cx + w * 0.06f, cy - h * 0.15f), strokeWidth = w * 0.024f, cap = StrokeCap.Round)
+                    }
                     else -> {
                         // SPEC_BEAR & SPEC_OTTER: cozy round ears + cream snout
                         drawCircle(furColor, w * 0.11f, Offset(cx - w * 0.22f, cy - h * 0.22f))
@@ -1289,6 +1307,59 @@ fun HeroAvatar(
                         drawCircle(furColor, w * 0.25f, Offset(cx, cy + h * 0.02f))
                         // Nori seaweed wrapper at bottom
                         drawRoundRect(accentColor, Offset(cx - w * 0.16f, cy + h * 0.12f), Size(w * 0.32f, h * 0.14f), CornerRadius(w * 0.03f))
+                    }
+                    HeroCharacter.FOOD_MANDU -> {
+                        // Authentic pleated Mandu (dumpling) silhouette with wavy crimped crest & steam!
+                        // Crimped wavy dumpling top crest
+                        for (i in -2..2) {
+                            drawCircle(
+                                furColor,
+                                w * 0.085f,
+                                Offset(cx + i * w * 0.10f, cy - h * 0.20f + kotlin.math.abs(i) * h * 0.035f)
+                            )
+                        }
+                        // Plump wide dumpling body
+                        drawOval(furColor, Offset(cx - w * 0.34f, cy - h * 0.20f), Size(w * 0.68f, h * 0.45f))
+                        // Subtle dumpling pleats radiating from top
+                        for (i in -2..2) {
+                            drawLine(
+                                secondaryColor,
+                                Offset(cx + i * w * 0.09f, cy - h * 0.23f + kotlin.math.abs(i) * h * 0.025f),
+                                Offset(cx + i * w * 0.05f, cy - h * 0.12f),
+                                strokeWidth = w * 0.022f,
+                                cap = StrokeCap.Round
+                            )
+                        }
+                        // Soft steam puffs above hot dumpling
+                        drawCircle(Color.White.copy(alpha = 0.65f), w * 0.032f, Offset(cx - w * 0.12f, cy - h * 0.35f))
+                        drawCircle(Color.White.copy(alpha = 0.65f), w * 0.038f, Offset(cx + w * 0.02f, cy - h * 0.39f))
+                        drawCircle(Color.White.copy(alpha = 0.65f), w * 0.030f, Offset(cx + w * 0.14f, cy - h * 0.34f))
+                    }
+                    HeroCharacter.FOOD_MANDU_SQUIRREL -> {
+                        // Fluffy squirrel tail behind + dumpling-pleated chubby squirrel head!
+                        drawOval(accentColor, Offset(cx + w * 0.15f, cy - h * 0.26f), Size(w * 0.27f, h * 0.42f))
+                        drawOval(secondaryColor, Offset(cx + w * 0.22f, cy - h * 0.20f), Size(w * 0.11f, h * 0.28f))
+                        // Squirrel ears peeking out of dumpling top
+                        drawOval(accentColor, Offset(cx - w * 0.25f, cy - h * 0.33f), Size(w * 0.12f, h * 0.15f))
+                        drawOval(accentColor, Offset(cx + w * 0.13f, cy - h * 0.33f), Size(w * 0.12f, h * 0.15f))
+                        // Dumpling pleated crest + plump dumpling-cheek head
+                        for (i in -2..2) {
+                            drawCircle(
+                                furColor,
+                                w * 0.075f,
+                                Offset(cx + i * w * 0.09f, cy - h * 0.20f + kotlin.math.abs(i) * h * 0.03f)
+                            )
+                        }
+                        drawOval(furColor, Offset(cx - w * 0.33f, cy - h * 0.19f), Size(w * 0.66f, h * 0.44f))
+                        for (i in -1..1) {
+                            drawLine(
+                                accentColor.copy(alpha = 0.55f),
+                                Offset(cx + i * w * 0.08f, cy - h * 0.22f),
+                                Offset(cx + i * w * 0.05f, cy - h * 0.12f),
+                                strokeWidth = w * 0.022f,
+                                cap = StrokeCap.Round
+                            )
+                        }
                     }
                     else -> {
                         // FOOD_PUDDING_CORGI: corgi ears + creamy yellow pudding head + glossy caramel syrup cap

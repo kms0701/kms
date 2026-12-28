@@ -91,6 +91,12 @@ fun RankingScreen(
                     hat = progress.equippedHat,
                     faceAccessory = progress.equippedFaceAccessory,
                     capeColor = progress.equippedCapeColor,
+                    capeEnhanceLevel = progress.capeEnhanceLevel,
+                    weaponDyeColor = progress.weaponDyeColor,
+                    shieldDyeColor = progress.shieldDyeColor,
+                    necklaceDyeColor = progress.necklaceDyeColor,
+                    hatDyeColor = progress.hatDyeColor,
+                    equippedWeaponId = progress.equippedWeaponId,
                     size = 66.dp
                 )
                 Spacer(modifier = Modifier.width(12.dp))

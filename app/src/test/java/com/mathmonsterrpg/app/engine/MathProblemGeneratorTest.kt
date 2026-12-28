@@ -56,9 +56,9 @@ class MathProblemGeneratorTest {
         assertEquals(6, HeroCharacter.bySpecies(HeroSpecies.CAT).size)
         assertEquals(12, HeroCharacter.bySpecies(HeroSpecies.DOG).size)
         assertEquals(4, HeroCharacter.bySpecies(HeroSpecies.RABBIT).size)
-        assertEquals(14, HeroCharacter.bySpecies(HeroSpecies.SPECIAL).size)
+        assertEquals(15, HeroCharacter.bySpecies(HeroSpecies.SPECIAL).size)
         assertEquals(6, HeroCharacter.bySpecies(HeroSpecies.MYTHICAL).size)
-        assertEquals(54, HeroCharacter.entries.size)
+        assertEquals(57, HeroCharacter.entries.size)
         assertEquals(6, GameData.heroFusionRecipes.size)
         assertEquals(HeroCharacter.DOG_SHIBA, HeroCharacter.fromId("dog_shiba"))
         assertEquals(HeroCharacter.DOG_BICHON, HeroCharacter.fromId("dog_bichon"))
@@ -66,8 +66,11 @@ class MathProblemGeneratorTest {
         assertEquals(HeroCharacter.RABBIT_WHITE, HeroCharacter.fromId("rabbit"))
         assertEquals(HeroCharacter.SPEC_PANDA, HeroCharacter.fromId("spec_panda"))
         assertEquals(HeroCharacter.SPEC_CAPYBARA, HeroCharacter.fromId("spec_capybara"))
+        assertEquals(HeroCharacter.SPEC_FLYING_SQUIRREL, HeroCharacter.fromId("spec_flying_squirrel"))
         assertEquals(HeroCharacter.FOOD_PIZZA_CAT, HeroCharacter.fromId("food_pizza_cat"))
-        assertEquals(12, HeroCharacter.bySpecies(HeroSpecies.FOOD_MIX).size)
+        assertEquals(HeroCharacter.FOOD_MANDU, HeroCharacter.fromId("food_mandu"))
+        assertEquals(HeroCharacter.FOOD_MANDU_SQUIRREL, HeroCharacter.fromId("food_mandu_squirrel"))
+        assertEquals(14, HeroCharacter.bySpecies(HeroSpecies.FOOD_MIX).size)
         assertEquals(HeroCharacter.MYTH_UNICORN, HeroCharacter.fromId("myth_unicorn"))
         assertTrue(!defaultProgress.isHeroUnlocked(HeroCharacter.MYTH_UNICORN))
         val fused = defaultProgress.copy(
@@ -189,5 +192,50 @@ class MathProblemGeneratorTest {
             enhanced.totalAttack
         )
         assertEquals(5, enhanced.copy(heroEnhanceLevel = 10).heroMaxHearts)
+    }
+
+    @Test
+    fun allCustomizationIdsAndDyeBonusesWorkCleanly() {
+        // Every hero, hat, face, cape, dye, and subject must have a unique id and O(1) round-trip
+        assertEquals(HeroCharacter.entries.size, HeroCharacter.entries.map { it.id }.toSet().size)
+        assertEquals(HeroHat.entries.size, HeroHat.entries.map { it.id }.toSet().size)
+        assertEquals(HeroFaceAccessory.entries.size, HeroFaceAccessory.entries.map { it.id }.toSet().size)
+        assertEquals(HeroCapeColor.entries.size, HeroCapeColor.entries.map { it.id }.toSet().size)
+        assertEquals(
+            com.mathmonsterrpg.app.model.EquipmentDyeColor.entries.size,
+            com.mathmonsterrpg.app.model.EquipmentDyeColor.entries.map { it.id }.toSet().size
+        )
+        HeroCharacter.entries.forEach { assertEquals(it, HeroCharacter.fromId(it.id)) }
+        HeroCapeColor.entries.forEach { assertEquals(it, HeroCapeColor.fromId(it.id)) }
+        com.mathmonsterrpg.app.model.EquipmentDyeColor.entries.forEach {
+            assertEquals(it, com.mathmonsterrpg.app.model.EquipmentDyeColor.fromId(it.id))
+        }
+
+        // Verify cape enhance & 4-part dye bonuses add cleanly to totalAttack
+        val base = PlayerProgress()
+        val rainbow = base.copy(
+            equippedCapeColor = HeroCapeColor.RAINBOW,
+            capeEnhanceLevel = 3,
+            weaponDyeColor = com.mathmonsterrpg.app.model.EquipmentDyeColor.GOLD,
+            shieldDyeColor = com.mathmonsterrpg.app.model.EquipmentDyeColor.CRIMSON,
+            necklaceDyeColor = com.mathmonsterrpg.app.model.EquipmentDyeColor.AMETHYST,
+            hatDyeColor = com.mathmonsterrpg.app.model.EquipmentDyeColor.RAINBOW
+        )
+        val expectedBonus = HeroCapeColor.RAINBOW.bonusAttack +
+            (3 * 2) +
+            com.mathmonsterrpg.app.model.EquipmentDyeColor.GOLD.bonusAttack +
+            com.mathmonsterrpg.app.model.EquipmentDyeColor.CRIMSON.bonusAttack +
+            com.mathmonsterrpg.app.model.EquipmentDyeColor.AMETHYST.bonusAttack +
+            com.mathmonsterrpg.app.model.EquipmentDyeColor.RAINBOW.bonusAttack
+        assertEquals(base.totalAttack + expectedBonus, rainbow.totalAttack)
+
+        // Verify HeroReactions.nextRandom never repeats immediately across 100 taps
+        var prev = 0
+        repeat(100) {
+            val next = com.mathmonsterrpg.app.ui.components.HeroReactions.nextRandom(prev)
+            assertTrue(next in 0 until com.mathmonsterrpg.app.ui.components.HeroReactions.COUNT)
+            assertTrue(next != prev)
+            prev = next
+        }
     }
 }

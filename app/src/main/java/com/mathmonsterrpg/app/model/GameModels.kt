@@ -351,6 +351,15 @@ enum class HeroCharacter(
         accentColorHex = 0xFFF97316,
         secondaryColorHex = 0xFF22C55E
     ),
+    SPEC_FLYING_SQUIRREL(
+        id = "spec_flying_squirrel",
+        species = HeroSpecies.SPECIAL,
+        displayName = "하늘 날다람쥐",
+        subtitle = "빵빵한 볼과 풍성한 꼬리로 하늘을 나는 날다람쥐",
+        primaryColorHex = 0xFFD97706,
+        accentColorHex = 0xFFFFFBEB,
+        secondaryColorHex = 0xFF78350F
+    ),
 
     // 상상속 동물 6종 (캐릭터 합치기 업그레이드 전용!)
     MYTH_UNICORN(
@@ -528,6 +537,24 @@ enum class HeroCharacter(
         primaryColorHex = 0xFFFEF08A,
         accentColorHex = 0xFF92400E,
         secondaryColorHex = 0xFFF59E0B
+    ),
+    FOOD_MANDU(
+        id = "food_mandu",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "통통 왕만두",
+        subtitle = "모락모락 찜통에서 갓 나온 쫀득한 왕만두 친구",
+        primaryColorHex = 0xFFFFFBF5,
+        accentColorHex = 0xFFE2E8F0,
+        secondaryColorHex = 0xFFCBD5E1
+    ),
+    FOOD_MANDU_SQUIRREL(
+        id = "food_mandu_squirrel",
+        species = HeroSpecies.FOOD_MIX,
+        displayName = "만두 다람쥐",
+        subtitle = "만두처럼 볼이 통통하고 주름 찐만두를 닮은 다람쥐",
+        primaryColorHex = 0xFFFFF8EE,
+        accentColorHex = 0xFFD97706,
+        secondaryColorHex = 0xFF92400E
     );
 
     companion object {

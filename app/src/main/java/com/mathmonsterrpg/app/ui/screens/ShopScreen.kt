@@ -253,8 +253,15 @@ fun ShopScreen(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Button(
                                     onClick = {
+                                        val ok = !isMaxHeroEnh && canAffordHeroEnh
                                         message = onEnhanceHero()
-                                        equipTrigger++
+                                        if (ok) {
+                                            triggerMakeoverFx(
+                                                color = Color(0xFFFACC15),
+                                                label = "⚡ ${progress.displayHeroName} +${progress.heroEnhanceLevel + 1}강",
+                                                rainbow = progress.heroEnhanceLevel + 1 >= progress.maxHeroEnhanceLevel
+                                            )
+                                        }
                                     },
                                     enabled = !isMaxHeroEnh && canAffordHeroEnh,
                                     shape = RoundedCornerShape(14.dp),
@@ -977,7 +984,9 @@ fun ShopScreen(
                                             selected = eq,
                                             onClick = {
                                                 message = onBuyOrEquipHat(hat)
-                                                equipTrigger++
+                                                if (progress.level >= hat.requiredLevel) {
+                                                    triggerMakeoverFx(Color(0xFFFACC15), "${hat.emoji} ${hat.displayName}")
+                                                }
                                             }
                                         )
                                     }
@@ -992,7 +1001,9 @@ fun ShopScreen(
                                             selected = eq,
                                             onClick = {
                                                 message = onBuyOrEquipFaceAccessory(face)
-                                                equipTrigger++
+                                                if (progress.level >= face.requiredLevel) {
+                                                    triggerMakeoverFx(Color(0xFFEC4899), "${face.emoji} ${face.displayName}")
+                                                }
                                             }
                                         )
                                     }
@@ -1023,10 +1034,16 @@ fun ShopScreen(
                                 customName = progress.heroName,
                                 level = progress.level,
                                 exp = progress.exp,
+                                enhanceLevel = progress.heroEnhanceLevel,
                                 equippedWeaponId = progress.equippedWeaponId,
                                 equippedHat = progress.equippedHat,
                                 equippedFaceAccessory = progress.equippedFaceAccessory,
-                                equippedCapeColor = progress.equippedCapeColor
+                                equippedCapeColor = progress.equippedCapeColor,
+                                capeEnhanceLevel = progress.capeEnhanceLevel,
+                                weaponDyeColor = progress.weaponDyeColor,
+                                shieldDyeColor = progress.shieldDyeColor,
+                                necklaceDyeColor = progress.necklaceDyeColor,
+                                hatDyeColor = progress.hatDyeColor
                             )
                         } else {
                             progress.characterProfiles[hero.id] ?: CharacterProfile()
@@ -1054,6 +1071,11 @@ fun ShopScreen(
                                     hat = profile.equippedHat,
                                     faceAccessory = profile.equippedFaceAccessory,
                                     capeColor = profile.equippedCapeColor,
+                                    capeEnhanceLevel = profile.capeEnhanceLevel,
+                                    weaponDyeColor = profile.weaponDyeColor,
+                                    shieldDyeColor = profile.shieldDyeColor,
+                                    necklaceDyeColor = profile.necklaceDyeColor,
+                                    hatDyeColor = profile.hatDyeColor,
                                     equippedWeaponId = profile.equippedWeaponId,
                                     size = 56.dp,
                                     animate = false
