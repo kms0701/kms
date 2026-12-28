@@ -1,5 +1,6 @@
 package com.mathmonsterrpg.app.ui.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -9,8 +10,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -19,10 +23,39 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.mathmonsterrpg.app.model.MonsterTemplate
 import com.mathmonsterrpg.app.model.MonsterType
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlinx.coroutines.launch
+
+object MonsterReactions {
+    const val COUNT = 8
+
+    private val lines: List<String> = listOf(
+        "🦖 어흥!! 이 문제 맞힐 수 있을까?",
+        "🌀 빙글빙글~ 어지럽지롱!",
+        "😜 히히! 이리저리 피해버릴 테다!",
+        "🎈 으랏차! 몸을 크게 부풀렸지롱!",
+        "🍮 말랑말랑~ 간지러워하지 마!",
+        "💥 쿵쿵! 땅이 울리는 스톰프 공격!",
+        "👻 우우~ 깜짝 놀랐지?",
+        "⚡ 깡총깡총! 빨리 문제를 풀어봐!"
+    )
+
+    fun message(index: Int, monsterName: String): String {
+        val safe = ((index % COUNT) + COUNT) % COUNT
+        return "$monsterName: ${lines[safe]}"
+    }
+
+    fun nextRandom(current: Int): Int {
+        val candidate = kotlin.random.Random.nextInt(COUNT - 1)
+        return if (candidate >= current) candidate + 1 else candidate
+    }
+}
 
 @Composable
 fun MonsterAvatar(
@@ -30,6 +63,9 @@ fun MonsterAvatar(
     modifier: Modifier = Modifier,
     size: Dp = 150.dp,
     isHit: Boolean = false,
+    isAttacking: Boolean = false,
+    actionTrigger: Int = 0,
+    actionType: Int = 0,
     isSilhouette: Boolean = false,
     animate: Boolean = true
 ) {
@@ -49,6 +85,138 @@ fun MonsterAvatar(
         0f
     }
 
+    val animOffsetX = remember { Animatable(0f) }
+    val animOffsetY = remember { Animatable(0f) }
+    val animScaleX = remember { Animatable(1f) }
+    val animScaleY = remember { Animatable(1f) }
+    val animRotation = remember { Animatable(0f) }
+    val fxProgress = remember { Animatable(0f) }
+    var activeFxColor by remember { mutableIntStateOf(0) } // 0=hit gold/red, 1=attack crimson, 2=tap purple/cyan
+
+    // Recoil + squash + shake when hit by hero!
+    LaunchedEffect(isHit) {
+        if (isHit) {
+            activeFxColor = 0
+            val fx = launch {
+                fxProgress.snapTo(0.01f)
+                fxProgress.animateTo(1f, tween(380))
+                fxProgress.snapTo(0f)
+            }
+            launch { animScaleX.animateTo(1.18f, tween(60)) }
+            launch { animScaleY.animateTo(0.82f, tween(60)) }
+            animOffsetX.animateTo(24f, tween(70))
+            animRotation.animateTo(14f, tween(60))
+            animOffsetX.animateTo(-10f, tween(60))
+            animRotation.animateTo(-10f, tween(60))
+            animOffsetX.animateTo(12f, tween(55))
+            launch { animScaleX.animateTo(1f, tween(80)) }
+            launch { animScaleY.animateTo(1f, tween(80)) }
+            launch { animRotation.animateTo(0f, tween(80)) }
+            animOffsetX.animateTo(0f, tween(80))
+            fx.join()
+        }
+    }
+
+    // Lunge forward left toward hero when player answers wrong!
+    LaunchedEffect(isAttacking) {
+        if (isAttacking) {
+            activeFxColor = 1
+            val fx = launch {
+                fxProgress.snapTo(0.01f)
+                fxProgress.animateTo(1f, tween(420))
+                fxProgress.snapTo(0f)
+            }
+            launch { animOffsetY.animateTo(-20f, tween(90)) }
+            launch { animRotation.animateTo(-16f, tween(90)) }
+            launch { animScaleX.animateTo(1.16f, tween(90)) }
+            launch { animScaleY.animateTo(1.16f, tween(90)) }
+            animOffsetX.animateTo(-34f, tween(110, easing = FastOutSlowInEasing))
+            animOffsetY.animateTo(2f, tween(80))
+            launch { animScaleX.animateTo(1f, tween(110)) }
+            launch { animScaleY.animateTo(1f, tween(110)) }
+            launch { animRotation.animateTo(0f, tween(110)) }
+            launch { animOffsetY.animateTo(0f, tween(110)) }
+            animOffsetX.animateTo(0f, tween(120))
+            fx.join()
+        }
+    }
+
+    // 8 lively interactive actions when player taps the monster on stage!
+    LaunchedEffect(actionTrigger) {
+        if (actionTrigger > 0) {
+            activeFxColor = 2
+            val type = ((actionType % MonsterReactions.COUNT) + MonsterReactions.COUNT) % MonsterReactions.COUNT
+            animRotation.snapTo(0f)
+            val fx = launch {
+                fxProgress.snapTo(0.01f)
+                fxProgress.animateTo(1f, tween(520))
+                fxProgress.snapTo(0f)
+            }
+            when (type) {
+                0 -> { // 점프 포효
+                    launch { animScaleX.animateTo(1.26f, tween(100)) }
+                    launch { animScaleY.animateTo(1.26f, tween(100)) }
+                    animOffsetY.animateTo(-28f, tween(110))
+                    repeat(3) {
+                        animOffsetX.animateTo(if (it % 2 == 0) -8f else 8f, tween(45))
+                    }
+                }
+                1 -> { // 360° 빙글 회전
+                    val j = launch {
+                        animOffsetY.animateTo(-26f, tween(160))
+                        animOffsetY.animateTo(0f, tween(160))
+                    }
+                    animRotation.animateTo(-360f, tween(340, easing = FastOutSlowInEasing))
+                    j.join()
+                    animRotation.snapTo(0f)
+                }
+                2 -> { // 좌우 약올리기 회피
+                    animOffsetX.animateTo(-24f, tween(75))
+                    animRotation.animateTo(-14f, tween(60))
+                    animOffsetX.animateTo(24f, tween(100))
+                    animRotation.animateTo(14f, tween(60))
+                    animOffsetX.animateTo(-14f, tween(75))
+                }
+                3 -> { // 펑! 몸 부풀리기
+                    launch { animScaleX.animateTo(1.32f, tween(140)) }
+                    animScaleY.animateTo(1.32f, tween(140))
+                    animOffsetY.animateTo(-14f, tween(100))
+                }
+                4 -> { // 젤리 찌그러짐
+                    repeat(2) {
+                        launch { animScaleX.animateTo(1.26f, tween(70)) }
+                        animScaleY.animateTo(0.76f, tween(70))
+                        launch { animScaleX.animateTo(0.84f, tween(75)) }
+                        animScaleY.animateTo(1.22f, tween(75))
+                    }
+                }
+                5 -> { // 땅 울림 스톰프
+                    animOffsetY.animateTo(-34f, tween(120))
+                    animOffsetY.animateTo(10f, tween(80))
+                    launch { animScaleX.animateTo(1.28f, tween(60)) }
+                    animScaleY.animateTo(0.78f, tween(60))
+                }
+                6 -> { // 으스스 흔들기
+                    repeat(4) {
+                        animRotation.animateTo(if (it % 2 == 0) -16f else 16f, tween(55))
+                    }
+                }
+                else -> { // 도발 2단 점프
+                    repeat(2) {
+                        animOffsetY.animateTo(-24f, tween(80))
+                        animOffsetY.animateTo(0f, tween(80))
+                    }
+                }
+            }
+            launch { animOffsetX.animateTo(0f, tween(90)) }
+            launch { animOffsetY.animateTo(0f, tween(90)) }
+            launch { animScaleX.animateTo(1f, tween(90)) }
+            launch { animScaleY.animateTo(1f, tween(90)) }
+            launch { animRotation.animateTo(0f, tween(90)) }
+            fx.join()
+        }
+    }
+
     val mainColor = when {
         isSilhouette -> Color(0xFF94A3B8)
         isHit -> Color(0xFFFF6B6B)
@@ -59,15 +227,19 @@ fun MonsterAvatar(
         isHit -> Color(0xFFFEE2E2)
         else -> Color(monster.accentColorHex)
     }
-    val shakeX = if (isHit) 12f else 0f
     val pathPool = remember { CanvasPathPool() }
 
     Canvas(modifier = modifier.size(size)) {
         pathPool.reset()
         val w = this.size.width
         val h = this.size.height
-        val cx = w / 2f + shakeX
-        val cy = h / 2f + bounceOffset
+        val cx = w / 2f + animOffsetX.value
+        val cy = h / 2f + bounceOffset + animOffsetY.value
+
+        withTransform({
+            rotate(degrees = animRotation.value, pivot = Offset(cx, cy))
+            scale(scaleX = animScaleX.value, scaleY = animScaleY.value, pivot = Offset(cx, cy))
+        }) {
 
         // Ground shadow
         drawOval(
@@ -1064,6 +1236,37 @@ fun MonsterAvatar(
                 color = Color(0xFF0F172A),
                 style = Stroke(width = w * 0.025f, cap = StrokeCap.Round)
             )
+        }
+
+        } // end withTransform
+
+        // Dynamic impact / attack / tap FX burst around monster!
+        val fp = fxProgress.value
+        if (fp > 0f && fp < 1f) {
+            val alpha = (1f - fp).coerceIn(0f, 1f)
+            val fxColor = when (activeFxColor) {
+                0 -> Color(0xFFFACC15) // Hit impact gold
+                1 -> Color(0xFFEF4444) // Attack lunge red
+                else -> Color(0xFFA855F7) // Tap reaction violet
+            }
+            drawCircle(
+                color = fxColor.copy(alpha = alpha * 0.72f),
+                radius = w * (0.24f + fp * 0.26f),
+                center = Offset(w / 2f, h * 0.50f),
+                style = Stroke(width = w * 0.032f)
+            )
+            for (i in 0 until 8) {
+                val angle = (i * 45.0 + fp * 40.0) * Math.PI / 180.0
+                val dist = w * (0.18f + fp * 0.30f)
+                drawCircle(
+                    color = (if (i % 2 == 0) fxColor else Color.White).copy(alpha = alpha),
+                    radius = w * 0.032f * (1f - fp * 0.35f),
+                    center = Offset(
+                        w / 2f + (cos(angle) * dist).toFloat(),
+                        h * 0.50f + (sin(angle) * dist).toFloat()
+                    )
+                )
+            }
         }
     }
 }

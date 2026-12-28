@@ -280,6 +280,35 @@ class SoundEffectManager {
         )
     }
 
+    /** 8 playful monster reaction SFX when tapping the monster in battle stage! */
+    fun playMonsterAction(index: Int) {
+        val safe = ((index % 8) + 8) % 8
+        val notes = when (safe) {
+            0 -> listOf(Note(185.0, 75, Timbre.BRASS_FANFARE), Note(220.0, 95, Timbre.BRASS_FANFARE)) // 어흥 포효
+            1 -> listOf(Note(392.0, 45, Timbre.MARIMBA), Note(493.88, 45, Timbre.MARIMBA), Note(392.0, 45, Timbre.MARIMBA), Note(587.33, 80, Timbre.MARIMBA)) // 360° 빙글
+            2 -> listOf(Note(523.25, 45, Timbre.SOFT_BASS_BOING, endFreq = 659.25), Note(659.25, 45, Timbre.SOFT_BASS_BOING, endFreq = 523.25)) // 약올리기 회피
+            3 -> listOf(Note(220.0, 120, Timbre.SOFT_BASS_BOING, endFreq = 440.0)) // 몸 부풀리기
+            4 -> listOf(Note(330.0, 60, Timbre.SOFT_BASS_BOING, endFreq = 260.0), Note(280.0, 75, Timbre.SOFT_BASS_BOING, endFreq = 350.0)) // 젤리 찌그러짐
+            5 -> listOf(Note(146.83, 100, Timbre.BRASS_FANFARE, endFreq = 110.0), Note(130.81, 120, Timbre.SOFT_BASS_BOING)) // 쿵쿵 스톰프
+            6 -> listOf(Note(440.0, 70, Timbre.SYNTH_SPARKLE, endFreq = 370.0), Note(370.0, 95, Timbre.SYNTH_SPARKLE, endFreq = 311.0)) // 으스스 흔들기
+            else -> listOf(Note(349.23, 55, Timbre.MARIMBA), Note(440.0, 55, Timbre.MARIMBA), Note(523.25, 85, Timbre.MARIMBA)) // 2단 점프
+        }
+        playCached("monster_act_$safe", notes)
+    }
+
+    /** Cute sad sobbing descending music-box melody on stage failure! */
+    fun playCrySad() {
+        playCached(
+            "cry_sad",
+            listOf(
+                Note(523.25, 130, Timbre.WARM_PIANO, endFreq = 493.88, volume = 0.58),
+                Note(466.16, 130, Timbre.WARM_PIANO, endFreq = 440.00, volume = 0.56),
+                Note(415.30, 150, Timbre.WARM_PIANO, endFreq = 392.00, volume = 0.54),
+                Note(349.23, 240, Timbre.SOFT_BASS_BOING, endFreq = 293.66, volume = 0.52)
+            )
+        )
+    }
+
     fun release() {
         synchronized(bgmLock) {
             stopBgmLocked()

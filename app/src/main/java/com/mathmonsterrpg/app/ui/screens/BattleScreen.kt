@@ -95,11 +95,19 @@ fun BattleScreen(
     onRetry: () -> Unit,
     onSwitchSubject: (LearningSubject) -> Unit,
     onLaunchMiniGame: (MiniGameType) -> Unit,
+    onHeroTap: (Int) -> Unit = {},
+    onMonsterTap: (Int) -> Unit = {},
+    onDefeatCrySound: () -> Unit = {},
     onExitToHome: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val problem = battle.currentProblem
     var showHintConfirmDialog by remember { mutableStateOf(false) }
+    var heroActionTrigger by remember { mutableIntStateOf(0) }
+    var heroReactionType by remember { mutableIntStateOf(0) }
+    var monsterActionTrigger by remember { mutableIntStateOf(0) }
+    var monsterActionType by remember { mutableIntStateOf(0) }
+    var stageActionBubble by remember(battle.stageNumber, battle.monster.id) { mutableStateOf("") }
 
     // Horizontal shake animation triggered every time the player picks a wrong answer
     val shakeOffset = remember { Animatable(0f) }
@@ -179,7 +187,7 @@ fun BattleScreen(
                     }
                 }
 
-                // Hero (Cat / Dog / Rabbit) vs Monster Arena
+                // Hero vs Monster Interactive Arena (tap either hero or monster for dynamic stage actions!)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -197,9 +205,21 @@ fun BattleScreen(
                             necklaceDyeColor = necklaceDyeColor,
                             hatDyeColor = hatDyeColor,
                             equippedWeaponId = equippedWeaponId,
+                            surpriseTrigger = heroActionTrigger,
+                            reactionType = heroReactionType,
                             size = 82.dp,
                             isAttacking = battle.isMonsterHitAnim,
-                            isHit = battle.isPlayerHitAnim
+                            isHit = battle.isPlayerHitAnim,
+                            isCrying = battle.battleResult == BattleResult.DEFEAT,
+                            modifier = Modifier.clickable {
+                                if (battle.battleResult == BattleResult.ONGOING) {
+                                    val next = com.mathmonsterrpg.app.ui.components.HeroReactions.nextRandom(heroReactionType)
+                                    heroReactionType = next
+                                    heroActionTrigger++
+                                    onHeroTap(next)
+                                    stageActionBubble = com.mathmonsterrpg.app.ui.components.HeroReactions.shortMessage(next)
+                                }
+                            }
                         )
                         Text(
                             text = heroName,
@@ -209,16 +229,35 @@ fun BattleScreen(
                         )
                     }
                     Text(
-                        text = if (battle.isMonsterHitAnim) "💥" else "VS",
+                        text = when {
+                            battle.isMonsterHitAnim -> "💥"
+                            battle.isPlayerHitAnim -> "💢"
+                            else -> "VS"
+                        },
                         color = Color(0xFFFDE68A),
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = if (battle.isMonsterHitAnim) 26.sp else 17.sp
+                        fontSize = if (battle.isMonsterHitAnim || battle.isPlayerHitAnim) 26.sp else 17.sp
                     )
                     Box(contentAlignment = Alignment.TopEnd) {
                         MonsterAvatar(
                             monster = battle.monster,
                             size = 114.dp,
-                            isHit = battle.isMonsterHitAnim
+                            isHit = battle.isMonsterHitAnim,
+                            isAttacking = battle.isPlayerHitAnim,
+                            actionTrigger = monsterActionTrigger,
+                            actionType = monsterActionType,
+                            modifier = Modifier.clickable {
+                                if (battle.battleResult == BattleResult.ONGOING) {
+                                    val next = com.mathmonsterrpg.app.ui.components.MonsterReactions.nextRandom(monsterActionType)
+                                    monsterActionType = next
+                                    monsterActionTrigger++
+                                    onMonsterTap(next)
+                                    stageActionBubble = com.mathmonsterrpg.app.ui.components.MonsterReactions.message(
+                                        next,
+                                        battle.monster.name
+                                    )
+                                }
+                            }
                         )
                         if (battle.isMonsterHitAnim && battle.lastDamageDealt > 0) {
                             Box(
@@ -250,6 +289,25 @@ fun BattleScreen(
                                 )
                             }
                         }
+                    }
+                }
+
+                // Compact live stage action bubble when tapping hero or monster
+                if (stageActionBubble.isNotEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color.White.copy(alpha = 0.90f))
+                            .clickable { stageActionBubble = "" }
+                            .padding(horizontal = 10.dp, vertical = 3.dp)
+                    ) {
+                        Text(
+                            text = stageActionBubble,
+                            color = TextDark,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
                     }
                 }
 
@@ -542,6 +600,7 @@ fun BattleScreen(
         }
 
         LaunchedEffect(battle.battleResult) {
+            onDefeatCrySound()
             for (sec in 10 downTo 1) {
                 countdownSeconds = sec
                 delay(1000L)
@@ -552,9 +611,32 @@ fun BattleScreen(
 
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("💔 하트 5개를 모두 잃었어요!", fontWeight = FontWeight.ExtraBold) },
+            title = { Text("😭 하트 5개를 모두 잃었어요!", fontWeight = FontWeight.ExtraBold) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    HeroAvatar(
+                        hero = hero,
+                        hat = hat,
+                        faceAccessory = faceAccessory,
+                        capeColor = capeColor,
+                        capeEnhanceLevel = capeEnhanceLevel,
+                        weaponDyeColor = weaponDyeColor,
+                        shieldDyeColor = shieldDyeColor,
+                        necklaceDyeColor = necklaceDyeColor,
+                        hatDyeColor = hatDyeColor,
+                        equippedWeaponId = equippedWeaponId,
+                        size = 86.dp,
+                        isCrying = true
+                    )
+                    Text(
+                        text = "💧 훌쩍훌쩍... ${heroName}(이)가 속상해서 눈물을 흘리고 있어요!",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color(0xFF0284C7)
+                    )
                     Text(
                         text = "⏱️ ${countdownSeconds}초 후에 자동으로 다시 진행돼요!\n지금 바로 추천 미니게임으로 하트를 충전하거나 다른 과목으로 이동할 수 있어요.",
                         fontSize = 13.sp,

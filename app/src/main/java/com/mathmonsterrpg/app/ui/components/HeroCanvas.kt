@@ -148,6 +148,7 @@ fun HeroAvatar(
     reactionType: Int = 0,
     isAttacking: Boolean = false,
     isHit: Boolean = false,
+    isCrying: Boolean = false,
     animate: Boolean = true
 ) {
     val bounce = if (animate) {
@@ -456,19 +457,81 @@ fun HeroAvatar(
     val accentColor = Color(hero.accentColorHex)
     val secondaryColor = Color(hero.secondaryColorHex)
     val cape = Color(capeColor.colorHex)
-    val attackOffsetX = if (isAttacking) 18f else 0f
-    val hitOffsetX = if (isHit) -10f else 0f
+    val combatOffsetX = remember { Animatable(0f) }
+    val combatJumpY = remember { Animatable(0f) }
+    val combatRotation = remember { Animatable(0f) }
+    val tearFall = remember { Animatable(0f) }
+
+    // Dynamic dash-slash forward when hero attacks a monster!
+    LaunchedEffect(isAttacking) {
+        if (isAttacking) {
+            launch { combatJumpY.animateTo(-20f, tween(85)) }
+            launch { combatRotation.animateTo(16f, tween(85)) }
+            combatOffsetX.animateTo(32f, tween(105, easing = FastOutSlowInEasing))
+            launch { combatJumpY.animateTo(2f, tween(90)) }
+            launch { combatRotation.animateTo(-4f, tween(80)) }
+            combatOffsetX.animateTo(0f, tween(130))
+            launch { combatJumpY.animateTo(0f, tween(70)) }
+            combatRotation.animateTo(0f, tween(70))
+        }
+    }
+
+    // Dynamic recoil + shudder when hero takes damage!
+    LaunchedEffect(isHit) {
+        if (isHit) {
+            launch { combatRotation.animateTo(-16f, tween(65)) }
+            combatOffsetX.animateTo(-22f, tween(75))
+            combatOffsetX.animateTo(-8f, tween(55))
+            combatOffsetX.animateTo(-16f, tween(55))
+            launch { combatRotation.animateTo(0f, tween(100)) }
+            combatOffsetX.animateTo(0f, tween(100))
+        }
+    }
+
+    // Continuous adorable crying / sobbing shudder & falling teardrops on stage failure!
+    LaunchedEffect(isCrying) {
+        if (isCrying) {
+            val tearJob = launch {
+                while (true) {
+                    tearFall.snapTo(0f)
+                    tearFall.animateTo(1f, tween(720))
+                }
+            }
+            val sobJob = launch {
+                while (true) {
+                    combatJumpY.animateTo(8f, tween(220))
+                    combatRotation.animateTo(-6f, tween(140))
+                    combatRotation.animateTo(6f, tween(140))
+                    combatJumpY.animateTo(3f, tween(180))
+                    combatRotation.animateTo(-4f, tween(140))
+                    combatRotation.animateTo(4f, tween(140))
+                }
+            }
+            try {
+                tearJob.join()
+                sobJob.join()
+            } finally {
+                tearJob.cancel()
+                sobJob.cancel()
+            }
+        } else {
+            tearFall.snapTo(0f)
+            combatJumpY.snapTo(0f)
+            combatRotation.snapTo(0f)
+        }
+    }
+
     val pathPool = remember { CanvasPathPool() }
 
     Canvas(modifier = modifier.size(size)) {
         pathPool.reset()
         val w = this.size.width
         val h = this.size.height
-        val cx = w / 2f + attackOffsetX + hitOffsetX + reactionOffsetX.value
-        val cy = h * 0.58f + bounce + equipJumpY.value
+        val cx = w / 2f + combatOffsetX.value + reactionOffsetX.value
+        val cy = h * 0.58f + (if (isCrying) 0f else bounce) + equipJumpY.value + combatJumpY.value
 
         withTransform({
-            rotate(degrees = equipRotation.value, pivot = Offset(cx, h * 0.54f))
+            rotate(degrees = equipRotation.value + combatRotation.value, pivot = Offset(cx, h * 0.54f))
             scale(
                 scaleX = equipScale.value * reactionScaleX.value,
                 scaleY = equipScale.value * reactionScaleY.value,
@@ -1419,10 +1482,36 @@ fun HeroAvatar(
             size = Size(w * 0.10f, h * 0.06f)
         )
 
-        // Sparkling eyes (or wide-open shocked eyes when surprised!)
+        // Sparkling eyes (or crying T_T + teardrops on defeat, or wide-open shocked eyes when surprised!)
         val eyeY = cy - h * 0.02f
         val eyeSpread = w * 0.10f
-        if (isSurprised) {
+        if (isCrying) {
+            val tf = tearFall.value
+            // Cute squeezed crying T_T eyes
+            drawLine(Color(0xFF1E293B), Offset(cx - eyeSpread - w * 0.055f, eyeY), Offset(cx - eyeSpread + w * 0.055f, eyeY), strokeWidth = w * 0.028f, cap = StrokeCap.Round)
+            drawLine(Color(0xFF1E293B), Offset(cx + eyeSpread - w * 0.055f, eyeY), Offset(cx + eyeSpread + w * 0.055f, eyeY), strokeWidth = w * 0.028f, cap = StrokeCap.Round)
+            // Streaming blue tear rivers down both cheeks
+            val tearColor = Color(0xFF38BDF8)
+            drawRoundRect(
+                color = tearColor.copy(alpha = 0.72f),
+                topLeft = Offset(cx - eyeSpread - w * 0.024f, eyeY + h * 0.01f),
+                size = Size(w * 0.048f, h * (0.14f + tf * 0.05f)),
+                cornerRadius = CornerRadius(w * 0.024f)
+            )
+            drawRoundRect(
+                color = tearColor.copy(alpha = 0.72f),
+                topLeft = Offset(cx + eyeSpread - w * 0.024f, eyeY + h * 0.01f),
+                size = Size(w * 0.048f, h * (0.14f + tf * 0.05f)),
+                cornerRadius = CornerRadius(w * 0.024f)
+            )
+            // Animated falling tear droplets!
+            val dropY = eyeY + h * (0.06f + tf * 0.22f)
+            val dropAlpha = (1f - tf * 0.65f).coerceIn(0.25f, 1f)
+            drawCircle(Color(0xFF0EA5E9).copy(alpha = dropAlpha), w * 0.030f, Offset(cx - eyeSpread, dropY))
+            drawCircle(Color(0xFF0EA5E9).copy(alpha = dropAlpha), w * 0.030f, Offset(cx + eyeSpread, dropY))
+            drawCircle(Color.White.copy(alpha = dropAlpha), w * 0.011f, Offset(cx - eyeSpread - w * 0.008f, dropY - h * 0.008f))
+            drawCircle(Color.White.copy(alpha = dropAlpha), w * 0.011f, Offset(cx + eyeSpread - w * 0.008f, dropY - h * 0.008f))
+        } else if (isSurprised) {
             drawCircle(Color.White, w * 0.072f, Offset(cx - eyeSpread, eyeY))
             drawCircle(Color.White, w * 0.072f, Offset(cx + eyeSpread, eyeY))
             drawCircle(Color(0xFF1E293B), w * 0.072f, Offset(cx - eyeSpread, eyeY), style = Stroke(width = w * 0.018f))
@@ -1439,7 +1528,15 @@ fun HeroAvatar(
         // Nose & mouth (black nose for dogs, pink nose for cats & rabbits)
         val noseColor = if (hero.species == HeroSpecies.DOG) Color(0xFF1E293B) else Color(0xFFEC4899)
         drawCircle(noseColor, w * 0.028f, Offset(cx, cy + h * 0.04f))
-        if (isSurprised) {
+        if (isCrying) {
+            // Trembling sad crying mouth
+            val sadMouth = pathPool.next {
+                val my = cy + h * 0.11f
+                moveTo(cx - w * 0.065f, my + h * 0.015f)
+                quadraticTo(cx, my - h * 0.045f, cx + w * 0.065f, my + h * 0.015f)
+            }
+            drawPath(sadMouth, Color(0xFF1E293B), style = Stroke(width = w * 0.024f, cap = StrokeCap.Round))
+        } else if (isSurprised) {
             // Cute surprised "O" mouth
             drawCircle(Color(0xFFEF4444), w * 0.042f, Offset(cx, cy + h * 0.10f))
             drawCircle(Color(0xFF1E293B), w * 0.042f, Offset(cx, cy + h * 0.10f), style = Stroke(width = w * 0.016f))

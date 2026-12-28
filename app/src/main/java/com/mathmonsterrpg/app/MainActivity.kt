@@ -219,6 +219,9 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
             onRetry = { viewModel.startBattle(battle.mode, customStage = battle.stageNumber) },
             onSwitchSubject = { viewModel.switchSubjectAndStartBattle(it) },
             onLaunchMiniGame = { viewModel.startMiniGame(it) },
+            onHeroTap = { viewModel.playHeroReactionSound(it) },
+            onMonsterTap = { viewModel.playMonsterActionSound(it) },
+            onDefeatCrySound = { viewModel.playCrySadSound() },
             onExitToHome = handleLeaveBattleOrMiniGame
         )
         return
