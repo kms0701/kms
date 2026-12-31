@@ -69,13 +69,21 @@ private fun sendFeedbackEmail(context: android.content.Context, subject: String,
     try {
         context.startActivity(Intent.createChooser(mailtoIntent, "피드백 이메일 보내기 ($FEEDBACK_EMAIL)"))
     } catch (_: Exception) {
-        val fallback = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_EMAIL, arrayOf(FEEDBACK_EMAIL))
-            putExtra(Intent.EXTRA_SUBJECT, subject)
-            putExtra(Intent.EXTRA_TEXT, body)
+        try {
+            val fallback = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_EMAIL, arrayOf(FEEDBACK_EMAIL))
+                putExtra(Intent.EXTRA_SUBJECT, subject)
+                putExtra(Intent.EXTRA_TEXT, body)
+            }
+            context.startActivity(Intent.createChooser(fallback, "피드백 보내기 ($FEEDBACK_EMAIL)"))
+        } catch (_: Exception) {
+            android.widget.Toast.makeText(
+                context,
+                "이메일 앱을 찾을 수 없어요. $FEEDBACK_EMAIL 로 문의해 주세요.",
+                android.widget.Toast.LENGTH_LONG
+            ).show()
         }
-        context.startActivity(Intent.createChooser(fallback, "피드백 보내기 ($FEEDBACK_EMAIL)"))
     }
 }
 

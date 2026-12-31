@@ -81,7 +81,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
     var showExitAppDialog by remember { mutableStateOf(false) }
     var showLeaveActivityDialog by remember { mutableStateOf(false) }
 
-    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             when (event) {

@@ -74,9 +74,9 @@ class SoundEffectManager {
     }
 
     private fun refreshBgmState() {
-        val shouldPlay = enabled && bgmEnabled && !isAppPaused
         scope.launch {
             synchronized(bgmLock) {
+                val shouldPlay = enabled && bgmEnabled && !isAppPaused
                 if (!shouldPlay) {
                     stopBgmLocked()
                     if (!enabled || !bgmEnabled) {
@@ -87,11 +87,12 @@ class SoundEffectManager {
                 if (bgmTrack?.playState == AudioTrack.PLAYSTATE_PLAYING) {
                     return@launch
                 }
+                var track: AudioTrack? = null
                 try {
                     val pcm = bgmPcm ?: synthesizeCalmBgm().also { bgmPcm = it }
                     if (pcm.isEmpty()) return@launch
                     stopBgmLocked()
-                    val track = AudioTrack.Builder()
+                    track = AudioTrack.Builder()
                         .setAudioAttributes(
                             AudioAttributes.Builder()
                                 .setUsage(AudioAttributes.USAGE_GAME)
@@ -109,11 +110,19 @@ class SoundEffectManager {
                         .setTransferMode(AudioTrack.MODE_STATIC)
                         .build()
 
+                    if (track.state != AudioTrack.STATE_INITIALIZED) {
+                        track.release()
+                        return@launch
+                    }
                     track.write(pcm, 0, pcm.size)
                     track.setLoopPoints(0, pcm.size, -1)
                     track.play()
                     bgmTrack = track
                 } catch (_: Exception) {
+                    try {
+                        track?.release()
+                    } catch (_: Exception) {
+                    }
                     // Ignore audio errors on headless/muted devices
                 }
             }
@@ -487,6 +496,7 @@ class SoundEffectManager {
                     .setTransferMode(AudioTrack.MODE_STATIC)
                     .build()
 
+                if (track.state != AudioTrack.STATE_INITIALIZED) return@launch
                 track.write(pcm, 0, pcm.size)
                 track.play()
                 val totalMs = notes.sumOf { it.durationMs }.toLong()

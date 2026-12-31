@@ -161,7 +161,7 @@ fun ParentScreen(
                     Text("아직 풀이 기록이 없어요. 아이가 문제를 풀면 영역별 정답률이 표시됩니다.", fontSize = 13.sp, color = TextMuted)
                 } else {
                     attemptedTopics.forEach { topic ->
-                        val stats = progress.topicStats[topic]!!
+                        val stats = progress.topicStats[topic] ?: return@forEach
                         val pct = stats.accuracyPercent
                         Column {
                             Row(

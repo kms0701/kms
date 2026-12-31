@@ -83,8 +83,8 @@ fun HomeScreen(
     var nameInput by remember { mutableStateOf(progress.heroName) }
     var schoolInput by remember { mutableStateOf(progress.schoolName) }
     var bioInput by remember { mutableStateOf(progress.heroBio) }
-    var heroSurpriseTrigger by remember { mutableStateOf(0) }
-    var heroReactionType by remember { mutableStateOf(0) }
+    var heroSurpriseTrigger by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    var heroReactionType by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     var heroSpeechBubble by remember(progress.selectedHero) { mutableStateOf("") }
 
     val myRank = remember(progress) {
@@ -424,9 +424,9 @@ fun HomeScreen(
 
         // Double-tap state: 두 번 클릭하면 바로 학습 시작!
         var lastSubjectTapId by remember { mutableStateOf<String?>(null) }
-        var lastSubjectTapMs by remember { mutableStateOf(0L) }
+        var lastSubjectTapMs by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
         var lastGradeTap by remember { mutableStateOf<Int?>(null) }
-        var lastGradeTapMs by remember { mutableStateOf(0L) }
+        var lastGradeTapMs by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
 
         // Subject Selector (7개 영역)
         Card(

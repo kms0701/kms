@@ -238,4 +238,56 @@ class MathProblemGeneratorTest {
             prev = next
         }
     }
+
+    @Test
+    fun playerProfileSchoolBioAndTimeLimitEdgeCasesWork() {
+        val defaultProgress = PlayerProgress()
+        assertEquals("", defaultProgress.schoolName)
+        assertEquals("", defaultProgress.heroBio)
+        assertEquals(0, defaultProgress.overallAccuracyPercent)
+        assertTrue(!defaultProgress.isTimeLimitReached)
+
+        val profiled = defaultProgress.copy(
+            heroName = "하늘용사",
+            schoolName = "서울하늘초등학교",
+            heroBio = "수학과 과학을 좋아해요!",
+            totalSolved = 20,
+            totalCorrect = 17,
+            dailyTimeLimitMinutes = 30,
+            todayPlaySeconds = 1800
+        )
+        assertEquals("하늘용사", profiled.displayHeroName)
+        assertEquals("서울하늘초등학교", profiled.schoolName)
+        assertEquals("수학과 과학을 좋아해요!", profiled.heroBio)
+        assertEquals(85, profiled.overallAccuracyPercent)
+        assertTrue("30 minutes (1800s) should hit 30-min limit", profiled.isTimeLimitReached)
+
+        val unlimited = profiled.copy(dailyTimeLimitMinutes = 0, todayPlaySeconds = 99999)
+        assertTrue("0 minutes means unlimited play time", !unlimited.isTimeLimitReached)
+    }
+
+    @Test
+    fun allTwelveSubjectsHaveValidMonstersAndMonsterReactionsNeverRepeat() {
+        com.mathmonsterrpg.app.model.LearningSubject.entries.forEach { subject ->
+            val normals = GameData.normalMonstersFor(subject)
+            val bosses = GameData.bossMonstersFor(subject)
+            assertTrue("${subject.name} must have normal monsters", normals.isNotEmpty())
+            assertTrue("${subject.name} must have boss monsters", bosses.isNotEmpty())
+            for (stage in 1..30) {
+                val m = GameData.monsterForStage(stage, subject)
+                assertEquals(stage % 5 == 0, m.isBoss)
+                assertTrue(GameData.scaledHpForStage(m, stage, playerLevel = 1) > 0)
+            }
+        }
+
+        // Verify MonsterReactions all 8 actions are non-blank and never immediately repeat
+        var prevMonsterAction = 0
+        repeat(80) {
+            val next = com.mathmonsterrpg.app.ui.components.MonsterReactions.nextRandom(prevMonsterAction)
+            assertTrue(next in 0 until com.mathmonsterrpg.app.ui.components.MonsterReactions.COUNT)
+            assertTrue(next != prevMonsterAction)
+            assertTrue(com.mathmonsterrpg.app.ui.components.MonsterReactions.message(next, "슬라임").isNotBlank())
+            prevMonsterAction = next
+        }
+    }
 }

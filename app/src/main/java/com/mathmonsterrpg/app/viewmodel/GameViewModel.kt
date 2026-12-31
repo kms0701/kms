@@ -95,25 +95,18 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         startPlayTimeTracker()
     }
 
+    private var memoryMismatchJob: kotlinx.coroutines.Job? = null
+
     private fun startPlayTimeTracker() {
         viewModelScope.launch {
             var tickCount = 0
             while (true) {
                 delay(15_000L)
                 tickCount++
-                val today = LocalDate.now().toString()
                 var latest: PlayerProgress? = null
                 _progress.update { current ->
-                    val synced = if (current.lastPlayDate != today) {
-                        current.copy(
-                            lastPlayDate = today,
-                            todayPlaySeconds = 15,
-                            dailySolvedDate = today,
-                            dailySolvedCount = 0,
-                            dailyCompletedToday = false
-                        )
-                    } else {
-                        current.copy(todayPlaySeconds = current.todayPlaySeconds + 15)
+                    val synced = syncDateFields(current).let {
+                        it.copy(todayPlaySeconds = it.todayPlaySeconds + 15)
                     }
                     latest = synced
                     synced
@@ -369,12 +362,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         )
         _progress.value = updated
         repository.saveProgress(updated)
-        val heartMsg = when (nextEnh) {
-            5 -> " ❤️ 최대 하트 4개로 증가!"
-            10 -> " ❤️ 최대 하트 5개(신화 용사) 달성!"
+        val milestoneMsg = when (nextEnh) {
+            5 -> " ✨ 영웅 각성(+5) 달성!"
+            10 -> " 👑 신화 용사(+10 MAX) 달성!"
             else -> ""
         }
-        return "⚡ ${updated.displayHeroName} +${nextEnh}강 성공! (공격력 +4 → 총 ${updated.totalAttack})$heartMsg"
+        return "⚡ ${updated.displayHeroName} +${nextEnh}강 성공! (공격력 +4 → 총 ${updated.totalAttack})$milestoneMsg"
     }
 
     fun buyOrEquipCapeColor(capeColor: HeroCapeColor): String {
@@ -689,6 +682,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun startMemoryGame() {
         val currentProgress = _progress.value
         if (currentProgress.isTimeLimitReached) return
+        memoryMismatchJob?.cancel()
+        memoryMismatchJob = null
 
         val subject = currentProgress.selectedSubject
         val pairs = buildMemoryPairs(subject, currentProgress.selectedGrade)
@@ -921,7 +916,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 isLocked = true,
                 feedback = "아깝다! 위치를 기억해 두세요!"
             )
-            viewModelScope.launch {
+            memoryMismatchJob?.cancel()
+            memoryMismatchJob = viewModelScope.launch {
                 delay(750L)
                 _memoryGame.update { curr ->
                     curr.copy(
@@ -1320,7 +1316,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (cleanContent.isEmpty()) return "문의 또는 피드백 내용을 입력해 주세요!"
         val cleanAuthor = author.trim().ifEmpty { _progress.value.displayHeroName }
         val newPost = com.mathmonsterrpg.app.model.FeedbackPost(
-            id = "fb_${System.currentTimeMillis()}",
+            id = "fb_${System.currentTimeMillis()}_${java.util.UUID.randomUUID().toString().take(6)}",
             category = category,
             author = cleanAuthor,
             title = cleanTitle,

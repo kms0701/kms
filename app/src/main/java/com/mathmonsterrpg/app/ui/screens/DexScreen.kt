@@ -53,10 +53,11 @@ fun DexScreen(
     val allMonsters = GameData.allMonsters
     val discoveredCount = progress.defeatedMonsterCounts.size
     val filteredMonsters = remember(selectedFilter) {
-        if (selectedFilter == null) {
+        val filter = selectedFilter
+        if (filter == null) {
             allMonsters
         } else {
-            GameData.normalMonstersFor(selectedFilter!!) + GameData.bossMonstersFor(selectedFilter!!)
+            GameData.normalMonstersFor(filter) + GameData.bossMonstersFor(filter)
         }
     }
 
