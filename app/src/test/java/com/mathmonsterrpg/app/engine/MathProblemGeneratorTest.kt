@@ -240,54 +240,103 @@ class MathProblemGeneratorTest {
     }
 
     @Test
-    fun playerProfileSchoolBioAndTimeLimitEdgeCasesWork() {
+    fun playerProfileSchoolAndBioFieldsWork() {
         val defaultProgress = PlayerProgress()
-        assertEquals("", defaultProgress.schoolName)
-        assertEquals("", defaultProgress.heroBio)
-        assertEquals(0, defaultProgress.overallAccuracyPercent)
-        assertTrue(!defaultProgress.isTimeLimitReached)
+        assertEquals("default schoolName should be blank", "", defaultProgress.schoolName)
+        assertEquals("default heroBio should be blank", "", defaultProgress.heroBio)
+        assertEquals("default accuracy should be 0", 0, defaultProgress.overallAccuracyPercent)
 
         val profiled = defaultProgress.copy(
             heroName = "하늘용사",
             schoolName = "서울하늘초등학교",
             heroBio = "수학과 과학을 좋아해요!",
             totalSolved = 20,
-            totalCorrect = 17,
-            dailyTimeLimitMinutes = 30,
-            todayPlaySeconds = 1800
+            totalCorrect = 17
         )
-        assertEquals("하늘용사", profiled.displayHeroName)
-        assertEquals("서울하늘초등학교", profiled.schoolName)
-        assertEquals("수학과 과학을 좋아해요!", profiled.heroBio)
-        assertEquals(85, profiled.overallAccuracyPercent)
-        assertTrue("30 minutes (1800s) should hit 30-min limit", profiled.isTimeLimitReached)
-
-        val unlimited = profiled.copy(dailyTimeLimitMinutes = 0, todayPlaySeconds = 99999)
-        assertTrue("0 minutes means unlimited play time", !unlimited.isTimeLimitReached)
+        assertEquals("displayHeroName mismatch", "하늘용사", profiled.displayHeroName)
+        assertEquals("schoolName mismatch", "서울하늘초등학교", profiled.schoolName)
+        assertEquals("heroBio mismatch", "수학과 과학을 좋아해요!", profiled.heroBio)
+        assertEquals("accuracy mismatch for 17/20", 85, profiled.overallAccuracyPercent)
     }
 
     @Test
-    fun allTwelveSubjectsHaveValidMonstersAndMonsterReactionsNeverRepeat() {
+    fun dailyPlayTimeLimitEdgeCasesWork() {
+        val defaultProgress = PlayerProgress()
+        assertTrue("default progress must not hit time limit", !defaultProgress.isTimeLimitReached)
+
+        val exactBoundary = defaultProgress.copy(dailyTimeLimitMinutes = 30, todayPlaySeconds = 1800)
+        assertTrue("30 minutes (1800s) should hit 30-min limit", exactBoundary.isTimeLimitReached)
+
+        val oneSecondBelow = defaultProgress.copy(dailyTimeLimitMinutes = 30, todayPlaySeconds = 1799)
+        assertTrue("1799s should remain under 30-min limit", !oneSecondBelow.isTimeLimitReached)
+
+        val unlimited = defaultProgress.copy(dailyTimeLimitMinutes = 0, todayPlaySeconds = 99999)
+        assertTrue("0 minutes must mean unlimited play time", !unlimited.isTimeLimitReached)
+    }
+
+    @Test
+    fun allTwelveSubjectsHaveValidMonstersAndStageScaling() {
         com.mathmonsterrpg.app.model.LearningSubject.entries.forEach { subject ->
             val normals = GameData.normalMonstersFor(subject)
             val bosses = GameData.bossMonstersFor(subject)
-            assertTrue("${subject.name} must have normal monsters", normals.isNotEmpty())
-            assertTrue("${subject.name} must have boss monsters", bosses.isNotEmpty())
+            assertTrue("subject=${subject.name} must have normal monsters", normals.isNotEmpty())
+            assertTrue("subject=${subject.name} must have boss monsters", bosses.isNotEmpty())
             for (stage in 1..30) {
                 val m = GameData.monsterForStage(stage, subject)
-                assertEquals(stage % 5 == 0, m.isBoss)
-                assertTrue(GameData.scaledHpForStage(m, stage, playerLevel = 1) > 0)
+                assertEquals("subject=${subject.name}, stage=$stage boss flag mismatch", stage % 5 == 0, m.isBoss)
+                val hp = GameData.scaledHpForStage(m, stage, playerLevel = 1)
+                assertTrue("subject=${subject.name}, stage=$stage scaled HP must be positive ($hp)", hp > 0)
             }
         }
+    }
 
-        // Verify MonsterReactions all 8 actions are non-blank and never immediately repeat
+    @Test
+    fun monsterReactionsAreNonBlankAndNeverImmediatelyRepeat() {
         var prevMonsterAction = 0
-        repeat(80) {
+        repeat(80) { step ->
             val next = com.mathmonsterrpg.app.ui.components.MonsterReactions.nextRandom(prevMonsterAction)
-            assertTrue(next in 0 until com.mathmonsterrpg.app.ui.components.MonsterReactions.COUNT)
-            assertTrue(next != prevMonsterAction)
-            assertTrue(com.mathmonsterrpg.app.ui.components.MonsterReactions.message(next, "슬라임").isNotBlank())
+            assertTrue(
+                "step=$step action=$next out of range",
+                next in 0 until com.mathmonsterrpg.app.ui.components.MonsterReactions.COUNT
+            )
+            assertTrue("step=$step action repeated ($next == $prevMonsterAction)", next != prevMonsterAction)
+            val msg = com.mathmonsterrpg.app.ui.components.MonsterReactions.message(next, "슬라임")
+            assertTrue("action=$next message must not be blank", msg.isNotBlank())
             prevMonsterAction = next
         }
+    }
+
+    @Test
+    fun midnightRolloverSyncPreservesOrResetsStreakWithoutDoubleIncrement() {
+        // Case 1: Same day -> keeps play time, daily count, and streak untouched
+        val sameDay = PlayerProgress(
+            lastPlayDate = "2027-01-01",
+            todayPlaySeconds = 300,
+            dailySolvedDate = "2027-01-01",
+            dailySolvedCount = 10,
+            dailyCompletedToday = true,
+            dailyStreak = 4
+        )
+        val afterSameDay = com.mathmonsterrpg.app.viewmodel.GameViewModel.syncDateFieldsForDate(
+            sameDay, today = "2027-01-01", yesterday = "2026-12-31"
+        )
+        assertEquals("same-day streak must not change", 4, afterSameDay.dailyStreak)
+        assertEquals("same-day play seconds must not reset", 300, afterSameDay.todayPlaySeconds)
+        assertTrue("same-day completion must remain true", afterSameDay.dailyCompletedToday)
+
+        // Case 2: Next day after completing yesterday -> keeps streak (no double increment!), resets daily counters
+        val afterMidnight = com.mathmonsterrpg.app.viewmodel.GameViewModel.syncDateFieldsForDate(
+            sameDay, today = "2027-01-02", yesterday = "2027-01-01"
+        )
+        assertEquals("midnight rollover must preserve streak without incrementing", 4, afterMidnight.dailyStreak)
+        assertEquals("midnight rollover must reset play seconds", 0, afterMidnight.todayPlaySeconds)
+        assertEquals("midnight rollover must reset dailySolvedCount", 0, afterMidnight.dailySolvedCount)
+        assertTrue("midnight rollover must reset dailyCompletedToday", !afterMidnight.dailyCompletedToday)
+
+        // Case 3: Skipped a day -> streak resets to 0
+        val afterGap = com.mathmonsterrpg.app.viewmodel.GameViewModel.syncDateFieldsForDate(
+            sameDay, today = "2027-01-03", yesterday = "2027-01-02"
+        )
+        assertEquals("gap of 2+ days must reset streak to 0", 0, afterGap.dailyStreak)
     }
 }

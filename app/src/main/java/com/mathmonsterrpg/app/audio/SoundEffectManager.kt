@@ -53,14 +53,14 @@ class SoundEffectManager {
     @Volatile
     var enabled: Boolean = true
         set(value) {
-            field = value
+            synchronized(bgmLock) { field = value }
             refreshBgmState()
         }
 
     @Volatile
     var bgmEnabled: Boolean = true
         set(value) {
-            field = value
+            synchronized(bgmLock) { field = value }
             refreshBgmState()
         }
 
@@ -69,7 +69,7 @@ class SoundEffectManager {
     }
 
     fun setAppPaused(paused: Boolean) {
-        isAppPaused = paused
+        synchronized(bgmLock) { isAppPaused = paused }
         refreshBgmState()
     }
 

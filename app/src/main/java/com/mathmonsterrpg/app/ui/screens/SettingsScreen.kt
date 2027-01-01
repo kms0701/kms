@@ -78,11 +78,13 @@ private fun sendFeedbackEmail(context: android.content.Context, subject: String,
             }
             context.startActivity(Intent.createChooser(fallback, "피드백 보내기 ($FEEDBACK_EMAIL)"))
         } catch (_: Exception) {
-            android.widget.Toast.makeText(
-                context,
-                "이메일 앱을 찾을 수 없어요. $FEEDBACK_EMAIL 로 문의해 주세요.",
-                android.widget.Toast.LENGTH_LONG
-            ).show()
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                android.widget.Toast.makeText(
+                    context,
+                    "이메일 앱을 찾을 수 없어요. $FEEDBACK_EMAIL 로 문의해 주세요.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
         }
     }
 }

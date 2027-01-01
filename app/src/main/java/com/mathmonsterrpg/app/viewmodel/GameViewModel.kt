@@ -34,6 +34,7 @@ import com.mathmonsterrpg.app.model.RankingEntry
 import com.mathmonsterrpg.app.model.TopicStats
 import com.mathmonsterrpg.app.model.Weapon
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -96,6 +97,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private var memoryMismatchJob: kotlinx.coroutines.Job? = null
+    private var memoryGameSessionId: Int = 0
+    private val feedbackSeq = java.util.concurrent.atomic.AtomicInteger(0)
 
     private fun startPlayTimeTracker() {
         viewModelScope.launch {
@@ -119,22 +122,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun syncDateFields(p: PlayerProgress): PlayerProgress {
-        val today = LocalDate.now().toString()
-        var updated = p
-        if (updated.lastPlayDate != today) {
-            updated = updated.copy(lastPlayDate = today, todayPlaySeconds = 0)
-        }
-        if (updated.dailySolvedDate != today) {
-            val yesterday = LocalDate.now().minusDays(1).toString()
-            val keepStreak = updated.dailySolvedDate == yesterday && updated.dailyCompletedToday
-            updated = updated.copy(
-                dailySolvedDate = today,
-                dailySolvedCount = 0,
-                dailyCompletedToday = false,
-                dailyStreak = if (keepStreak) updated.dailyStreak else 0
-            )
-        }
-        return updated
+        val now = LocalDate.now()
+        return syncDateFieldsForDate(p, now.toString(), now.minusDays(1).toString())
     }
 
     fun navigateTo(screen: AppScreen) {
@@ -682,6 +671,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun startMemoryGame() {
         val currentProgress = _progress.value
         if (currentProgress.isTimeLimitReached) return
+        memoryGameSessionId++
         memoryMismatchJob?.cancel()
         memoryMismatchJob = null
 
@@ -916,9 +906,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 isLocked = true,
                 feedback = "아깝다! 위치를 기억해 두세요!"
             )
+            val sessionId = memoryGameSessionId
             memoryMismatchJob?.cancel()
             memoryMismatchJob = viewModelScope.launch {
                 delay(750L)
+                if (!isActive || sessionId != memoryGameSessionId) return@launch
                 _memoryGame.update { curr ->
                     curr.copy(
                         cards = curr.cards.map {
@@ -1316,7 +1308,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (cleanContent.isEmpty()) return "문의 또는 피드백 내용을 입력해 주세요!"
         val cleanAuthor = author.trim().ifEmpty { _progress.value.displayHeroName }
         val newPost = com.mathmonsterrpg.app.model.FeedbackPost(
-            id = "fb_${System.currentTimeMillis()}_${java.util.UUID.randomUUID().toString().take(6)}",
+            id = "fb_${System.currentTimeMillis()}_${feedbackSeq.incrementAndGet()}",
             category = category,
             author = cleanAuthor,
             title = cleanTitle,
@@ -1349,5 +1341,28 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         super.onCleared()
         repository.saveProgress(_progress.value)
         soundManager.release()
+    }
+
+    companion object {
+        internal fun syncDateFieldsForDate(
+            p: PlayerProgress,
+            today: String,
+            yesterday: String
+        ): PlayerProgress {
+            var updated = p
+            if (updated.lastPlayDate != today) {
+                updated = updated.copy(lastPlayDate = today, todayPlaySeconds = 0)
+            }
+            if (updated.dailySolvedDate != today) {
+                val keepStreak = updated.dailySolvedDate == yesterday && updated.dailyCompletedToday
+                updated = updated.copy(
+                    dailySolvedDate = today,
+                    dailySolvedCount = 0,
+                    dailyCompletedToday = false,
+                    dailyStreak = if (keepStreak) updated.dailyStreak else 0
+                )
+            }
+            return updated
+        }
     }
 }
