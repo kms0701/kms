@@ -73,6 +73,8 @@ fun HomeScreen(
     onOpenRanking: () -> Unit,
     onToggleSound: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenWrongNotes: () -> Unit,
+    onStartRecommendedSubject: (LearningSubject) -> Unit,
     onHeroTap: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -428,7 +430,95 @@ fun HomeScreen(
         var lastGradeTap by remember { mutableStateOf<Int?>(null) }
         var lastGradeTapMs by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
 
-        // Subject Selector (7개 영역)
+        // v1.1.0 스마트 학습 도우미: 적응형 난이도 + 취약 과목 추천 + 오답 노트
+        val effectiveGrade = com.mathmonsterrpg.app.viewmodel.GameViewModel.computeAdaptiveGrade(
+            baseGrade = progress.selectedGrade,
+            recentResults = progress.recentAnswerResults,
+            enabled = progress.adaptiveDifficultyEnabled
+        )
+        val adaptiveBadge = com.mathmonsterrpg.app.viewmodel.GameViewModel.adaptiveLevelLabel(
+            baseGrade = progress.selectedGrade,
+            effectiveGrade = effectiveGrade
+        )
+        val weakSubject = progress.recommendedWeakSubject
+        Card(
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFEEF2FF)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "🧠 스마트 맞춤 학습 · $adaptiveBadge",
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 12.sp,
+                        color = PrimaryIndigo
+                    )
+                    if (progress.recentAnswerResults.isNotEmpty()) {
+                        Text(
+                            text = "최근 ${progress.recentAccuracyPercent}%",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                            color = AccentEmerald
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (weakSubject != null) {
+                        val st = progress.subjectStats[weakSubject.id]
+                        val subLabel = if (st != null && st.attempted > 0) {
+                            "${weakSubject.emoji} ${weakSubject.displayName} (${st.accuracyPercent}%)"
+                        } else {
+                            "${weakSubject.emoji} ${weakSubject.displayName} 추천"
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(PrimaryIndigo)
+                                .clickable { onStartRecommendedSubject(weakSubject) }
+                                .padding(horizontal = 10.dp, vertical = 9.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "🎯 $subLabel 도전!",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (progress.wrongNotes.isNotEmpty()) Color(0xFFF59E0B) else Color.White)
+                            .clickable { onOpenWrongNotes() }
+                            .padding(horizontal = 10.dp, vertical = 9.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "📒 오답 노트 (${progress.wrongNotes.size})",
+                            color = if (progress.wrongNotes.isNotEmpty()) Color.White else TextDark,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            }
+        }
+
+        // Subject Selector (12개 영역)
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),

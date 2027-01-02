@@ -95,6 +95,7 @@ fun SettingsScreen(
     feedbackPosts: List<FeedbackPost>,
     onToggleSound: () -> Unit,
     onToggleBgm: () -> Unit,
+    onToggleAdaptiveDifficulty: () -> Unit,
     onSelectGrade: (Int) -> Unit,
     onUpdateProfile: (heroName: String, schoolName: String, heroBio: String) -> Unit,
     onUpdateTimeLimit: (Int) -> Unit,
@@ -270,6 +271,42 @@ fun SettingsScreen(
                                 checked = progress.bgmEnabled && progress.soundEnabled,
                                 enabled = progress.soundEnabled,
                                 onCheckedChange = { onToggleBgm() }
+                            )
+                        }
+                    }
+                }
+
+                // Adaptive difficulty toggle
+                item {
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "🧠 적응형 난이도 자동 조절",
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 15.sp,
+                                    color = TextDark
+                                )
+                                Text(
+                                    text = "최근 10문제 정답률에 따라 +1 도전 / -1 기초 문제로 자동 조절해요.",
+                                    fontSize = 12.sp,
+                                    color = TextMuted
+                                )
+                            }
+                            Switch(
+                                checked = progress.adaptiveDifficultyEnabled,
+                                onCheckedChange = { onToggleAdaptiveDifficulty() }
                             )
                         }
                     }

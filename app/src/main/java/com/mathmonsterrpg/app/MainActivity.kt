@@ -313,6 +313,8 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 onOpenRanking = { viewModel.navigateTo(AppScreen.RANKING) },
                 onToggleSound = { viewModel.toggleSound() },
                 onOpenSettings = { viewModel.navigateTo(AppScreen.SETTINGS) },
+                onOpenWrongNotes = { viewModel.navigateTo(AppScreen.WRONG_NOTES) },
+                onStartRecommendedSubject = { viewModel.switchSubjectAndStartBattle(it) },
                 onHeroTap = { viewModel.playHeroReactionSound(it) },
                 modifier = Modifier.padding(innerPadding)
             )
@@ -356,6 +358,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 feedbackPosts = feedbackPosts,
                 onToggleSound = { viewModel.toggleSound() },
                 onToggleBgm = { viewModel.toggleBgm() },
+                onToggleAdaptiveDifficulty = { viewModel.toggleAdaptiveDifficulty() },
                 onSelectGrade = { viewModel.selectGrade(it) },
                 onUpdateProfile = { name, school, bio -> viewModel.updatePlayerProfile(name, school, bio) },
                 onUpdateTimeLimit = { viewModel.updateTimeLimitMinutes(it) },
@@ -365,6 +368,13 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 },
                 onToggleFeedbackResolved = { viewModel.toggleFeedbackResolved(it) },
                 onDeleteFeedback = { viewModel.deleteFeedbackPost(it) },
+                onBack = { viewModel.navigateTo(AppScreen.HOME) },
+                modifier = Modifier.padding(innerPadding)
+            )
+            AppScreen.WRONG_NOTES -> com.mathmonsterrpg.app.ui.screens.WrongNoteScreen(
+                wrongNotes = progress.wrongNotes,
+                onSubmitReview = { id, choice -> viewModel.submitWrongNoteReview(id, choice) },
+                onDeleteEntry = { viewModel.deleteWrongNote(it) },
                 onBack = { viewModel.navigateTo(AppScreen.HOME) },
                 modifier = Modifier.padding(innerPadding)
             )

@@ -976,10 +976,30 @@ data class PlayerProgress(
     val unlockedMythicalHeroIds: Set<String> = emptySet(),
     val coloringDrafts: Map<String, Map<Int, Long>> = emptyMap(),
     val savedColoringWorks: List<SavedColoringWork> = emptyList(),
-    val completedColoringTemplateIds: Set<String> = emptySet()
+    val completedColoringTemplateIds: Set<String> = emptySet(),
+    val recentAnswerResults: List<Boolean> = emptyList(),
+    val adaptiveDifficultyEnabled: Boolean = true,
+    val wrongNotes: List<WrongAnswerEntry> = emptyList(),
+    val subjectStats: Map<String, TopicStats> = emptyMap()
 ) {
     val displayHeroName: String
         get() = heroName.trim().ifEmpty { selectedHero.displayName }
+
+    val recentAccuracyPercent: Int
+        get() = if (recentAnswerResults.isEmpty()) 0 else (recentAnswerResults.count { it } * 100) / recentAnswerResults.size
+
+    val recommendedWeakSubject: LearningSubject?
+        get() {
+            val attempted = LearningSubject.entries.mapNotNull { subj ->
+                val st = subjectStats[subj.id]
+                if (st != null && st.attempted >= 2) subj to st.accuracyPercent else null
+            }
+            if (attempted.isNotEmpty()) {
+                return attempted.minByOrNull { it.second }?.first
+            }
+            // If no subject has >= 2 attempts, recommend one not yet practiced
+            return LearningSubject.entries.firstOrNull { (subjectStats[it.id]?.attempted ?: 0) == 0 }
+        }
 
     fun isHeroUnlocked(hero: HeroCharacter): Boolean =
         !hero.isMythical || hero.id in unlockedMythicalHeroIds
@@ -1141,6 +1161,20 @@ data class SavedColoringWork(
     val templateId: String,
     val partColorHexes: Map<Int, Long>,
     val completedDate: String
+)
+
+data class WrongAnswerEntry(
+    val id: String,
+    val subjectId: String,
+    val grade: Int,
+    val question: String,
+    val choices: List<String>,
+    val correctAnswer: String,
+    val userWrongAnswer: String,
+    val hint: String,
+    val wrongDate: String,
+    val reviewCount: Int = 0,
+    val nextReviewDate: String = wrongDate
 )
 
 data class ColoringQuiz(

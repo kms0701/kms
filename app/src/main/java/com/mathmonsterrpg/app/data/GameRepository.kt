@@ -293,6 +293,61 @@ class GameRepository(context: Context) {
                             add(cArr.getString(i))
                         }
                     }
+                },
+                recentAnswerResults = buildList {
+                    val rArr = json.optJSONArray("recentAnswerResults")
+                    if (rArr != null) {
+                        for (i in 0 until rArr.length()) {
+                            add(rArr.optBoolean(i, false))
+                        }
+                    }
+                }.takeLast(10),
+                adaptiveDifficultyEnabled = json.optBoolean("adaptiveDifficultyEnabled", true),
+                wrongNotes = buildList {
+                    val wArr = json.optJSONArray("wrongNotes")
+                    if (wArr != null) {
+                        for (i in 0 until wArr.length()) {
+                            val o = wArr.optJSONObject(i) ?: continue
+                            val choicesList = buildList {
+                                val cArr = o.optJSONArray("choices")
+                                if (cArr != null) {
+                                    for (j in 0 until cArr.length()) add(cArr.getString(j))
+                                }
+                            }
+                            add(
+                                com.mathmonsterrpg.app.model.WrongAnswerEntry(
+                                    id = o.optString("id", "wn_$i"),
+                                    subjectId = o.optString("subjectId", "math"),
+                                    grade = o.optInt("grade", 1).coerceIn(1, 6),
+                                    question = o.optString("question", ""),
+                                    choices = choicesList,
+                                    correctAnswer = o.optString("correctAnswer", ""),
+                                    userWrongAnswer = o.optString("userWrongAnswer", ""),
+                                    hint = o.optString("hint", ""),
+                                    wrongDate = o.optString("wrongDate", ""),
+                                    reviewCount = o.optInt("reviewCount", 0).coerceAtLeast(0),
+                                    nextReviewDate = o.optString("nextReviewDate", "")
+                                )
+                            )
+                        }
+                    }
+                }.filter { it.question.isNotBlank() && it.choices.isNotEmpty() },
+                subjectStats = buildMap {
+                    val sObj = json.optJSONObject("subjectStats")
+                    if (sObj != null) {
+                        val keys = sObj.keys()
+                        while (keys.hasNext()) {
+                            val k = keys.next()
+                            val item = sObj.optJSONObject(k) ?: continue
+                            put(
+                                k,
+                                TopicStats(
+                                    attempted = item.optInt("attempted", 0),
+                                    correct = item.optInt("correct", 0)
+                                )
+                            )
+                        }
+                    }
                 }
             )
         } catch (_: Exception) {
@@ -413,6 +468,33 @@ class GameRepository(context: Context) {
                 }
             })
             put("completedColoringTemplateIds", JSONArray(progress.completedColoringTemplateIds.toList()))
+            put("recentAnswerResults", JSONArray(progress.recentAnswerResults))
+            put("adaptiveDifficultyEnabled", progress.adaptiveDifficultyEnabled)
+            put("wrongNotes", JSONArray().apply {
+                progress.wrongNotes.forEach { wn ->
+                    put(JSONObject().apply {
+                        put("id", wn.id)
+                        put("subjectId", wn.subjectId)
+                        put("grade", wn.grade)
+                        put("question", wn.question)
+                        put("choices", JSONArray(wn.choices))
+                        put("correctAnswer", wn.correctAnswer)
+                        put("userWrongAnswer", wn.userWrongAnswer)
+                        put("hint", wn.hint)
+                        put("wrongDate", wn.wrongDate)
+                        put("reviewCount", wn.reviewCount)
+                        put("nextReviewDate", wn.nextReviewDate)
+                    })
+                }
+            })
+            put("subjectStats", JSONObject().apply {
+                progress.subjectStats.forEach { (subjId, st) ->
+                    put(subjId, JSONObject().apply {
+                        put("attempted", st.attempted)
+                        put("correct", st.correct)
+                    })
+                }
+            })
         }
         prefs.edit().putString(KEY_PROGRESS, json.toString()).apply()
     }

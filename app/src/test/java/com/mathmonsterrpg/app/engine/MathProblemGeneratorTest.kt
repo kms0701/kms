@@ -471,4 +471,95 @@ class MathProblemGeneratorTest {
         assertEquals("tail -> 4", 4, com.mathmonsterrpg.app.ui.screens.hitTestColoringPart(dog, 0.74f, 0.66f))
         assertEquals("scarf -> 5", 5, com.mathmonsterrpg.app.ui.screens.hitTestColoringPart(dog, 0.50f, 0.58f))
     }
+
+    @Test
+    fun adaptiveDifficultyAdjustsGradeByRecentAccuracy() {
+        // Fewer than 4 attempts -> keep base grade
+        assertEquals(
+            "fewer than 4 answers keeps base grade",
+            3,
+            com.mathmonsterrpg.app.viewmodel.GameViewModel.computeAdaptiveGrade(3, listOf(true, true, true), true)
+        )
+        // >= 85% accuracy -> +1 challenge grade (clamped at 6)
+        assertEquals(
+            "90% accuracy should bump grade 3 -> 4",
+            4,
+            com.mathmonsterrpg.app.viewmodel.GameViewModel.computeAdaptiveGrade(
+                3,
+                listOf(true, true, true, true, true, true, true, true, true, false),
+                true
+            )
+        )
+        assertEquals(
+            "grade 6 must clamp at 6",
+            6,
+            com.mathmonsterrpg.app.viewmodel.GameViewModel.computeAdaptiveGrade(6, List(10) { true }, true)
+        )
+        // <= 45% accuracy -> -1 foundation grade (clamped at 1)
+        assertEquals(
+            "30% accuracy should lower grade 3 -> 2",
+            2,
+            com.mathmonsterrpg.app.viewmodel.GameViewModel.computeAdaptiveGrade(
+                3,
+                listOf(true, false, false, true, false, false, true, false, false, false),
+                true
+            )
+        )
+        assertEquals(
+            "grade 1 must clamp at 1",
+            1,
+            com.mathmonsterrpg.app.viewmodel.GameViewModel.computeAdaptiveGrade(1, List(10) { false }, true)
+        )
+        // Disabled -> always keep base grade
+        assertEquals(
+            "disabled adaptive must keep base grade",
+            3,
+            com.mathmonsterrpg.app.viewmodel.GameViewModel.computeAdaptiveGrade(3, List(10) { true }, false)
+        )
+    }
+
+    @Test
+    fun spacedRepetitionReviewIntervalsFollow1_3_7Days() {
+        assertEquals("1st review -> +1 day", 1L, com.mathmonsterrpg.app.viewmodel.GameViewModel.nextReviewDaysForCount(1))
+        assertEquals("2nd review -> +3 days", 3L, com.mathmonsterrpg.app.viewmodel.GameViewModel.nextReviewDaysForCount(2))
+        assertEquals("3rd+ review -> +7 days", 7L, com.mathmonsterrpg.app.viewmodel.GameViewModel.nextReviewDaysForCount(3))
+    }
+
+    @Test
+    fun recommendedWeakSubjectTargetsLowestAccuracySubject() {
+        val p = PlayerProgress(
+            subjectStats = mapOf(
+                com.mathmonsterrpg.app.model.LearningSubject.MATH.id to com.mathmonsterrpg.app.model.TopicStats(10, 9), // 90%
+                com.mathmonsterrpg.app.model.LearningSubject.SCIENCE.id to com.mathmonsterrpg.app.model.TopicStats(10, 4), // 40%
+                com.mathmonsterrpg.app.model.LearningSubject.ENGLISH.id to com.mathmonsterrpg.app.model.TopicStats(10, 7) // 70%
+            )
+        )
+        assertEquals(
+            "must recommend SCIENCE (40%) as weakest subject",
+            com.mathmonsterrpg.app.model.LearningSubject.SCIENCE,
+            p.recommendedWeakSubject
+        )
+    }
+
+    @Test
+    fun wrongAnswerEntryAndRecentAccuracyWorkCleanly() {
+        val entry = com.mathmonsterrpg.app.model.WrongAnswerEntry(
+            id = "wn_1",
+            subjectId = "math",
+            grade = 3,
+            question = "7 × 8 = ?",
+            choices = listOf("54", "56", "58", "64"),
+            correctAnswer = "56",
+            userWrongAnswer = "54",
+            hint = "7을 8번 더해 보세요!",
+            wrongDate = "2027-01-02"
+        )
+        val p = PlayerProgress(
+            recentAnswerResults = listOf(true, true, false, true, true),
+            wrongNotes = listOf(entry)
+        )
+        assertEquals("4/5 recent accuracy must be 80%", 80, p.recentAccuracyPercent)
+        assertEquals(1, p.wrongNotes.size)
+        assertEquals("56", p.wrongNotes.first().correctAnswer)
+    }
 }

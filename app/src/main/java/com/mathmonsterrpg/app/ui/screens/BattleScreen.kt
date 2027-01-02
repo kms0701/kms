@@ -433,7 +433,7 @@ fun BattleScreen(
                         if (battle.showHint) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "💡 힌트: ${problem.hint}",
+                                text = "💡 단계 힌트: ${problem.hint}",
                                 color = Color(0xFFB45309),
                                 fontSize = 12.sp,
                                 textAlign = TextAlign.Center,
@@ -441,6 +441,20 @@ fun BattleScreen(
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(Color(0xFFFEF3C7))
+                                    .padding(8.dp)
+                            )
+                        } else if (battle.isAwaitingNextConfirm) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "📘 학습 해설 · 정답은 '${problem.correctAnswer}'! (${problem.hint})",
+                                color = Color(0xFF065F46),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(Color(0xFFD1FAE5))
                                     .padding(8.dp)
                             )
                         }

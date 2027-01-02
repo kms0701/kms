@@ -142,9 +142,49 @@ fun ParentScreen(
                 Text("📊 종합 학습 현황", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextDark)
                 Text("• 현재 선택 학년: 초등 ${progress.selectedGrade}학년", fontSize = 14.sp, color = TextDark)
                 Text("• 누적 풀이 문제: ${progress.totalSolved}문제 (정답 ${progress.totalCorrect}문제)", fontSize = 14.sp, color = TextDark)
-                Text("• 전체 정답률: ${progress.overallAccuracyPercent}%", fontSize = 14.sp, color = PrimaryIndigo, fontWeight = FontWeight.Bold)
+                Text("• 전체 정답률: ${progress.overallAccuracyPercent}% (최근 10문제: ${progress.recentAccuracyPercent}%)", fontSize = 14.sp, color = PrimaryIndigo, fontWeight = FontWeight.Bold)
+                Text("• 오답 노트 대기 문제: ${progress.wrongNotes.size}문제", fontSize = 14.sp, color = DangerRose, fontWeight = FontWeight.SemiBold)
                 Text("• 오늘 플레이 시간: 약 ${playedMinutes}분", fontSize = 14.sp, color = TextDark)
                 Text("• 일일 도전 연속 출석: ${progress.dailyStreak}일", fontSize = 14.sp, color = AccentEmerald, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        // Per-subject accuracy breakdown
+        val attemptedSubjects = com.mathmonsterrpg.app.model.LearningSubject.entries.filter {
+            (progress.subjectStats[it.id]?.attempted ?: 0) > 0
+        }
+        if (attemptedSubjects.isNotEmpty()) {
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("📚 과목별 정답률 리포트", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextDark)
+                    attemptedSubjects.forEach { subj ->
+                        val st = progress.subjectStats[subj.id] ?: return@forEach
+                        val pct = st.accuracyPercent
+                        Column {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("${subj.emoji} ${subj.displayName}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextDark)
+                                Text("${st.correct}/${st.attempted} ($pct%)", fontSize = 13.sp, color = TextMuted)
+                            }
+                            Spacer(modifier = Modifier.height(3.dp))
+                            LinearProgressIndicator(
+                                progress = { pct / 100f },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(7.dp)
+                                    .clip(RoundedCornerShape(4.dp)),
+                                color = if (pct >= 80) AccentEmerald else if (pct >= 50) PrimaryIndigo else DangerRose,
+                                trackColor = Color(0xFFE2E8F0)
+                            )
+                        }
+                    }
+                }
             }
         }
 

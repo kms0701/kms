@@ -51,7 +51,8 @@ enum class AppScreen {
     DEX,
     RANKING,
     PARENT,
-    SETTINGS
+    SETTINGS,
+    WRONG_NOTES
 }
 
 class GameViewModel(application: Application) : AndroidViewModel(application) {
@@ -964,13 +965,23 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             GameData.scaledHpForStage(monster, stage, currentProgress.level)
         }
 
+        val effectiveGrade = computeAdaptiveGrade(
+            baseGrade = currentProgress.selectedGrade,
+            recentResults = currentProgress.recentAnswerResults,
+            enabled = currentProgress.adaptiveDifficultyEnabled
+        )
         val problem = generateProblemFor(
             subject = subject,
-            grade = currentProgress.selectedGrade,
+            grade = effectiveGrade,
             isBoss = monster.isBoss || mode == GameMode.BOSS_RUSH
         )
 
         val maxHalfHearts = currentProgress.heroMaxHearts * 2
+        val adaptiveTag = if (currentProgress.adaptiveDifficultyEnabled && effectiveGrade != currentProgress.selectedGrade) {
+            " (${adaptiveLevelLabel(currentProgress.selectedGrade, effectiveGrade)})"
+        } else {
+            ""
+        }
         _battle.value = BattleState(
             mode = mode,
             stageNumber = stage,
@@ -982,12 +993,69 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             combo = 0,
             currentProblem = problem,
             showHint = false,
-            lastFeedback = if (monster.isBoss) "보스 ${monster.name}이(가) 나타났어요!" else "${monster.name}이(가) 나타났어요!",
+            lastFeedback = if (monster.isBoss) "보스 ${monster.name}이(가) 나타났어요!$adaptiveTag" else "${monster.name}이(가) 나타났어요!$adaptiveTag",
             battleResult = BattleResult.ONGOING,
             dailyProgressCount = currentProgress.dailySolvedCount.coerceAtMost(10),
             dailyTargetCount = 10
         )
         _currentScreen.value = AppScreen.BATTLE
+    }
+
+    fun toggleAdaptiveDifficulty() {
+        _progress.update { current ->
+            val updated = current.copy(adaptiveDifficultyEnabled = !current.adaptiveDifficultyEnabled)
+            repository.saveProgress(updated)
+            updated
+        }
+    }
+
+    fun submitWrongNoteReview(entryId: String, selectedChoice: String): Pair<Boolean, String> {
+        val current = _progress.value
+        val entry = current.wrongNotes.find { it.id == entryId } ?: return false to "이미 복습한 문제예요!"
+        val today = LocalDate.now()
+        return if (selectedChoice == entry.correctAnswer) {
+            soundManager.playCorrect()
+            val nextCount = entry.reviewCount + 1
+            val mastered = nextCount >= 3
+            val rewardGold = if (mastered) 15 else 10
+            val rewardExp = if (mastered) 15 else 10
+            val (afterReward, _) = applyRewards(current, rewardExp, rewardGold)
+            val updatedNotes = if (mastered) {
+                afterReward.wrongNotes.filterNot { it.id == entryId }
+            } else {
+                val days = nextReviewDaysForCount(nextCount)
+                val nextDate = today.plusDays(days).toString()
+                afterReward.wrongNotes.map {
+                    if (it.id == entryId) it.copy(reviewCount = nextCount, nextReviewDate = nextDate) else it
+                }
+            }
+            val updated = afterReward.copy(wrongNotes = updatedNotes)
+            _progress.value = updated
+            repository.saveProgress(updated)
+            if (mastered) {
+                true to "🎉 3회 복습 완전 정복! 오답 노트에서 졸업했어요! (+${rewardGold}G · +${rewardExp} EXP)"
+            } else {
+                val days = nextReviewDaysForCount(nextCount)
+                true to "✨ 복습 성공! (${nextCount}/3회 · ${days}일 뒤 다시 복습) +${rewardGold}G · +${rewardExp} EXP"
+            }
+        } else {
+            soundManager.playWrong()
+            val updatedNotes = current.wrongNotes.map {
+                if (it.id == entryId) it.copy(nextReviewDate = today.toString()) else it
+            }
+            val updated = current.copy(wrongNotes = updatedNotes)
+            _progress.value = updated
+            repository.saveProgress(updated)
+            false to "아쉬워요! 힌트와 해설을 다시 읽고 도전해 보세요!"
+        }
+    }
+
+    fun deleteWrongNote(entryId: String) {
+        _progress.update { current ->
+            val updated = current.copy(wrongNotes = current.wrongNotes.filterNot { it.id == entryId })
+            repository.saveProgress(updated)
+            updated
+        }
     }
 
     fun switchSubjectAndStartBattle(newSubject: LearningSubject) {
@@ -1122,6 +1190,18 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 )
             )
         }
+        val subjKey = p.selectedSubject.id
+        val prevSubjStats = p.subjectStats[subjKey] ?: TopicStats()
+        val updatedSubjectStats = p.subjectStats.toMutableMap().apply {
+            put(
+                subjKey,
+                TopicStats(
+                    attempted = prevSubjStats.attempted + 1,
+                    correct = prevSubjStats.correct + if (isCorrect) 1 else 0
+                )
+            )
+        }
+        val updatedRecentResults = (p.recentAnswerResults + isCorrect).takeLast(10)
 
         if (isCorrect) {
             val newCombo = b.combo + 1
@@ -1154,6 +1234,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 totalCorrect = p.totalCorrect + 1,
                 bestCombo = maxOf(p.bestCombo, newCombo),
                 topicStats = updatedTopicStats,
+                subjectStats = updatedSubjectStats,
+                recentAnswerResults = updatedRecentResults,
                 dailySolvedCount = if (b.mode == GameMode.DAILY_CHALLENGE) newDailyCount else p.dailySolvedCount
             )
 
@@ -1233,9 +1315,28 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             val newHalfHearts = (b.playerCurrentHalfHearts - 2).coerceAtLeast(0)
             val defeated = newHalfHearts == 0
 
+            val todayStr = LocalDate.now().toString()
+            val newWrongEntry = com.mathmonsterrpg.app.model.WrongAnswerEntry(
+                id = "wn_${System.currentTimeMillis()}_${feedbackSeq.incrementAndGet()}",
+                subjectId = subjKey,
+                grade = problem.grade,
+                question = problem.question,
+                choices = problem.choices,
+                correctAnswer = problem.correctAnswer,
+                userWrongAnswer = selectedChoice,
+                hint = problem.hint,
+                wrongDate = todayStr,
+                reviewCount = 0,
+                nextReviewDate = todayStr
+            )
+            val dedupedWrongNotes = (listOf(newWrongEntry) + p.wrongNotes.filterNot { it.question == problem.question }).take(50)
+
             val updatedProgress = p.copy(
                 totalSolved = p.totalSolved + 1,
-                topicStats = updatedTopicStats
+                topicStats = updatedTopicStats,
+                subjectStats = updatedSubjectStats,
+                recentAnswerResults = updatedRecentResults,
+                wrongNotes = dedupedWrongNotes
             )
             _progress.value = updatedProgress
             repository.saveProgress(updatedProgress)
@@ -1247,7 +1348,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 isAwaitingNextConfirm = false,
                 wrongShakeTrigger = b.wrongShakeTrigger + 1,
                 showHint = true,
-                lastFeedback = if (defeated) "💔 하트 5개를 모두 잃었어요! 10초 후 진행하거나 다른 과목으로 이동해 보세요." else "틀렸어요! 흔들흔들~ 아래 힌트를 보고 다시 풀어보세요!",
+                lastFeedback = if (defeated) "💔 하트 5개를 모두 잃었어요! 오답 노트에 저장되었어요." else "틀렸어요! 오답 노트에 저장되었어요 — 아래 힌트·해설을 보고 다시 풀어보세요!",
                 lastDamageDealt = 0,
                 isCriticalHit = false,
                 isMonsterHitAnim = false,
@@ -1267,17 +1368,27 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (!b.isAwaitingNextConfirm || b.battleResult != BattleResult.ONGOING) return
         soundManager.playCardFlip()
         val p = _progress.value
+        val effectiveGrade = computeAdaptiveGrade(
+            baseGrade = p.selectedGrade,
+            recentResults = p.recentAnswerResults,
+            enabled = p.adaptiveDifficultyEnabled
+        )
         val nextProblem = generateProblemFor(
             subject = p.selectedSubject,
-            grade = p.selectedGrade,
+            grade = effectiveGrade,
             isBoss = b.monster.isBoss || b.mode == GameMode.BOSS_RUSH
         )
+        val adaptiveTag = if (p.adaptiveDifficultyEnabled && effectiveGrade != p.selectedGrade) {
+            " (${adaptiveLevelLabel(p.selectedGrade, effectiveGrade)})"
+        } else {
+            ""
+        }
         _battle.value = b.copy(
             currentProblem = nextProblem,
             selectedChoice = null,
             isAwaitingNextConfirm = false,
             showHint = false,
-            lastFeedback = "다음 문제에 도전하세요!"
+            lastFeedback = "다음 문제에 도전하세요!$adaptiveTag"
         )
     }
 
@@ -1432,6 +1543,33 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     companion object {
+        internal fun computeAdaptiveGrade(
+            baseGrade: Int,
+            recentResults: List<Boolean>,
+            enabled: Boolean
+        ): Int {
+            val clampedBase = baseGrade.coerceIn(1, 6)
+            if (!enabled || recentResults.size < 4) return clampedBase
+            val accuracy = (recentResults.count { it } * 100) / recentResults.size
+            return when {
+                accuracy >= 85 -> (clampedBase + 1).coerceAtMost(6)
+                accuracy <= 45 -> (clampedBase - 1).coerceAtLeast(1)
+                else -> clampedBase
+            }
+        }
+
+        internal fun adaptiveLevelLabel(baseGrade: Int, effectiveGrade: Int): String = when {
+            effectiveGrade > baseGrade -> "🔥 도전 단계 (${effectiveGrade}학년 수준)"
+            effectiveGrade < baseGrade -> "🌱 기초 다지기 (${effectiveGrade}학년 수준)"
+            else -> "✨ 맞춤 난이도 (${baseGrade}학년)"
+        }
+
+        internal fun nextReviewDaysForCount(newReviewCount: Int): Long = when (newReviewCount) {
+            1 -> 1L
+            2 -> 3L
+            else -> 7L
+        }
+
         internal fun minPartsForCompletion(totalParts: Int): Int =
             kotlin.math.ceil(totalParts * 0.83).toInt().coerceIn(1, totalParts)
 
