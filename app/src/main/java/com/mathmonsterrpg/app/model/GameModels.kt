@@ -973,7 +973,10 @@ data class PlayerProgress(
     val lastPlayDate: String = "",
     val savedRankings: List<RankingEntry> = emptyList(),
     val characterProfiles: Map<String, CharacterProfile> = emptyMap(),
-    val unlockedMythicalHeroIds: Set<String> = emptySet()
+    val unlockedMythicalHeroIds: Set<String> = emptySet(),
+    val coloringDrafts: Map<String, Map<Int, Long>> = emptyMap(),
+    val savedColoringWorks: List<SavedColoringWork> = emptyList(),
+    val completedColoringTemplateIds: Set<String> = emptySet()
 ) {
     val displayHeroName: String
         get() = heroName.trim().ifEmpty { selectedHero.displayName }
@@ -1133,6 +1136,19 @@ enum class MiniGameType(
     COLORING_BOOK("coloring_book", "색칠놀이", "🖍️", "캐릭터·자연환경 색칠 완성 시 움직이고 울어요!")
 }
 
+data class SavedColoringWork(
+    val id: String,
+    val templateId: String,
+    val partColorHexes: Map<Int, Long>,
+    val completedDate: String
+)
+
+data class ColoringQuiz(
+    val question: String,
+    val choices: List<String>,
+    val correctIndex: Int
+)
+
 enum class ColoringCategory(val displayName: String, val emoji: String) {
     CHARACTER("캐릭터 색칠", "🐾"),
     NATURE("자연환경 색칠", "🌿")
@@ -1145,6 +1161,8 @@ enum class ColoringTemplate(
     val emoji: String,
     val cryId: String,
     val crySpeech: String,
+    val eduFact: String,
+    val bonusQuiz: ColoringQuiz,
     val partNames: List<String>
 ) {
     CAT(
@@ -1154,6 +1172,8 @@ enum class ColoringTemplate(
         emoji = "🐱",
         cryId = "cat",
         crySpeech = "야옹~ 냐옹! 예쁘게 색칠해 줘서 고마워요!",
+        eduFact = "🐱 안녕! 나는 고양이야. 수염으로 좁은 길의 너비를 재고, 어두운 곳에서도 아주 잘 볼 수 있어!",
+        bonusQuiz = ColoringQuiz("고양이의 다리는 모두 몇 개일까요?", listOf("2개", "4개", "6개"), 1),
         partNames = listOf("귀", "얼굴", "몸통", "꼬리", "망토", "왕관")
     ),
     DOG(
@@ -1163,6 +1183,8 @@ enum class ColoringTemplate(
         emoji = "🐶",
         cryId = "dog",
         crySpeech = "멍멍! 월월! 꼬리가 살랑살랑 신나요!",
+        eduFact = "🐶 안녕! 나는 강아지야. 코의 후각이 사람보다 수만 배나 뛰어나서 냄새를 아주 잘 맡아!",
+        bonusQuiz = ColoringQuiz("강아지가 가장 발달한 감각은 무엇일까요?", listOf("후각(냄새)", "시각(색깔)", "비행 능력"), 0),
         partNames = listOf("귀", "얼굴", "볼·코", "몸통", "꼬리", "스카프")
     ),
     RABBIT(
@@ -1172,6 +1194,8 @@ enum class ColoringTemplate(
         emoji = "🐰",
         cryId = "rabbit",
         crySpeech = "킁킁~ 깡총깡총! 멋진 색깔이 완성됐어요!",
+        eduFact = "🐰 안녕! 나는 토끼야. 긴 귀로 멀리 있는 작은 소리도 듣고, 더울 때는 귀로 열을 식혀!",
+        bonusQuiz = ColoringQuiz("토끼의 긴 귀가 하는 역할이 아닌 것은?", listOf("소리 듣기", "체온 조절", "날개짓하기"), 2),
         partNames = listOf("긴 귀", "얼굴", "몸통", "꼬리", "당근", "리본")
     ),
     MANDU_SQUIRREL(
@@ -1181,6 +1205,8 @@ enum class ColoringTemplate(
         emoji = "🥟",
         cryId = "squirrel",
         crySpeech = "찍찍! 냠냠~! 폭신폭신 만두 다람쥐 출동!",
+        eduFact = "🐿️ 안녕! 나는 다람쥐야. 볼주머니에 도토리를 가득 담아 겨울잠 준비를 하고, 복슬꼬리로 균형을 잡아!",
+        bonusQuiz = ColoringQuiz("다람쥐가 겨울을 대비해 주로 모으는 먹이는?", listOf("도토리와 견과류", "얼음 조각", "바다 조개"), 0),
         partNames = listOf("만두 귀", "얼굴", "동글 몸", "복슬 꼬리", "도토리", "앞치마")
     ),
     FLOWER_MEADOW(
@@ -1190,6 +1216,8 @@ enum class ColoringTemplate(
         emoji = "🌻",
         cryId = "bird_meadow",
         crySpeech = "짹짹~ 팔랑팔랑! 꽃동산에 새와 나비가 날아요!",
+        eduFact = "🌻 꽃동산의 식물은 햇빛·물·이산화탄소로 광합성을 해서 우리가 숨 쉬는 산소를 만들어 줘요!",
+        bonusQuiz = ColoringQuiz("식물이 햇빛을 받아 양분을 만드는 과정을 무엇이라 할까요?", listOf("광합성", "겨울잠", "화산 폭발"), 0),
         partNames = listOf("하늘", "태양", "무지개", "초록 언덕", "꽃잎", "나무")
     ),
     OCEAN_REEF(
@@ -1199,6 +1227,8 @@ enum class ColoringTemplate(
         emoji = "🐬",
         cryId = "dolphin_ocean",
         crySpeech = "끼익~ 첨벙첨벙! 돌고래와 파도가 춤춰요!",
+        eduFact = "🐬 안녕! 나는 돌고래야. 물속에서 초음파 소리로 친구들과 대화하고, 물 위로 올라와 숨을 쉬는 포유류야!",
+        bonusQuiz = ColoringQuiz("돌고래는 물속에서 무엇으로 친구들과 대화할까요?", listOf("초음파 소리", "연기 신호", "손글씨"), 0),
         partNames = listOf("바다", "파도", "햇살", "산호초", "돌고래", "모래·조개")
     ),
     STARRY_FOREST(
@@ -1208,6 +1238,8 @@ enum class ColoringTemplate(
         emoji = "🦉",
         cryId = "owl_forest",
         crySpeech = "부엉~ 부엉~ 별빛 숲속 친구들이 깨어났어요!",
+        eduFact = "🦉 안녕! 나는 부엉이야. 주로 밤에 활동하는 야행성 새이고, 깃털이 부드러워 소리 없이 날 수 있어!",
+        bonusQuiz = ColoringQuiz("부엉이처럼 주로 밤에 활동하는 동물을 무엇이라 할까요?", listOf("야행성 동물", "파충류", "바다 생물"), 0),
         partNames = listOf("밤하늘", "초승달", "별빛", "소나무", "캠핑 텐트", "부엉이")
     ),
     SNOW_MOUNTAIN(
@@ -1217,8 +1249,15 @@ enum class ColoringTemplate(
         emoji = "❄️",
         cryId = "fox_snow",
         crySpeech = "아우~ 뽀드득! 눈꽃 설산의 아기 여우가 인사해요!",
+        eduFact = "❄️ 눈송이는 육각형 결정 모양을 하고 있어요! 추운 겨울에 사는 여우는 두꺼운 털로 몸을 따뜻하게 지켜요!",
+        bonusQuiz = ColoringQuiz("현미경으로 본 눈 결정은 보통 어떤 도형 모양일까요?", listOf("육각형", "삼각형", "오각형"), 0),
         partNames = listOf("오로라 하늘", "설산", "눈 봉우리", "눈사람", "전나무", "아기 여우")
-    )
+    );
+
+    companion object {
+        private val byIdMap = entries.associateBy { it.id }
+        fun fromId(id: String): ColoringTemplate = byIdMap[id] ?: CAT
+    }
 }
 
 enum class MiniGameDifficulty(

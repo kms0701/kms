@@ -1006,6 +1006,84 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private val claimedColoringSessions = mutableSetOf<String>()
+    private val claimedColoringQuizSessions = mutableSetOf<String>()
+    private val coloringWorkSeq = java.util.concurrent.atomic.AtomicInteger(0)
+
+    fun saveColoringDraft(templateId: String, partColorHexes: Map<Int, Long>) {
+        _progress.update { current ->
+            val updatedDrafts = if (partColorHexes.isEmpty()) {
+                current.coloringDrafts - templateId
+            } else {
+                current.coloringDrafts + (templateId to partColorHexes)
+            }
+            val updated = current.copy(coloringDrafts = updatedDrafts)
+            repository.saveProgress(updated)
+            updated
+        }
+    }
+
+    fun claimColoringReward(
+        template: com.mathmonsterrpg.app.model.ColoringTemplate,
+        partColorHexes: Map<Int, Long>,
+        difficulty: com.mathmonsterrpg.app.model.MiniGameDifficulty,
+        sessionNonce: Int
+    ): Pair<Boolean, String> {
+        val sessionKey = "${template.id}_$sessionNonce"
+        if (sessionKey in claimedColoringSessions) {
+            return false to "이미 이번 작품의 보상을 받았어요!"
+        }
+        val minRequired = minPartsForCompletion(template.partNames.size)
+        if (partColorHexes.size < minRequired) {
+            return false to "조금만 더 색칠하면 완성할 수 있어요! (${partColorHexes.size}/${template.partNames.size})"
+        }
+        claimedColoringSessions.add(sessionKey)
+        soundManager.playVictory()
+
+        val current = _progress.value
+        val isFirstTime = template.id !in current.completedColoringTemplateIds
+        val (goldReward, expReward, potionReward) = calculateColoringReward(
+            isFirstTime = isFirstTime,
+            difficulty = difficulty
+        )
+        val (afterReward, _) = applyRewards(current, expReward, goldReward)
+        val newWork = com.mathmonsterrpg.app.model.SavedColoringWork(
+            id = "cw_${System.currentTimeMillis()}_${coloringWorkSeq.incrementAndGet()}",
+            templateId = template.id,
+            partColorHexes = partColorHexes,
+            completedDate = LocalDate.now().toString()
+        )
+        val updatedWorks = (listOf(newWork) + afterReward.savedColoringWorks).take(24)
+        val updatedCompleted = afterReward.completedColoringTemplateIds + template.id
+        val updated = afterReward.copy(
+            potionCount = afterReward.potionCount + potionReward,
+            savedColoringWorks = updatedWorks,
+            completedColoringTemplateIds = updatedCompleted
+        )
+        _progress.value = updated
+        repository.saveProgress(updated)
+
+        val msg = if (isFirstTime) {
+            "🎉 새 도안 완성! +${goldReward}G · +${expReward} EXP · 🧪+${potionReward} (갤러리 저장 완료!)"
+        } else {
+            "🎨 다시 완성 보상! +${goldReward}G · +${expReward} EXP (갤러리에 새 작품이 저장됐어요!)"
+        }
+        return true to msg
+    }
+
+    fun claimColoringQuizBonus(templateId: String, sessionNonce: Int): Pair<Boolean, String> {
+        val quizKey = "quiz_${templateId}_$sessionNonce"
+        if (quizKey in claimedColoringQuizSessions) {
+            return false to "이미 이번 보너스 퀴즈 보상을 받았어요!"
+        }
+        claimedColoringQuizSessions.add(quizKey)
+        soundManager.playCorrect()
+        val (afterReward, _) = applyRewards(_progress.value, addExp = 10, addGold = 15)
+        _progress.value = afterReward
+        repository.saveProgress(afterReward)
+        return true to "🌟 정답! 자연학습 보너스 +15G · +10 EXP를 받았어요!"
+    }
+
     fun completeMiniGame(goldReward: Int = 25, expReward: Int = 20, potionReward: Int = 1) {
         soundManager.playVictory()
         val (afterReward, _) = applyRewards(_progress.value, expReward, goldReward)
@@ -1352,6 +1430,20 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     companion object {
+        internal fun minPartsForCompletion(totalParts: Int): Int =
+            kotlin.math.ceil(totalParts * 0.83).toInt().coerceIn(1, totalParts)
+
+        internal fun calculateColoringReward(
+            isFirstTime: Boolean,
+            difficulty: com.mathmonsterrpg.app.model.MiniGameDifficulty
+        ): Triple<Int, Int, Int> {
+            return if (isFirstTime) {
+                Triple(difficulty.goldReward, difficulty.expReward, difficulty.potionReward)
+            } else {
+                Triple(15, 10, 0)
+            }
+        }
+
         internal fun syncDateFieldsForDate(
             p: PlayerProgress,
             today: String,

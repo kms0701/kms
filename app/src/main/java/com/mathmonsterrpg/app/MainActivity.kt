@@ -247,6 +247,16 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
             onCorrectSound = { viewModel.playMiniGameCorrect() },
             onWrongSound = { viewModel.playMiniGameWrong() },
             onCrySound = { viewModel.playColoringCrySound(it) },
+            coloringDrafts = progress.coloringDrafts,
+            savedColoringWorks = progress.savedColoringWorks,
+            completedColoringTemplateIds = progress.completedColoringTemplateIds,
+            onSaveColoringDraft = { tplId, hexes -> viewModel.saveColoringDraft(tplId, hexes) },
+            onClaimColoringReward = { tpl, hexes, diff, sid ->
+                viewModel.claimColoringReward(tpl, hexes, diff, sid)
+            },
+            onClaimColoringQuizBonus = { tplId, sid ->
+                viewModel.claimColoringQuizBonus(tplId, sid)
+            },
             onBackToAdventure = { viewModel.startBattle(com.mathmonsterrpg.app.model.GameMode.ADVENTURE) },
             onExitToHome = handleLeaveBattleOrMiniGame
         )

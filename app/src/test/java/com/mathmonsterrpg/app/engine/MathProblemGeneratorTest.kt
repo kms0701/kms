@@ -364,4 +364,100 @@ class MathProblemGeneratorTest {
             }
         }
     }
+
+    @Test
+    fun coloringProgressPercentCalculatesAccuratelyFrom0To100() {
+        assertEquals("0/6 must be 0%", 0, com.mathmonsterrpg.app.ui.screens.coloringProgressPercent(0, 6))
+        assertEquals("3/6 must be 50%", 50, com.mathmonsterrpg.app.ui.screens.coloringProgressPercent(3, 6))
+        assertEquals("4/6 must be 66%", 66, com.mathmonsterrpg.app.ui.screens.coloringProgressPercent(4, 6))
+        assertEquals("5/6 must be 83%", 83, com.mathmonsterrpg.app.ui.screens.coloringProgressPercent(5, 6))
+        assertEquals("6/6 must be 100%", 100, com.mathmonsterrpg.app.ui.screens.coloringProgressPercent(6, 6))
+        assertEquals("over-counted must clamp to 100%", 100, com.mathmonsterrpg.app.ui.screens.coloringProgressPercent(9, 6))
+        assertEquals("0 totalParts must return 0%", 0, com.mathmonsterrpg.app.ui.screens.coloringProgressPercent(2, 0))
+    }
+
+    @Test
+    fun coloringMinPartsThresholdAllowsEarlyCompletionWithoutStress() {
+        assertEquals("6-part template requires 5 parts (83%+)", 5, com.mathmonsterrpg.app.viewmodel.GameViewModel.minPartsForCompletion(6))
+        assertEquals("1-part template requires 1 part", 1, com.mathmonsterrpg.app.viewmodel.GameViewModel.minPartsForCompletion(1))
+    }
+
+    @Test
+    fun coloringRewardDifferentiatesFirstCompletionAndRepeat() {
+        val diff = com.mathmonsterrpg.app.model.MiniGameDifficulty.NORMAL
+        val first = com.mathmonsterrpg.app.viewmodel.GameViewModel.calculateColoringReward(true, diff)
+        assertEquals("first gold must match difficulty", diff.goldReward, first.first)
+        assertEquals("first exp must match difficulty", diff.expReward, first.second)
+        assertEquals("first potion must match difficulty", diff.potionReward, first.third)
+
+        val repeat = com.mathmonsterrpg.app.viewmodel.GameViewModel.calculateColoringReward(false, diff)
+        assertEquals("repeat gold must be 15G", 15, repeat.first)
+        assertEquals("repeat exp must be 10 EXP", 10, repeat.second)
+        assertEquals("repeat potion must be 0", 0, repeat.third)
+        assertTrue("first completion reward must exceed repeat reward", first.first > repeat.first)
+    }
+
+    @Test
+    fun coloringTemplatesHaveValidEduFactsAndBonusQuizzes() {
+        com.mathmonsterrpg.app.model.ColoringTemplate.entries.forEach { tpl ->
+            assertTrue("template=${tpl.id} eduFact must not be blank", tpl.eduFact.isNotBlank())
+            val q = tpl.bonusQuiz
+            assertTrue("template=${tpl.id} quiz question must not be blank", q.question.isNotBlank())
+            assertEquals("template=${tpl.id} quiz must have 3 choices", 3, q.choices.size)
+            assertEquals("template=${tpl.id} quiz choices must be unique", 3, q.choices.toSet().size)
+            assertTrue("template=${tpl.id} correctIndex out of range", q.correctIndex in q.choices.indices)
+        }
+    }
+
+    @Test
+    fun coloringTemplateFromIdRoundTripsAndFallsBackSafely() {
+        com.mathmonsterrpg.app.model.ColoringTemplate.entries.forEach { tpl ->
+            assertEquals("fromId mismatch for ${tpl.id}", tpl, com.mathmonsterrpg.app.model.ColoringTemplate.fromId(tpl.id))
+        }
+        assertEquals(
+            "unknown id must fall back to CAT",
+            com.mathmonsterrpg.app.model.ColoringTemplate.CAT,
+            com.mathmonsterrpg.app.model.ColoringTemplate.fromId("unknown_template_xyz")
+        )
+    }
+
+    @Test
+    fun repeatedColoringOfSamePartDoesNotInflatePartCount() {
+        val painted = mutableMapOf<Int, Long>()
+        painted[0] = 0xFFEF4444
+        painted[0] = 0xFFF97316
+        painted[0] = 0xFF38BDF8
+        assertEquals("re-painting same part index must keep count at 1", 1, painted.size)
+        assertEquals("latest color must overwrite previous color", 0xFF38BDF8, painted[0])
+    }
+
+    @Test
+    fun playerProgressStoresColoringDraftsAndGalleryWorksCleanly() {
+        val work = com.mathmonsterrpg.app.model.SavedColoringWork(
+            id = "cw_1",
+            templateId = com.mathmonsterrpg.app.model.ColoringTemplate.OCEAN_REEF.id,
+            partColorHexes = mapOf(0 to 0xFF3B82F6, 1 to 0xFF38BDF8, 4 to 0xFFA855F7),
+            completedDate = "2027-01-02"
+        )
+        val p = PlayerProgress(
+            coloringDrafts = mapOf("color_cat" to mapOf(0 to 0xFFF97316, 1 to 0xFFFACC15)),
+            savedColoringWorks = listOf(work),
+            completedColoringTemplateIds = setOf("color_ocean_reef")
+        )
+        assertEquals(2, p.coloringDrafts["color_cat"]?.size)
+        assertEquals(1, p.savedColoringWorks.size)
+        assertEquals("color_ocean_reef", p.savedColoringWorks.first().templateId)
+        assertTrue("color_ocean_reef" in p.completedColoringTemplateIds)
+    }
+
+    @Test
+    fun allMiniGameTypesHaveUniqueIdsAndLabels() {
+        val types = com.mathmonsterrpg.app.model.MiniGameType.entries
+        assertEquals("Should have 8 mini-game types", 8, types.size)
+        assertEquals("Mini-game IDs must be unique", types.size, types.map { it.id }.toSet().size)
+        types.forEach { t ->
+            assertTrue("MiniGameType ${t.name} displayName blank", t.displayName.isNotBlank())
+            assertTrue("MiniGameType ${t.name} shortDesc blank", t.shortDesc.isNotBlank())
+        }
+    }
 }

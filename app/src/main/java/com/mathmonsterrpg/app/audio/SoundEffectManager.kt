@@ -552,8 +552,15 @@ class SoundEffectManager {
         return pcm
     }
 
+    private val lastPlayedAtMs = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
     private fun playCached(key: String, notes: List<Note>) {
         if (!enabled) return
+        val now = System.currentTimeMillis()
+        val cooldownMs = if (key.startsWith("cry_")) 320L else 120L
+        val prev = lastPlayedAtMs[key] ?: 0L
+        if (now - prev < cooldownMs) return
+        lastPlayedAtMs[key] = now
         scope.launch {
             var track: AudioTrack? = null
             try {

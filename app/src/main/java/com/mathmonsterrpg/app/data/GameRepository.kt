@@ -239,7 +239,61 @@ class GameRepository(context: Context) {
                 lastPlayDate = json.optString("lastPlayDate", ""),
                 savedRankings = savedRankings,
                 characterProfiles = profilesMap,
-                unlockedMythicalHeroIds = unlockedMythicals
+                unlockedMythicalHeroIds = unlockedMythicals,
+                coloringDrafts = buildMap {
+                    val draftsObj = json.optJSONObject("coloringDrafts")
+                    if (draftsObj != null) {
+                        val tplKeys = draftsObj.keys()
+                        while (tplKeys.hasNext()) {
+                            val tplId = tplKeys.next()
+                            val partObj = draftsObj.optJSONObject(tplId) ?: continue
+                            val partMap = mutableMapOf<Int, Long>()
+                            val pKeys = partObj.keys()
+                            while (pKeys.hasNext()) {
+                                val pKey = pKeys.next()
+                                pKey.toIntOrNull()?.let { idx ->
+                                    partMap[idx] = partObj.optLong(pKey, 0xFFF8FAFC)
+                                }
+                            }
+                            if (partMap.isNotEmpty()) put(tplId, partMap)
+                        }
+                    }
+                },
+                savedColoringWorks = buildList {
+                    val worksArr = json.optJSONArray("savedColoringWorks")
+                    if (worksArr != null) {
+                        for (i in 0 until worksArr.length()) {
+                            val wObj = worksArr.optJSONObject(i) ?: continue
+                            val partMap = mutableMapOf<Int, Long>()
+                            val pObj = wObj.optJSONObject("partColorHexes")
+                            if (pObj != null) {
+                                val pKeys = pObj.keys()
+                                while (pKeys.hasNext()) {
+                                    val pKey = pKeys.next()
+                                    pKey.toIntOrNull()?.let { idx ->
+                                        partMap[idx] = pObj.optLong(pKey, 0xFFF8FAFC)
+                                    }
+                                }
+                            }
+                            add(
+                                com.mathmonsterrpg.app.model.SavedColoringWork(
+                                    id = wObj.optString("id", "work_$i"),
+                                    templateId = wObj.optString("templateId", "color_cat"),
+                                    partColorHexes = partMap,
+                                    completedDate = wObj.optString("completedDate", "")
+                                )
+                            )
+                        }
+                    }
+                },
+                completedColoringTemplateIds = buildSet {
+                    val cArr = json.optJSONArray("completedColoringTemplateIds")
+                    if (cArr != null) {
+                        for (i in 0 until cArr.length()) {
+                            add(cArr.getString(i))
+                        }
+                    }
+                }
             )
         } catch (_: Exception) {
             PlayerProgress()
@@ -339,6 +393,26 @@ class GameRepository(context: Context) {
                 }
             })
             put("unlockedMythicalHeroIds", JSONArray(progress.unlockedMythicalHeroIds.toList()))
+            put("coloringDrafts", JSONObject().apply {
+                progress.coloringDrafts.forEach { (tplId, partMap) ->
+                    put(tplId, JSONObject().apply {
+                        partMap.forEach { (idx, hex) -> put(idx.toString(), hex) }
+                    })
+                }
+            })
+            put("savedColoringWorks", JSONArray().apply {
+                progress.savedColoringWorks.forEach { work ->
+                    put(JSONObject().apply {
+                        put("id", work.id)
+                        put("templateId", work.templateId)
+                        put("completedDate", work.completedDate)
+                        put("partColorHexes", JSONObject().apply {
+                            work.partColorHexes.forEach { (idx, hex) -> put(idx.toString(), hex) }
+                        })
+                    })
+                }
+            })
+            put("completedColoringTemplateIds", JSONArray(progress.completedColoringTemplateIds.toList()))
         }
         prefs.edit().putString(KEY_PROGRESS, json.toString()).apply()
     }

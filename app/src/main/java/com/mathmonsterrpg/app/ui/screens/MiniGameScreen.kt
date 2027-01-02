@@ -67,6 +67,17 @@ fun MiniGameScreen(
     onCorrectSound: () -> Unit,
     onWrongSound: () -> Unit,
     onCrySound: (String) -> Unit,
+    coloringDrafts: Map<String, Map<Int, Long>> = emptyMap(),
+    savedColoringWorks: List<com.mathmonsterrpg.app.model.SavedColoringWork> = emptyList(),
+    completedColoringTemplateIds: Set<String> = emptySet(),
+    onSaveColoringDraft: (String, Map<Int, Long>) -> Unit = { _, _ -> },
+    onClaimColoringReward: (
+        com.mathmonsterrpg.app.model.ColoringTemplate,
+        Map<Int, Long>,
+        MiniGameDifficulty,
+        Int
+    ) -> Pair<Boolean, String> = { _, _, _, _ -> false to "" },
+    onClaimColoringQuizBonus: (String, Int) -> Pair<Boolean, String> = { _, _ -> false to "" },
     onBackToAdventure: () -> Unit,
     onExitToHome: () -> Unit,
     modifier: Modifier = Modifier
@@ -235,9 +246,14 @@ fun MiniGameScreen(
                 MiniGameType.COLORING_BOOK -> ColoringBookGame(
                     difficulty = difficulty,
                     nonce = restartNonce,
+                    coloringDrafts = coloringDrafts,
+                    savedWorks = savedColoringWorks,
+                    completedTemplateIds = completedColoringTemplateIds,
                     onTap = onTapSound,
                     onCrySound = onCrySound,
-                    onWin = triggerWin
+                    onSaveDraft = onSaveColoringDraft,
+                    onClaimReward = onClaimColoringReward,
+                    onClaimQuizBonus = onClaimColoringQuizBonus
                 )
                 MiniGameType.MEMORY_CARD -> Unit
             }
