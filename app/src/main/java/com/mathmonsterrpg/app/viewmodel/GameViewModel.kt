@@ -1375,6 +1375,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun resetAllProgress() {
         repository.resetProgress()
+        claimedColoringSessions.clear()
+        claimedColoringQuizSessions.clear()
         val fresh = syncDateFields(PlayerProgress())
         soundManager.enabled = fresh.soundEnabled
         soundManager.bgmEnabled = fresh.bgmEnabled

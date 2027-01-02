@@ -328,6 +328,18 @@ fun ColoringBookGame(
                     selectedTemplate = tpl
                     activeTab = if (tpl.category == ColoringCategory.CHARACTER) 0 else 1
                     galleryPreviewWork = null
+                    partColors.clear()
+                    undoStack.clear()
+                    redoStack.clear()
+                    onSaveDraft(tpl.id, emptyMap())
+                    hasPlayed75Cheer = false
+                    hasPlayedCompleteCry = false
+                    rewardClaimed = false
+                    rewardMessage = ""
+                    showEduFact = false
+                    quizAnswered = false
+                    quizResultMsg = ""
+                    sessionId++
                     onTap()
                 }
             )
@@ -838,6 +850,16 @@ private fun ColoringGalleryTab(
 }
 
 internal fun hitTestColoringPart(template: ColoringTemplate, nx: Float, ny: Float): Int {
+    if (template == ColoringTemplate.DOG) {
+        return when {
+            (nx < 0.36f || nx > 0.64f) && ny in 0.20f..0.50f -> 0 // 귀
+            ny in 0.42f..0.54f && nx in 0.38f..0.62f -> 2 // 볼·코
+            ny < 0.54f && nx in 0.32f..0.68f -> 1 // 얼굴
+            ny in 0.54f..0.64f && nx in 0.34f..0.66f -> 5 // 스카프
+            nx > 0.65f && ny >= 0.56f -> 4 // 꼬리
+            else -> 3 // 몸통
+        }
+    }
     return when (template.category) {
         ColoringCategory.CHARACTER -> when {
             ny < 0.24f && nx in 0.36f..0.64f -> 5
@@ -845,7 +867,6 @@ internal fun hitTestColoringPart(template: ColoringTemplate, nx: Float, ny: Floa
             ny < 0.58f && nx in 0.30f..0.70f -> 1
             nx > 0.68f -> 3
             nx < 0.30f -> 4
-            ny < 0.68f && template == ColoringTemplate.DOG -> 2
             else -> 2
         }
         ColoringCategory.NATURE -> when (template) {

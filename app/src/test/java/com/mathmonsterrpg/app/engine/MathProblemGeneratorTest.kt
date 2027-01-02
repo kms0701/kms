@@ -460,4 +460,15 @@ class MathProblemGeneratorTest {
             assertTrue("MiniGameType ${t.name} shortDesc blank", t.shortDesc.isNotBlank())
         }
     }
+
+    @Test
+    fun dogTemplateHitTestMapsAllSixPartsAccurately() {
+        val dog = com.mathmonsterrpg.app.model.ColoringTemplate.DOG
+        assertEquals("left ear -> 0", 0, com.mathmonsterrpg.app.ui.screens.hitTestColoringPart(dog, 0.28f, 0.32f))
+        assertEquals("face -> 1", 1, com.mathmonsterrpg.app.ui.screens.hitTestColoringPart(dog, 0.50f, 0.34f))
+        assertEquals("cheeks/nose -> 2", 2, com.mathmonsterrpg.app.ui.screens.hitTestColoringPart(dog, 0.50f, 0.46f))
+        assertEquals("body -> 3", 3, com.mathmonsterrpg.app.ui.screens.hitTestColoringPart(dog, 0.50f, 0.74f))
+        assertEquals("tail -> 4", 4, com.mathmonsterrpg.app.ui.screens.hitTestColoringPart(dog, 0.74f, 0.66f))
+        assertEquals("scarf -> 5", 5, com.mathmonsterrpg.app.ui.screens.hitTestColoringPart(dog, 0.50f, 0.58f))
+    }
 }

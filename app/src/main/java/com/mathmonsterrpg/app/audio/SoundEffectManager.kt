@@ -417,6 +417,7 @@ class SoundEffectManager {
         }
         scope.cancel()
         pcmCache.evictAll()
+        lastPlayedAtMs.clear()
         bgmPcm = null
     }
 
