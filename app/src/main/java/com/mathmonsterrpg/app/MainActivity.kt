@@ -359,6 +359,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 onToggleSound = { viewModel.toggleSound() },
                 onToggleBgm = { viewModel.toggleBgm() },
                 onToggleAdaptiveDifficulty = { viewModel.toggleAdaptiveDifficulty() },
+                onToggleReviewReminder = { viewModel.toggleReviewReminder(it) },
                 onSelectGrade = { viewModel.selectGrade(it) },
                 onUpdateProfile = { name, school, bio -> viewModel.updatePlayerProfile(name, school, bio) },
                 onUpdateTimeLimit = { viewModel.updateTimeLimitMinutes(it) },
@@ -373,6 +374,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
             )
             AppScreen.WRONG_NOTES -> com.mathmonsterrpg.app.ui.screens.WrongNoteScreen(
                 wrongNotes = progress.wrongNotes,
+                masteredCount = progress.masteredWrongNoteCount,
                 onSubmitReview = { id, choice -> viewModel.submitWrongNoteReview(id, choice) },
                 onDeleteEntry = { viewModel.deleteWrongNote(it) },
                 onBack = { viewModel.navigateTo(AppScreen.HOME) },

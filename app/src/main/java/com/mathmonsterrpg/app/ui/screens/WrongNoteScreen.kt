@@ -48,6 +48,7 @@ import java.time.LocalDate
 @Composable
 fun WrongNoteScreen(
     wrongNotes: List<WrongAnswerEntry>,
+    masteredCount: Int = 0,
     onSubmitReview: (entryId: String, selectedChoice: String) -> Pair<Boolean, String>,
     onDeleteEntry: (entryId: String) -> Unit,
     onBack: () -> Unit,
@@ -80,12 +81,20 @@ fun WrongNoteScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = "📒 오답 노트 (${wrongNotes.size})",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = TextDark
-            )
+            Column {
+                Text(
+                    text = "📒 오답 노트 (${wrongNotes.size})",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = TextDark
+                )
+                Text(
+                    text = "🎓 누적 정복 졸업: ${masteredCount}문제",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = AccentEmerald
+                )
+            }
             OutlinedButton(
                 onClick = onBack,
                 shape = RoundedCornerShape(12.dp),
@@ -215,7 +224,7 @@ fun WrongNoteScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "${subject.emoji} ${subject.displayName} · ${entry.grade}학년 · 복습 ${entry.reviewCount}/3회",
+                                    text = "${subject.emoji} ${subject.displayName} · ${entry.grade}학년",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = PrimaryIndigo
@@ -226,6 +235,36 @@ fun WrongNoteScreen(
                                     fontWeight = FontWeight.Bold,
                                     color = if (isDue) SecondaryAmber else TextMuted
                                 )
+                            }
+
+                            // 정복 진척 배지 (1/3 · 2/3 · 3/3)
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                val stages = listOf(
+                                    1 to "🌱 1/3 (1일)",
+                                    2 to "🔥 2/3 (3일)",
+                                    3 to "👑 3/3 (정복)"
+                                )
+                                stages.forEach { (step, label) ->
+                                    val reached = entry.reviewCount >= step
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(if (reached) Color(0xFFECFDF5) else Color(0xFFF1F5F9))
+                                            .border(
+                                                1.dp,
+                                                if (reached) AccentEmerald else Color(0xFFE2E8F0),
+                                                RoundedCornerShape(8.dp)
+                                            )
+                                            .padding(horizontal = 7.dp, vertical = 3.dp)
+                                    ) {
+                                        Text(
+                                            text = if (reached) "$label ✓" else label,
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (reached) AccentEmerald else TextMuted
+                                        )
+                                    }
+                                }
                             }
 
                             Text(

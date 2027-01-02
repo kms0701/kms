@@ -1,5 +1,6 @@
 package com.mathmonsterrpg.app.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -143,9 +144,79 @@ fun ParentScreen(
                 Text("• 현재 선택 학년: 초등 ${progress.selectedGrade}학년", fontSize = 14.sp, color = TextDark)
                 Text("• 누적 풀이 문제: ${progress.totalSolved}문제 (정답 ${progress.totalCorrect}문제)", fontSize = 14.sp, color = TextDark)
                 Text("• 전체 정답률: ${progress.overallAccuracyPercent}% (최근 10문제: ${progress.recentAccuracyPercent}%)", fontSize = 14.sp, color = PrimaryIndigo, fontWeight = FontWeight.Bold)
-                Text("• 오답 노트 대기 문제: ${progress.wrongNotes.size}문제", fontSize = 14.sp, color = DangerRose, fontWeight = FontWeight.SemiBold)
+                Text("• 오답 노트: 대기 ${progress.wrongNotes.size}문제 · 🎓 정복 완료 ${progress.masteredWrongNoteCount}문제", fontSize = 14.sp, color = DangerRose, fontWeight = FontWeight.SemiBold)
                 Text("• 오늘 플레이 시간: 약 ${playedMinutes}분", fontSize = 14.sp, color = TextDark)
                 Text("• 일일 도전 연속 출석: ${progress.dailyStreak}일", fontSize = 14.sp, color = AccentEmerald, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        // Weekly 7-day accuracy trend line chart
+        val weeklyPoints = progress.dailyAccuracyHistory.entries.sortedBy { it.key }.takeLast(7)
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("📈 주간 정답률 추이 (최근 7일)", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextDark)
+                if (weeklyPoints.isEmpty()) {
+                    Text("아직 일별 학습 기록이 없어요. 문제를 풀면 주간 정답률 그래프가 그려집니다.", fontSize = 12.sp, color = TextMuted)
+                } else {
+                    androidx.compose.foundation.Canvas(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(120.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFFF8FAFC))
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                    ) {
+                        val w = size.width
+                        val h = size.height
+                        // Horizontal guide lines (0%, 50%, 100%)
+                        listOf(0f, 0.5f, 1f).forEach { frac ->
+                            val y = h * (1f - frac)
+                            drawLine(
+                                color = Color(0xFFE2E8F0),
+                                start = androidx.compose.ui.geometry.Offset(0f, y),
+                                end = androidx.compose.ui.geometry.Offset(w, y),
+                                strokeWidth = 2f
+                            )
+                        }
+                        val pts = weeklyPoints.mapIndexed { idx, entry ->
+                            val x = if (weeklyPoints.size == 1) w * 0.5f else w * (idx.toFloat() / (weeklyPoints.size - 1))
+                            val pct = entry.value.accuracyPercent.coerceIn(0, 100) / 100f
+                            val y = h * (1f - pct)
+                            androidx.compose.ui.geometry.Offset(x, y)
+                        }
+                        if (pts.size >= 2) {
+                            val linePath = androidx.compose.ui.graphics.Path().apply {
+                                moveTo(pts.first().x, pts.first().y)
+                                for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
+                            }
+                            drawPath(
+                                path = linePath,
+                                color = PrimaryIndigo,
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 5f)
+                            )
+                        }
+                        pts.forEach { pt ->
+                            drawCircle(color = Color.White, radius = 8f, center = pt)
+                            drawCircle(color = AccentEmerald, radius = 5.5f, center = pt)
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        weeklyPoints.forEach { (dateKey, st) ->
+                            val shortDate = if (dateKey.length >= 10) dateKey.substring(5) else dateKey
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("${st.accuracyPercent}%", fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = PrimaryIndigo)
+                                Text(shortDate, fontSize = 9.sp, color = TextMuted)
+                            }
+                        }
+                    }
+                }
             }
         }
 

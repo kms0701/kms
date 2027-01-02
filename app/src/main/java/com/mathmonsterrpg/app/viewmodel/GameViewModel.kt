@@ -933,6 +933,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private var sessionAdaptiveGrade: Int? = null
+
     fun startBattle(mode: GameMode, customStage: Int? = null) {
         val currentProgress = _progress.value
         if (currentProgress.isTimeLimitReached) return
@@ -965,11 +967,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             GameData.scaledHpForStage(monster, stage, currentProgress.level)
         }
 
+        // Lock adaptive grade once per battle session (prevents mid-battle difficulty oscillation!)
         val effectiveGrade = computeAdaptiveGrade(
             baseGrade = currentProgress.selectedGrade,
             recentResults = currentProgress.recentAnswerResults,
             enabled = currentProgress.adaptiveDifficultyEnabled
         )
+        sessionAdaptiveGrade = effectiveGrade
+
         val problem = generateProblemFor(
             subject = subject,
             grade = effectiveGrade,
@@ -1009,6 +1014,15 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun toggleReviewReminder(enabled: Boolean) {
+        _progress.update { current ->
+            val updated = current.copy(reviewReminderEnabled = enabled)
+            repository.saveProgress(updated)
+            updated
+        }
+        com.mathmonsterrpg.app.notification.ReviewReminderScheduler.syncSchedule(getApplication(), enabled)
+    }
+
     fun submitWrongNoteReview(entryId: String, selectedChoice: String): Pair<Boolean, String> {
         val current = _progress.value
         val entry = current.wrongNotes.find { it.id == entryId } ?: return false to "이미 복습한 문제예요!"
@@ -1029,11 +1043,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     if (it.id == entryId) it.copy(reviewCount = nextCount, nextReviewDate = nextDate) else it
                 }
             }
-            val updated = afterReward.copy(wrongNotes = updatedNotes)
+            val updated = afterReward.copy(
+                wrongNotes = updatedNotes,
+                masteredWrongNoteCount = if (mastered) afterReward.masteredWrongNoteCount + 1 else afterReward.masteredWrongNoteCount
+            )
             _progress.value = updated
             repository.saveProgress(updated)
             if (mastered) {
-                true to "🎉 3회 복습 완전 정복! 오답 노트에서 졸업했어요! (+${rewardGold}G · +${rewardExp} EXP)"
+                true to "🎉 3회 복습 완전 정복! (누적 정복 ${updated.masteredWrongNoteCount}문제) +${rewardGold}G · +${rewardExp} EXP"
             } else {
                 val days = nextReviewDaysForCount(nextCount)
                 true to "✨ 복습 성공! (${nextCount}/3회 · ${days}일 뒤 다시 복습) +${rewardGold}G · +${rewardExp} EXP"
@@ -1202,6 +1219,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         val updatedRecentResults = (p.recentAnswerResults + isCorrect).takeLast(10)
+        val todayStr = LocalDate.now().toString()
+        val updatedDailyHistory = recordDailyAccuracy(p.dailyAccuracyHistory, todayStr, isCorrect)
 
         if (isCorrect) {
             val newCombo = b.combo + 1
@@ -1235,6 +1254,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 bestCombo = maxOf(p.bestCombo, newCombo),
                 topicStats = updatedTopicStats,
                 subjectStats = updatedSubjectStats,
+                dailyAccuracyHistory = updatedDailyHistory,
                 recentAnswerResults = updatedRecentResults,
                 dailySolvedCount = if (b.mode == GameMode.DAILY_CHALLENGE) newDailyCount else p.dailySolvedCount
             )
@@ -1315,7 +1335,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             val newHalfHearts = (b.playerCurrentHalfHearts - 2).coerceAtLeast(0)
             val defeated = newHalfHearts == 0
 
-            val todayStr = LocalDate.now().toString()
             val newWrongEntry = com.mathmonsterrpg.app.model.WrongAnswerEntry(
                 id = "wn_${System.currentTimeMillis()}_${feedbackSeq.incrementAndGet()}",
                 subjectId = subjKey,
@@ -1329,12 +1348,16 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 reviewCount = 0,
                 nextReviewDate = todayStr
             )
-            val dedupedWrongNotes = (listOf(newWrongEntry) + p.wrongNotes.filterNot { it.question == problem.question }).take(50)
+            val dedupedWrongNotes = pruneWrongNotes(
+                listOf(newWrongEntry) + p.wrongNotes.filterNot { it.question == problem.question },
+                maxSize = 50
+            )
 
             val updatedProgress = p.copy(
                 totalSolved = p.totalSolved + 1,
                 topicStats = updatedTopicStats,
                 subjectStats = updatedSubjectStats,
+                dailyAccuracyHistory = updatedDailyHistory,
                 recentAnswerResults = updatedRecentResults,
                 wrongNotes = dedupedWrongNotes
             )
@@ -1368,11 +1391,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         if (!b.isAwaitingNextConfirm || b.battleResult != BattleResult.ONGOING) return
         soundManager.playCardFlip()
         val p = _progress.value
-        val effectiveGrade = computeAdaptiveGrade(
-            baseGrade = p.selectedGrade,
-            recentResults = p.recentAnswerResults,
-            enabled = p.adaptiveDifficultyEnabled
-        )
+        // Reuse the battle-session locked adaptive grade so difficulty never oscillates mid-battle
+        val effectiveGrade = if (p.adaptiveDifficultyEnabled) {
+            sessionAdaptiveGrade ?: p.selectedGrade
+        } else {
+            p.selectedGrade
+        }
         val nextProblem = generateProblemFor(
             subject = p.selectedSubject,
             grade = effectiveGrade,
@@ -1568,6 +1592,49 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             1 -> 1L
             2 -> 3L
             else -> 7L
+        }
+
+        /**
+         * When wrong notes exceed [maxSize], always keep the newest item (index 0) and
+         * preserve entries closer to mastery (reviewCount 2 > 1 > 0) ahead of brand-new FIFO eviction.
+         */
+        internal fun pruneWrongNotes(
+            notes: List<com.mathmonsterrpg.app.model.WrongAnswerEntry>,
+            maxSize: Int = 50
+        ): List<com.mathmonsterrpg.app.model.WrongAnswerEntry> {
+            if (notes.size <= maxSize || maxSize <= 0) return notes
+            val newest = notes.first()
+            val rest = notes.drop(1)
+            val keptRest = rest
+                .mapIndexed { idx, entry -> idx to entry }
+                .sortedWith(
+                    compareByDescending<Pair<Int, com.mathmonsterrpg.app.model.WrongAnswerEntry>> { it.second.reviewCount }
+                        .thenBy { it.first } // preserve recency within same reviewCount
+                )
+                .take(maxSize - 1)
+                .sortedBy { it.first } // restore original recency display order
+                .map { it.second }
+            return listOf(newest) + keptRest
+        }
+
+        /** Record today's attempt/correct into a rolling 7-day map for ParentScreen weekly trend chart. */
+        internal fun recordDailyAccuracy(
+            history: Map<String, TopicStats>,
+            dateKey: String,
+            isCorrect: Boolean,
+            maxDays: Int = 7
+        ): Map<String, TopicStats> {
+            val prev = history[dateKey] ?: TopicStats()
+            val updated = history + (
+                dateKey to TopicStats(
+                    attempted = prev.attempted + 1,
+                    correct = prev.correct + if (isCorrect) 1 else 0
+                )
+            )
+            return updated.entries
+                .sortedBy { it.key }
+                .takeLast(maxDays)
+                .associate { it.key to it.value }
         }
 
         internal fun minPartsForCompletion(totalParts: Int): Int =

@@ -348,7 +348,26 @@ class GameRepository(context: Context) {
                             )
                         }
                     }
-                }
+                },
+                masteredWrongNoteCount = json.optInt("masteredWrongNoteCount", 0).coerceAtLeast(0),
+                dailyAccuracyHistory = buildMap {
+                    val hObj = json.optJSONObject("dailyAccuracyHistory")
+                    if (hObj != null) {
+                        val keys = hObj.keys()
+                        while (keys.hasNext()) {
+                            val k = keys.next()
+                            val item = hObj.optJSONObject(k) ?: continue
+                            put(
+                                k,
+                                TopicStats(
+                                    attempted = item.optInt("attempted", 0),
+                                    correct = item.optInt("correct", 0)
+                                )
+                            )
+                        }
+                    }
+                },
+                reviewReminderEnabled = json.optBoolean("reviewReminderEnabled", false)
             )
         } catch (_: Exception) {
             PlayerProgress()
@@ -495,6 +514,16 @@ class GameRepository(context: Context) {
                     })
                 }
             })
+            put("masteredWrongNoteCount", progress.masteredWrongNoteCount)
+            put("dailyAccuracyHistory", JSONObject().apply {
+                progress.dailyAccuracyHistory.forEach { (dateKey, st) ->
+                    put(dateKey, JSONObject().apply {
+                        put("attempted", st.attempted)
+                        put("correct", st.correct)
+                    })
+                }
+            })
+            put("reviewReminderEnabled", progress.reviewReminderEnabled)
         }
         prefs.edit().putString(KEY_PROGRESS, json.toString()).apply()
     }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 완전 오프라인 게임: 인터넷 권한 불필요 -->
+    <!-- 완전 오프라인 게임: 인터넷 권한 불필요. 선택형 오답 복습 로컬 알림용 권한만 선언 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"

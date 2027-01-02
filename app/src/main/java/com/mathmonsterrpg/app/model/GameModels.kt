@@ -980,7 +980,10 @@ data class PlayerProgress(
     val recentAnswerResults: List<Boolean> = emptyList(),
     val adaptiveDifficultyEnabled: Boolean = true,
     val wrongNotes: List<WrongAnswerEntry> = emptyList(),
-    val subjectStats: Map<String, TopicStats> = emptyMap()
+    val masteredWrongNoteCount: Int = 0,
+    val subjectStats: Map<String, TopicStats> = emptyMap(),
+    val dailyAccuracyHistory: Map<String, TopicStats> = emptyMap(),
+    val reviewReminderEnabled: Boolean = false
 ) {
     val displayHeroName: String
         get() = heroName.trim().ifEmpty { selectedHero.displayName }

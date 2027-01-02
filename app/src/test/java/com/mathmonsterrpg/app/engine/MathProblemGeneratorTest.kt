@@ -562,4 +562,82 @@ class MathProblemGeneratorTest {
         assertEquals(1, p.wrongNotes.size)
         assertEquals("56", p.wrongNotes.first().correctAnswer)
     }
+
+    @Test
+    fun pruneWrongNotesPreservesHighReviewCountEntriesOverFifo() {
+        val newest = com.mathmonsterrpg.app.model.WrongAnswerEntry(
+            id = "newest", subjectId = "math", grade = 3, question = "Q_new",
+            choices = listOf("1", "2", "3", "4"), correctAnswer = "1",
+            userWrongAnswer = "2", hint = "h", wrongDate = "2027-01-02", reviewCount = 0
+        )
+        val unreviewedOld = (1..50).map { i ->
+            com.mathmonsterrpg.app.model.WrongAnswerEntry(
+                id = "old_$i", subjectId = "math", grade = 3, question = "Q_$i",
+                choices = listOf("1", "2", "3", "4"), correctAnswer = "1",
+                userWrongAnswer = "2", hint = "h", wrongDate = "2027-01-01", reviewCount = 0
+            )
+        }
+        val almostMastered = com.mathmonsterrpg.app.model.WrongAnswerEntry(
+            id = "almost_mastered", subjectId = "science", grade = 4, question = "Q_master",
+            choices = listOf("A", "B", "C", "D"), correctAnswer = "A",
+            userWrongAnswer = "B", hint = "h", wrongDate = "2026-12-28", reviewCount = 2
+        )
+        // Put almostMastered at the very end (index 51) where naive FIFO would evict it!
+        val combined = listOf(newest) + unreviewedOld + listOf(almostMastered)
+        val pruned = com.mathmonsterrpg.app.viewmodel.GameViewModel.pruneWrongNotes(combined, maxSize = 50)
+
+        assertEquals("pruned size must equal 50", 50, pruned.size)
+        assertEquals("newest entry must always stay first", "newest", pruned.first().id)
+        assertTrue(
+            "2/3 reviewCount entry must be preserved over 0/3 entries",
+            pruned.any { it.id == "almost_mastered" }
+        )
+    }
+
+    @Test
+    fun pruneWrongNotesKeepsListUntouchedWhenUnderCap() {
+        val entries = (1..5).map { i ->
+            com.mathmonsterrpg.app.model.WrongAnswerEntry(
+                id = "e_$i", subjectId = "math", grade = 1, question = "Q$i",
+                choices = listOf("1", "2"), correctAnswer = "1",
+                userWrongAnswer = "2", hint = "h", wrongDate = "2027-01-02"
+            )
+        }
+        val pruned = com.mathmonsterrpg.app.viewmodel.GameViewModel.pruneWrongNotes(entries, maxSize = 50)
+        assertEquals("under-cap list must remain unchanged", entries, pruned)
+    }
+
+    @Test
+    fun recordDailyAccuracyTracksRollingSevenDayWindow() {
+        var history = emptyMap<String, com.mathmonsterrpg.app.model.TopicStats>()
+        val days = listOf(
+            "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04",
+            "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-09"
+        )
+        days.forEach { d ->
+            history = com.mathmonsterrpg.app.viewmodel.GameViewModel.recordDailyAccuracy(history, d, true)
+            history = com.mathmonsterrpg.app.viewmodel.GameViewModel.recordDailyAccuracy(history, d, false)
+        }
+        assertEquals("rolling history must keep at most 7 days", 7, history.size)
+        assertTrue("oldest days must be trimmed", "2027-01-01" !in history && "2027-01-02" !in history)
+        assertEquals("latest day must have 50% accuracy (1/2)", 50, history["2027-01-09"]?.accuracyPercent)
+    }
+
+    @Test
+    fun adaptiveLevelLabelDescribesChallengeFoundationAndStandard() {
+        val up = com.mathmonsterrpg.app.viewmodel.GameViewModel.adaptiveLevelLabel(3, 4)
+        val down = com.mathmonsterrpg.app.viewmodel.GameViewModel.adaptiveLevelLabel(3, 2)
+        val same = com.mathmonsterrpg.app.viewmodel.GameViewModel.adaptiveLevelLabel(3, 3)
+        assertTrue("up label must mention 도전", up.contains("도전"))
+        assertTrue("down label must mention 기초", down.contains("기초"))
+        assertTrue("same label must mention 맞춤", same.contains("맞춤"))
+    }
+
+    @Test
+    fun playerProgressMasteredCountAndReminderDefaultWork() {
+        val defaultP = PlayerProgress()
+        assertEquals("default masteredWrongNoteCount must be 0", 0, defaultP.masteredWrongNoteCount)
+        assertTrue("default reviewReminderEnabled must be false (opt-in)", !defaultP.reviewReminderEnabled)
+        assertTrue("default dailyAccuracyHistory must be empty", defaultP.dailyAccuracyHistory.isEmpty())
+    }
 }

@@ -96,6 +96,7 @@ fun SettingsScreen(
     onToggleSound: () -> Unit,
     onToggleBgm: () -> Unit,
     onToggleAdaptiveDifficulty: () -> Unit,
+    onToggleReviewReminder: (Boolean) -> Unit,
     onSelectGrade: (Int) -> Unit,
     onUpdateProfile: (heroName: String, schoolName: String, heroBio: String) -> Unit,
     onUpdateTimeLimit: (Int) -> Unit,
@@ -112,6 +113,17 @@ fun SettingsScreen(
     var schoolInput by remember(progress.schoolName) { mutableStateOf(progress.schoolName) }
     var bioInput by remember(progress.heroBio) { mutableStateOf(progress.heroBio) }
     var settingsNotice by remember { mutableStateOf("") }
+
+    val notificationPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        onToggleReviewReminder(granted)
+        settingsNotice = if (granted) {
+            "🔔 오답 복습 로컬 알림(D+1/D+3/D+7)이 켜졌어요!"
+        } else {
+            "알림 권한이 거부되어 복습 알림을 켤 수 없어요."
+        }
+    }
 
     // Feedback board states
     var selectedCategory by remember { mutableStateOf(FeedbackCategory.FEATURE) }
@@ -307,6 +319,61 @@ fun SettingsScreen(
                             Switch(
                                 checked = progress.adaptiveDifficultyEnabled,
                                 onCheckedChange = { onToggleAdaptiveDifficulty() }
+                            )
+                        }
+                    }
+                }
+
+                // Local Review Reminder (WorkManager) toggle
+                item {
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "🔔 오답 복습 로컬 알림 (D+1/D+3/D+7)",
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 15.sp,
+                                    color = TextDark
+                                )
+                                Text(
+                                    text = "오프라인 WorkManager로 복습할 오답이 있을 때 하루 1회 알려드려요.",
+                                    fontSize = 12.sp,
+                                    color = TextMuted
+                                )
+                            }
+                            Switch(
+                                checked = progress.reviewReminderEnabled,
+                                onCheckedChange = { wantEnable ->
+                                    if (!wantEnable) {
+                                        onToggleReviewReminder(false)
+                                        settingsNotice = "오답 복습 로컬 알림을 껐어요."
+                                    } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                                        val granted = androidx.core.content.ContextCompat.checkSelfPermission(
+                                            context,
+                                            android.Manifest.permission.POST_NOTIFICATIONS
+                                        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                                        if (granted) {
+                                            onToggleReviewReminder(true)
+                                            settingsNotice = "🔔 오답 복습 로컬 알림(D+1/D+3/D+7)이 켜졌어요!"
+                                        } else {
+                                            notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                                        }
+                                    } else {
+                                        onToggleReviewReminder(true)
+                                        settingsNotice = "🔔 오답 복습 로컬 알림(D+1/D+3/D+7)이 켜졌어요!"
+                                    }
+                                }
                             )
                         }
                     }
