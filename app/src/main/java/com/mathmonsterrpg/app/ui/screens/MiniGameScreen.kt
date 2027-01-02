@@ -66,6 +66,7 @@ fun MiniGameScreen(
     onTapSound: () -> Unit,
     onCorrectSound: () -> Unit,
     onWrongSound: () -> Unit,
+    onCrySound: (String) -> Unit,
     onBackToAdventure: () -> Unit,
     onExitToHome: () -> Unit,
     modifier: Modifier = Modifier
@@ -229,6 +230,13 @@ fun MiniGameScreen(
                     nonce = restartNonce,
                     onCorrect = onCorrectSound,
                     onWrong = onWrongSound,
+                    onWin = triggerWin
+                )
+                MiniGameType.COLORING_BOOK -> ColoringBookGame(
+                    difficulty = difficulty,
+                    nonce = restartNonce,
+                    onTap = onTapSound,
+                    onCrySound = onCrySound,
                     onWin = triggerWin
                 )
                 MiniGameType.MEMORY_CARD -> Unit

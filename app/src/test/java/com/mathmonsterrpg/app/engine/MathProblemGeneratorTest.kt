@@ -339,4 +339,29 @@ class MathProblemGeneratorTest {
         )
         assertEquals("gap of 2+ days must reset streak to 0", 0, afterGap.dailyStreak)
     }
+
+    @Test
+    fun coloringBookTemplatesAndHitTestAreValid() {
+        val templates = com.mathmonsterrpg.app.model.ColoringTemplate.entries
+        assertEquals("Should have 8 coloring templates", 8, templates.size)
+        val charCount = templates.count { it.category == com.mathmonsterrpg.app.model.ColoringCategory.CHARACTER }
+        val natureCount = templates.count { it.category == com.mathmonsterrpg.app.model.ColoringCategory.NATURE }
+        assertEquals("Should have 4 character templates", 4, charCount)
+        assertEquals("Should have 4 nature templates", 4, natureCount)
+
+        templates.forEach { tpl ->
+            assertEquals("template=${tpl.id} must have 6 colorable parts", 6, tpl.partNames.size)
+            assertTrue("template=${tpl.id} cryId must not be blank", tpl.cryId.isNotBlank())
+            assertTrue("template=${tpl.id} crySpeech must not be blank", tpl.crySpeech.isNotBlank())
+            for (ix in 0..10) {
+                for (iy in 0..10) {
+                    val part = com.mathmonsterrpg.app.ui.screens.hitTestColoringPart(tpl, ix / 10f, iy / 10f)
+                    assertTrue(
+                        "template=${tpl.id} hitTest($ix,$iy) returned out-of-range $part",
+                        part in 0 until tpl.partNames.size
+                    )
+                }
+            }
+        }
+    }
 }

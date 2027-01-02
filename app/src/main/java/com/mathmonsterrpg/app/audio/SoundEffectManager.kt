@@ -252,6 +252,90 @@ class SoundEffectManager {
         )
     }
 
+    /** Species-specific animal & nature cry sounds for coloring completion and hero makeover! */
+    fun playColoringCry(cryId: String) {
+        val notes = when (cryId) {
+            "cat" -> listOf( // 야옹~ 냐옹!
+                Note(520.0, 130, Timbre.SYNTH_SPARKLE, endFreq = 880.0, volume = 0.68),
+                Note(880.0, 180, Timbre.BELL_CHIME, endFreq = 560.0, volume = 0.64),
+                Note(0.0, 50, volume = 0.0),
+                Note(580.0, 110, Timbre.SYNTH_SPARKLE, endFreq = 960.0, volume = 0.66),
+                Note(960.0, 160, Timbre.BELL_CHIME, endFreq = 640.0, volume = 0.62)
+            )
+            "dog" -> listOf( // 멍멍! 월월!
+                Note(410.0, 95, Timbre.SOFT_BASS_BOING, endFreq = 210.0, volume = 0.74),
+                Note(0.0, 75, volume = 0.0),
+                Note(450.0, 105, Timbre.SOFT_BASS_BOING, endFreq = 225.0, volume = 0.76),
+                Note(0.0, 70, volume = 0.0),
+                Note(520.0, 110, Timbre.MARIMBA, endFreq = 320.0, volume = 0.68)
+            )
+            "rabbit" -> listOf( // 킁킁~ 깡총깡총!
+                Note(880.0, 75, Timbre.MARIMBA, endFreq = 1220.0, volume = 0.64),
+                Note(0.0, 45, volume = 0.0),
+                Note(960.0, 75, Timbre.MARIMBA, endFreq = 1320.0, volume = 0.66),
+                Note(0.0, 45, volume = 0.0),
+                Note(1046.5, 110, Timbre.BELL_CHIME, endFreq = 1567.98, volume = 0.70)
+            )
+            "squirrel" -> listOf( // 찍찍! 냠냠~!
+                Note(1180.0, 65, Timbre.SYNTH_SPARKLE, endFreq = 1620.0, volume = 0.62),
+                Note(0.0, 40, volume = 0.0),
+                Note(1260.0, 65, Timbre.SYNTH_SPARKLE, endFreq = 1720.0, volume = 0.64),
+                Note(0.0, 45, volume = 0.0),
+                Note(987.77, 90, Timbre.MARIMBA, endFreq = 1318.51, volume = 0.66),
+                Note(1318.51, 130, Timbre.BELL_CHIME, volume = 0.68)
+            )
+            "bird_meadow" -> listOf( // 짹짹~ 봄바람 새소리
+                Note(1318.51, 70, Timbre.BELL_CHIME, endFreq = 1760.0, volume = 0.62),
+                Note(1567.98, 70, Timbre.BELL_CHIME, endFreq = 1975.53, volume = 0.64),
+                Note(0.0, 50, volume = 0.0),
+                Note(1480.0, 75, Timbre.SYNTH_SPARKLE, endFreq = 2093.0, volume = 0.66),
+                Note(1760.0, 140, Timbre.BELL_CHIME, endFreq = 1567.98, volume = 0.62)
+            )
+            "dolphin_ocean" -> listOf( // 끼익~ 돌고래 & 파도
+                Note(920.0, 120, Timbre.SYNTH_SPARKLE, endFreq = 1780.0, volume = 0.64),
+                Note(1780.0, 110, Timbre.SYNTH_SPARKLE, endFreq = 1120.0, volume = 0.60),
+                Note(0.0, 50, volume = 0.0),
+                Note(1046.5, 95, Timbre.BELL_CHIME, endFreq = 1960.0, volume = 0.66),
+                Note(523.25, 160, Timbre.WARM_PIANO, endFreq = 659.25, volume = 0.54)
+            )
+            "owl_forest" -> listOf( // 부엉~ 부엉~
+                Note(440.0, 170, Timbre.WARM_PIANO, endFreq = 350.0, volume = 0.72),
+                Note(0.0, 90, volume = 0.0),
+                Note(415.0, 210, Timbre.WARM_PIANO, endFreq = 315.0, volume = 0.70),
+                Note(880.0, 120, Timbre.BELL_CHIME, volume = 0.52)
+            )
+            "fox_snow" -> listOf( // 아우~ 눈꽃 설산 여우 & 종소리
+                Note(620.0, 130, Timbre.SYNTH_SPARKLE, endFreq = 1046.5, volume = 0.66),
+                Note(1046.5, 140, Timbre.BELL_CHIME, endFreq = 783.99, volume = 0.64),
+                Note(1318.51, 90, Timbre.BELL_CHIME, volume = 0.58),
+                Note(1567.98, 150, Timbre.BELL_CHIME, volume = 0.62)
+            )
+            else -> listOf( // mythical / magic sparkle cry
+                Note(523.25, 85, Timbre.BRASS_FANFARE, endFreq = 783.99, volume = 0.68),
+                Note(783.99, 95, Timbre.SYNTH_SPARKLE, endFreq = 1046.5, volume = 0.70),
+                Note(1046.5, 170, Timbre.BELL_CHIME, endFreq = 1567.98, volume = 0.72)
+            )
+        }
+        playCached("cry_$cryId", notes)
+    }
+
+    fun playHeroAnimalCry(hero: com.mathmonsterrpg.app.model.HeroCharacter) {
+        val cryId = when (hero.species) {
+            com.mathmonsterrpg.app.model.HeroSpecies.CAT -> "cat"
+            com.mathmonsterrpg.app.model.HeroSpecies.DOG -> "dog"
+            com.mathmonsterrpg.app.model.HeroSpecies.RABBIT -> "rabbit"
+            com.mathmonsterrpg.app.model.HeroSpecies.FOOD_MIX -> "squirrel"
+            com.mathmonsterrpg.app.model.HeroSpecies.MYTHICAL -> "mythical"
+            com.mathmonsterrpg.app.model.HeroSpecies.SPECIAL -> when (hero.id) {
+                "spec_owl", "spec_penguin", "spec_duck", "spec_chick" -> "bird_meadow"
+                "spec_dolphin", "spec_whale" -> "dolphin_ocean"
+                "spec_fox", "spec_wolf" -> "fox_snow"
+                else -> "squirrel"
+            }
+        }
+        playColoringCry(cryId)
+    }
+
     /** 24 distinct multi-timbre musical jingles & dynamic SFX when the player taps their hero! */
     fun playHeroReaction(index: Int) {
         val safeIdx = ((index % 24) + 24) % 24

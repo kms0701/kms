@@ -1129,7 +1129,96 @@ enum class MiniGameType(
     WHACK_MONSTER("whack_monster", "몬스터 잡기", "⚡", "튀어나오는 몬스터 빠르게 터치"),
     SPEED_NUMBERS("speed_numbers", "순서 터치", "🔢", "1~16 또는 1~25 빠르게 순서 터치"),
     INSECT_QUIZ("insect_quiz", "곤충 맞히기", "🐞", "36종 곤충 특징과 그림 맞히기"),
-    BRAIN_OX("brain_ox", "상식 OX 스피드", "⭕", "전 교과 상식을 O/X로 빠르게 판별")
+    BRAIN_OX("brain_ox", "상식 OX 스피드", "⭕", "전 교과 상식을 O/X로 빠르게 판별"),
+    COLORING_BOOK("coloring_book", "색칠놀이", "🖍️", "캐릭터·자연환경 색칠 완성 시 움직이고 울어요!")
+}
+
+enum class ColoringCategory(val displayName: String, val emoji: String) {
+    CHARACTER("캐릭터 색칠", "🐾"),
+    NATURE("자연환경 색칠", "🌿")
+}
+
+enum class ColoringTemplate(
+    val id: String,
+    val category: ColoringCategory,
+    val displayName: String,
+    val emoji: String,
+    val cryId: String,
+    val crySpeech: String,
+    val partNames: List<String>
+) {
+    CAT(
+        id = "color_cat",
+        category = ColoringCategory.CHARACTER,
+        displayName = "치즈 고양이",
+        emoji = "🐱",
+        cryId = "cat",
+        crySpeech = "야옹~ 냐옹! 예쁘게 색칠해 줘서 고마워요!",
+        partNames = listOf("귀", "얼굴", "몸통", "꼬리", "망토", "왕관")
+    ),
+    DOG(
+        id = "color_dog",
+        category = ColoringCategory.CHARACTER,
+        displayName = "시바 강아지",
+        emoji = "🐶",
+        cryId = "dog",
+        crySpeech = "멍멍! 월월! 꼬리가 살랑살랑 신나요!",
+        partNames = listOf("귀", "얼굴", "볼·코", "몸통", "꼬리", "스카프")
+    ),
+    RABBIT(
+        id = "color_rabbit",
+        category = ColoringCategory.CHARACTER,
+        displayName = "솜털 토끼",
+        emoji = "🐰",
+        cryId = "rabbit",
+        crySpeech = "킁킁~ 깡총깡총! 멋진 색깔이 완성됐어요!",
+        partNames = listOf("긴 귀", "얼굴", "몸통", "꼬리", "당근", "리본")
+    ),
+    MANDU_SQUIRREL(
+        id = "color_mandu_squirrel",
+        category = ColoringCategory.CHARACTER,
+        displayName = "만두 다람쥐",
+        emoji = "🥟",
+        cryId = "squirrel",
+        crySpeech = "찍찍! 냠냠~! 폭신폭신 만두 다람쥐 출동!",
+        partNames = listOf("만두 귀", "얼굴", "동글 몸", "복슬 꼬리", "도토리", "앞치마")
+    ),
+    FLOWER_MEADOW(
+        id = "color_flower_meadow",
+        category = ColoringCategory.NATURE,
+        displayName = "무지개 꽃동산",
+        emoji = "🌻",
+        cryId = "bird_meadow",
+        crySpeech = "짹짹~ 팔랑팔랑! 꽃동산에 새와 나비가 날아요!",
+        partNames = listOf("하늘", "태양", "무지개", "초록 언덕", "꽃잎", "나무")
+    ),
+    OCEAN_REEF(
+        id = "color_ocean_reef",
+        category = ColoringCategory.NATURE,
+        displayName = "바닷속 산호초",
+        emoji = "🐬",
+        cryId = "dolphin_ocean",
+        crySpeech = "끼익~ 첨벙첨벙! 돌고래와 파도가 춤춰요!",
+        partNames = listOf("바다", "파도", "햇살", "산호초", "돌고래", "모래·조개")
+    ),
+    STARRY_FOREST(
+        id = "color_starry_forest",
+        category = ColoringCategory.NATURE,
+        displayName = "별빛 숲속",
+        emoji = "🦉",
+        cryId = "owl_forest",
+        crySpeech = "부엉~ 부엉~ 별빛 숲속 친구들이 깨어났어요!",
+        partNames = listOf("밤하늘", "초승달", "별빛", "소나무", "캠핑 텐트", "부엉이")
+    ),
+    SNOW_MOUNTAIN(
+        id = "color_snow_mountain",
+        category = ColoringCategory.NATURE,
+        displayName = "눈꽃 설산",
+        emoji = "❄️",
+        cryId = "fox_snow",
+        crySpeech = "아우~ 뽀드득! 눈꽃 설산의 아기 여우가 인사해요!",
+        partNames = listOf("오로라 하늘", "설산", "눈 봉우리", "눈사람", "전나무", "아기 여우")
+    )
 }
 
 enum class MiniGameDifficulty(

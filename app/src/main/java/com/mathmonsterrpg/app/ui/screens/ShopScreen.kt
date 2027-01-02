@@ -73,6 +73,7 @@ fun ShopScreen(
     progress: PlayerProgress,
     onSelectHero: (HeroCharacter) -> Unit,
     onHeroTap: (Int) -> Unit,
+    onHeroCry: (HeroCharacter) -> Unit,
     onEnhanceHero: () -> String,
     onFuseMythicalHero: (HeroFusionRecipe) -> String,
     onBuyPotion: () -> String,
@@ -1137,7 +1138,14 @@ fun ShopScreen(
         trigger = screenFxTrigger,
         accentColor = screenFxColor,
         isRainbow = screenFxRainbow,
-        label = screenFxLabel
+        label = screenFxLabel,
+        onFxFinished = {
+            // 색칠/꾸미기가 끝나면 캐릭터가 신나게 움직이고 종족별 울음소리를 내요!
+            val nextReaction = com.mathmonsterrpg.app.ui.components.HeroReactions.nextRandom(reactionType)
+            reactionType = nextReaction
+            surpriseTrigger++
+            onHeroCry(progress.selectedHero)
+        }
     )
     } // end root Box
 }
@@ -1156,7 +1164,8 @@ private fun CustomizationScreenFxOverlay(
     trigger: Int,
     accentColor: Color,
     isRainbow: Boolean,
-    label: String
+    label: String,
+    onFxFinished: () -> Unit = {}
 ) {
     val progress = remember { Animatable(0f) }
 
@@ -1165,6 +1174,7 @@ private fun CustomizationScreenFxOverlay(
             progress.snapTo(0.01f)
             progress.animateTo(1f, animationSpec = tween(durationMillis = 950, easing = FastOutSlowInEasing))
             progress.snapTo(0f)
+            onFxFinished()
         }
     }
 

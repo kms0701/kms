@@ -246,6 +246,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
             onTapSound = { viewModel.playMiniGameTap() },
             onCorrectSound = { viewModel.playMiniGameCorrect() },
             onWrongSound = { viewModel.playMiniGameWrong() },
+            onCrySound = { viewModel.playColoringCrySound(it) },
             onBackToAdventure = { viewModel.startBattle(com.mathmonsterrpg.app.model.GameMode.ADVENTURE) },
             onExitToHome = handleLeaveBattleOrMiniGame
         )
@@ -309,6 +310,7 @@ fun MathMonsterRpgApp(viewModel: GameViewModel = viewModel()) {
                 progress = progress,
                 onSelectHero = { viewModel.selectHero(it) },
                 onHeroTap = { viewModel.playHeroReactionSound(it) },
+                onHeroCry = { viewModel.playHeroAnimalCrySound(it) },
                 onEnhanceHero = { viewModel.enhanceActiveHero() },
                 onFuseMythicalHero = { viewModel.fuseToMythicalHero(it) },
                 onBuyPotion = { viewModel.buyHeartPotion() },

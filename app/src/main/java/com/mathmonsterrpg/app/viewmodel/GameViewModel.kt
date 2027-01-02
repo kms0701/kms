@@ -171,6 +171,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         soundManager.playCrySad()
     }
 
+    fun playColoringCrySound(cryId: String) {
+        soundManager.playColoringCry(cryId)
+    }
+
+    fun playHeroAnimalCrySound(hero: HeroCharacter) {
+        soundManager.playHeroAnimalCry(hero)
+    }
+
     fun updateHeroName(name: String) {
         val trimmed = name.trim().take(10)
         _progress.update {
